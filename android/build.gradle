@@ -17,6 +17,12 @@ buildscript {
 
 apply from: "variables.gradle"
 
+// Sanitize java.library.path to remove rogue quotes (e.g. nodejs\") that break worker process JVM args
+def rawLibPath = System.getProperty("java.library.path")
+if (rawLibPath != null && rawLibPath.contains('"')) {
+    System.setProperty("java.library.path", rawLibPath.replace('"', ''))
+}
+
 allprojects {
     repositories {
         google()
@@ -28,6 +34,18 @@ allprojects {
             if (details.requested.group == 'org.jetbrains.kotlin') {
                 details.useVersion rootProject.ext.kotlinversion
                 details.because 'Keep Kotlin stdlib artifacts aligned to avoid duplicate jdk7/jdk8 classes'
+            }
+        }
+    }
+
+    tasks.withType(Test).configureEach {
+        def cleanLibPath = System.getProperty("java.library.path")
+        if (cleanLibPath != null) {
+            systemProperty 'java.library.path', cleanLibPath.replace('"', '')
+        }
+        System.getenv().each { key, val ->
+            if (val != null && val.contains('"')) {
+                environment(key, val.replace('"', ''))
             }
         }
     }
