@@ -1,31 +1,41 @@
 # ============================================================
 # ProGuard / R8 rules for com.travel.offices
-# Optimized for high DEX obfuscation and code shrinking
+# Safe rules for Capacitor, WebView, Firebase & AdMob
 # ============================================================
 
-# Preserve line numbers in crash stack traces for Firebase Crashlytics
--keepattributes SourceFile,LineNumberTable
+# Preserve line numbers and annotations in crash stack traces
+-keepattributes SourceFile,LineNumberTable,Signature,InnerClasses,EnclosingMethod,Exceptions,*Annotation*
 -renamesourcefileattribute SourceFile
 
-# R8 Optimization & Repackaging for maximum obfuscation
--repackageclasses ''
--allowaccessmodification
-
-# ── Capacitor Plugins & Custom Native Code ────────────────────
+# ── Capacitor Core & Bridge ───────────────────────────────────
+-keep class com.getcapacitor.** { *; }
+-keep interface com.getcapacitor.** { *; }
+-keep class * extends com.getcapacitor.BridgeActivity { *; }
+-keep class * extends com.getcapacitor.Plugin { *; }
 -keep @com.getcapacitor.annotation.CapacitorPlugin class * { *; }
 -keepclassmembers class * extends com.getcapacitor.Plugin {
     @com.getcapacitor.PluginMethod public *;
 }
 
--keep class com.travel.offices.ScreenSecurityPlugin { *; }
--keep class com.travel.offices.DeviceIdentityPlugin { *; }
--keep class com.travel.offices.NativeInlineAdPlugin { *; }
--keep class com.travel.offices.MainActivity { *; }
+# ── Custom Native Plugins ─────────────────────────────────────
+-keep class com.travel.offices.** { *; }
+
+# ── Capacitor Community & Official Plugins ───────────────────
+-keep class com.capacitorjs.plugins.** { *; }
+-keep class com.getcapacitor.community.** { *; }
+-keep class io.capawesome.capacitorjs.plugins.** { *; }
+-keep class org.apache.cordova.** { *; }
 
 # ── WebView / JavaScript interface ───────────────────────────
 -keepclassmembers class * {
     @android.webkit.JavascriptInterface <methods>;
 }
+-keepclassmembers class * extends android.webkit.WebViewClient { *; }
+-keepclassmembers class * extends android.webkit.WebChromeClient { *; }
+
+# ── Google Play Services / AdMob / Firebase ───────────────────
+-keep class com.google.android.gms.ads.** { *; }
+-keep class com.google.firebase.** { *; }
 
 # ── Suppress missing class warnings ───────────────────────────
 -dontwarn com.google.firebase.**
