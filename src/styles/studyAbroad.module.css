@@ -109,10 +109,10 @@
 }
 
 .lockedAccessCard {
-  border-radius: 14px;
-  border: 1px solid rgba(239, 68, 68, 0.65);
-  background: linear-gradient(180deg, rgba(127, 29, 29, 0.16), rgba(69, 10, 10, 0.1));
-  box-shadow: 0 0 18px rgba(239, 68, 68, 0.25);
+  border-radius: 8px;
+  border: 1px solid var(--app-primary-border, #7cbfce);
+  background: var(--app-feature-gradient, linear-gradient(125deg, #d1f0f4, #e8ecfa));
+  box-shadow: var(--app-shadow-card, 0 4px 16px rgba(24, 67, 103, 0.08));
   padding: 14px;
 }
 
@@ -178,27 +178,30 @@
   margin: 0 0 8px;
   font-size: 15px;
   font-weight: 900;
-  color: #991b1b;
+  color: var(--app-text, #1c2f50);
 }
 
 .lockedAccessMessage {
   margin: 0;
   font-size: 13px;
   line-height: 1.8;
-  color: #7f1d1d;
+  color: var(--app-sub-text, #4b637c);
 }
 
 .lockedAccessActions {
   margin-top: 12px;
   display: flex;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .lockedAccessPrimaryBtn,
 .lockedAccessSecondaryBtn {
-  flex: 1;
+  flex: 1 1 140px;
+  min-width: 0;
+  min-height: 44px;
   padding: 9px 10px;
-  border-radius: 10px;
+  border-radius: 8px;
   font-size: 12px;
   font-weight: 800;
   font-family: inherit;
@@ -206,15 +209,26 @@
 }
 
 .lockedAccessPrimaryBtn {
-  border: none;
-  color: #ffffff;
-  background: #b91c1c;
+  border: 1px solid var(--app-primary-solid, #006b8c);
+  color: var(--app-on-primary, #ffffff);
+  background: var(--app-primary-gradient, linear-gradient(125deg, #007397, #2d377c));
 }
 
 .lockedAccessSecondaryBtn {
-  border: 1px solid #b91c1c;
-  color: #b91c1c;
-  background: rgba(255, 255, 255, 0.75);
+  border: 1px solid var(--app-primary-border, #7cbfce);
+  color: var(--app-primary, #006782);
+  background: var(--app-card-bg, #ffffff);
+}
+
+.lockedAccessPrimaryBtn:hover,
+.lockedAccessSecondaryBtn:hover {
+  box-shadow: var(--app-shadow-card);
+}
+
+.lockedAccessPrimaryBtn:focus-visible,
+.lockedAccessSecondaryBtn:focus-visible {
+  outline: 3px solid var(--app-primary, #006782);
+  outline-offset: 3px;
 }
 
 .previewInfoBox {

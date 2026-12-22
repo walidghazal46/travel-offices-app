@@ -28,12 +28,9 @@
     <meta name="twitter:description" content="دليل موثوق لمكاتب السفر والدراسة بالخارج والتوظيف." />
 
     <style>
-      #root:empty + .seo-fallback {
-        display: block;
-      }
       .seo-fallback {
         direction: rtl;
-        display: none;
+        display: block;
         font-family: Tahoma, Arial, sans-serif;
         background: #f8fafc;
         color: #0f172a;
@@ -103,6 +100,7 @@
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
     <div class="seo-fallback" dir="rtl" lang="ar">
       <header>
         <h1>مكاتب السفريات الموثوقة</h1>
@@ -157,6 +155,7 @@
         <a href="/terms.html">الشروط والأحكام</a>
       </nav>
     </div>
+    </noscript>
 
     <script type="module" src="/src/main.jsx"></script>
   </body>

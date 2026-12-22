@@ -76,6 +76,8 @@ export function buildWhatsAppOrderUrl({
   service = "",
   country = "",
   city = "",
+  customerCode = "",
+  termsAccepted = false,
   isAr = true,
 } = {}) {
   const cleanPhone = String(phone || "").replace(/\D/g, "").replace(/^00/, "");
@@ -95,6 +97,8 @@ export function buildWhatsAppOrderUrl({
         city ? `City: ${city}` : "",
       ];
 
+  if (customerCode) messageLines.push(`${isAr ? "كود المستخدم" : "Customer code"}: ${customerCode}`);
+  if (termsAccepted) messageLines.push(isAr ? "أوافق على شروط الخدمة وسياسة الاسترداد الموضحة بالتطبيق." : "I agree to the service terms and refund policy shown in the app.");
   return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(messageLines.filter(Boolean).join("\n"))}`;
 }
 

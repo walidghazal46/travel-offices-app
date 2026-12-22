@@ -1,5 +1,7 @@
 import MamnoPage from "./MamnoPage";
 import IstiqadamPage from "./IstiqadamPage";
+import RecruitmentMenu from "./RecruitmentMenu";
+import { themes, getThemeVariables, loginTheme } from "./theme";
 import { App as CapApp } from "@capacitor/app";
 import { Filesystem, Directory } from "@capacitor/filesystem";
 import { Share } from "@capacitor/share";
@@ -85,14 +87,14 @@ import { americaOfficesData, americaCityIcons } from "./data/americaOfficesData"
 import { euOfficesData, euCityIcons } from "./data/euOfficesData";
 import { NATIONALITY_DIAL_CODES } from "./constants/index";
 import { countriesData, egyptEmergency } from "./data/countriesData";
-import { embassyHostCity, nationalityEmbassyFallbacks, egyptHostedEmbassies, hostedEmbassyOverrides, buildFallbackEmbassyRecord, embassyDirectory } from "./data/embassyData";
 import CvExportPreview from "./components/cv/CvExportPreview";
 import { buildCvPdfDocument, buildCvWordDocument } from "./components/cv/cvExportDocument";
+import { buildCvSubmissionEmail } from "./utils/cvExportUtils";
 import ServiceProviderPortalFlow from "./components/ServiceProviderPortalFlow";
 import StudyAbroadDirectory from "./components/studyAbroad/StudyAbroadDirectory";
 import { setAndroidSecureScreen } from "./services/screenSecurity";
 import { registerPushNotificationsForUser } from "./services/pushNotifications";
-const PaidServicesFlow = React.lazy(() => import("./components/order/PaidServicesFlow"));
+import PaidServicesFlow from "./components/order/PaidServicesFlow";
 import logo from './assets/splash.png';
 const PRIMARY_ADMIN_EMAIL = "walidghazal46@gmail.com";
 const ADMIN_EMAILS = [PRIMARY_ADMIN_EMAIL];
@@ -101,7 +103,6 @@ const DISABLED_ADMIN_EMAILS = ["walidghazal51@yahoo.com"];
 
 
 const WHATSAPP = "201064463650";
-const OTHER_NATIONALITY_VALUE = "__other_nationality__";
 const LINKEDIN = "https://www.linkedin.com/in/walid-ghazal-pmi-pmp%C2%AE-85208678/";
 const YOUTUBE = "http://www.youtube.com/@WalidGhazal";
 const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.travel.offices";
@@ -112,11 +113,6 @@ const ADMOB_NATIVE_INLINE_AD_UNIT_ID       = "ca-app-pub-6810176545596111/723503
 const ADMOB_NATIVE_INLINE_AD_UNIT_ID_2     = "ca-app-pub-6810176545596111/4863489641"; // ADS-003 Native (مكاتب الدراسة)
 const INTERSTITIAL_MIN_INTERVAL_MS = 3 * 60 * 1000;
 const STUDY_AD_DEFAULT_CLICK_URL ="https://wa.me/201064463650?text=%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%AD%D8%AC%D8%B2%20%D8%A7%D8%B9%D9%84%D8%A7%D9%86%20%D8%A8%D8%A7%D9%84%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D8%B5%D9%81%D8%AD%D8%A9%20%D9%85%D9%83%D8%A7%D8%AA%D8%A8%20%D8%A7%D9%84%D8%AF%D8%B1%D8%A7%D8%B3%D8%A9";
-
-const sanitizeNationalityValue = (value) => {
-  const trimmed = String(value || "").trim();
-  return trimmed === OTHER_NATIONALITY_VALUE ? "" : trimmed;
-};
 
 const getOfficeEnglishText = (text) => {
   return text?.replace(/[^\x00-\x7F]/g, "").trim() || "";
@@ -225,7 +221,6 @@ const T = {
     settingsLangAr: "العربية",
     settingsLangEn: "English",
     egServices: [
-      { icon: "🥇", key: "travel-work-eg", label: "السفر والعمل بالخارج", subtitle: "عقود عمل – توثيق – فرص عمل – مراجعة أوراق – أخرى", subServices: ["عقود عمل", "توثيق", "فرص عمل", "مراجعة أوراق", "أخرى"] },
       { icon: "🥈", key: "visas-eg", label: "التأشيرات", subtitle: "سياحة – عمل – زيارة – متابعة – أخرى", subServices: ["سياحة", "عمل", "زيارة", "متابعة", "أخرى"] },
       { icon: "🥉", key: "docs-translation-eg", label: "التوثيق والترجمة", subtitle: "توثيق – ترجمة – مراجعة مستندات – أخرى", subServices: ["توثيق", "ترجمة", "مراجعة مستندات", "أخرى"] },
       { icon: "🏅", key: "work-problems-eg", label: "مشاكل العمل", subtitle: "رواتب – فصل – نزاعات – عقود – أخرى", subServices: ["رواتب", "فصل", "نزاعات", "عقود", "أخرى"] },
@@ -234,17 +229,14 @@ const T = {
     ],
     countryServices: [
       { icon: "💼", key: "work-issues-sa", label: "مشاكل العمل", subtitle: "رواتب – فصل تعسفي – نقل كفالة – نزاعات", subServices: ["رواتب", "فصل تعسفي", "نقل كفالة", "نزاعات", "أخرى"] },
-      { icon: "🛂", key: "visas-residency-sa", label: "التأشيرات والإقامة", subtitle: "إصدار تأشيرة – تجديد إقامة – خروج وعودة – نقل كفالة", subServices: ["إصدار تأشيرة", "تجديد إقامة", "خروج وعودة", "نقل كفالة", "أخرى"] },
       { icon: "👨‍👩‍👧‍👦", key: "recruitment-sa", label: "الاستقدام", subtitle: "طلب عمالة – إصدار تأشيرات عمل – متابعة الطلب – استقدام أسرة", subServices: ["طلب عمالة", "إصدار تأشيرات عمل", "متابعة الطلب", "استقدام أسرة", "أخرى"] },
       { icon: "🏠", key: "family-visit-sa", label: "الزيارة العائلية", subtitle: "طلب زيارة – تمديد زيارة – تحويل إلى إقامة", subServices: ["طلب زيارة", "تمديد زيارة", "تحويل إلى إقامة", "أخرى"] },
-      { icon: "🧾", key: "insurance-sa", label: "التأمينات", subtitle: "تسجيل – مشاكل اشتراك – مستحقات", subServices: ["تسجيل", "مشاكل اشتراك", "مستحقات", "أخرى"] },
       { icon: "⚖️", key: "legal-consulting-sa", label: "الاستشارات القانونية", subtitle: "طلب محامي – استشارة قانونية – رفع قضية", subServices: ["طلب محامي", "استشارة قانونية", "رفع قضية", "أخرى"] },
     ],
     otherCountryServices: [
       { icon: "🏖️", label: "طلب تأشيرة سياحة" },
       { icon: "✈️", label: "طلب تأشيرة عمل" },
-      { icon: "📋", label: "طلب تأشيرة نظامية" },
-      { icon: "⚖️", label: "مطلوب محامي عمال" },
+      { icon: "⚖️", label: "استشارة قانونية" },
     ],
   },
   en: {
@@ -326,7 +318,6 @@ const T = {
     settingsLangAr: "العربية",
     settingsLangEn: "English",
     egServices: [
-      { icon: "🥇", key: "travel-work-eg", label: "Travel & Work Abroad", subtitle: "Work contracts – Documentation – Job opportunities – Paper review – Other", subServices: ["Work contracts", "Documentation", "Job opportunities", "Paper review", "Other"] },
       { icon: "🥈", key: "visas-eg", label: "Visas", subtitle: "Tourism – Work – Visit – Follow-up – Other", subServices: ["Tourism", "Work", "Visit", "Follow-up", "Other"] },
       { icon: "🥉", key: "docs-translation-eg", label: "Documentation & Translation", subtitle: "Documentation – Translation – Document review – Other", subServices: ["Documentation", "Translation", "Document review", "Other"] },
       { icon: "🏅", key: "work-problems-eg", label: "Work Problems", subtitle: "Salaries – Dismissal – Disputes – Contracts – Other", subServices: ["Salaries", "Dismissal", "Disputes", "Contracts", "Other"] },
@@ -335,17 +326,14 @@ const T = {
     ],
     countryServices: [
       { icon: "💼", key: "work-issues-sa", label: "Work Issues", subtitle: "Salaries – Unfair dismissal – Transfer sponsorship – Disputes", subServices: ["Salaries", "Unfair dismissal", "Transfer sponsorship", "Disputes", "Other"] },
-      { icon: "🛂", key: "visas-residency-sa", label: "Visas & Residency", subtitle: "Issue visa – Renew residency – Exit & return – Transfer sponsorship", subServices: ["Issue visa", "Renew residency", "Exit & return", "Transfer sponsorship", "Other"] },
       { icon: "👨‍👩‍👧‍👦", key: "recruitment-sa", label: "Recruitment", subtitle: "Labor request – Work visas – Follow-up – Family recruitment", subServices: ["Labor request", "Work visas", "Follow-up", "Family recruitment", "Other"] },
       { icon: "🏠", key: "family-visit-sa", label: "Family Visit", subtitle: "Visit request – Extend visit – Convert to residency", subServices: ["Visit request", "Extend visit", "Convert to residency", "Other"] },
-      { icon: "🧾", key: "insurance-sa", label: "Insurance", subtitle: "Registration – Subscription issues – Dues", subServices: ["Registration", "Subscription issues", "Dues", "Other"] },
       { icon: "⚖️", key: "legal-consulting-sa", label: "Legal Consultations", subtitle: "Lawyer request – Legal consultation – File a case", subServices: ["Lawyer request", "Legal consultation", "File a case", "Other"] },
     ],
     otherCountryServices: [
       { icon: "🏖️", label: "Tourist Visa Request" },
       { icon: "✈️", label: "Work Visa Request" },
-      { icon: "🆓", label: "Free Visa Request" },
-      { icon: "⚖️", label: "Labor Attorney Needed" },
+      { icon: "⚖️", label: "Legal Consultation" },
     ],
   },
 };
@@ -1184,36 +1172,11 @@ export default function App() {
     endDate: "",
   });
   const [selectedCountry, setSelectedCountry] = useState("مصر");
-  const [selectedNationality, setSelectedNationality] = useState(() => {
-    try {
-      return sanitizeNationalityValue(localStorage.getItem("preferredNationality"));
-    } catch {
-      return "";
-    }
-  });
-  const [nationalityInputText, setNationalityInputText] = useState(() => {
-    try {
-      return sanitizeNationalityValue(localStorage.getItem("preferredNationality"));
-    } catch {
-      return "";
-    }
-  });
-  const [nationalityConfirmToast, setNationalityConfirmToast] = useState("");
-  const [nationalityEditMode, setNationalityEditMode] = useState(() => {
-    try {
-      return !sanitizeNationalityValue(localStorage.getItem("preferredNationality"));
-    } catch {
-      return true;
-    }
-  });
-  const [isNationalityDropdownOpen, setIsNationalityDropdownOpen] = useState(false);
   const [selectedGov, setSelectedGov] = useState(null);
   const [search, setSearch] = useState("");
   const [selectedServiceFilter, setSelectedServiceFilter] = useState(null);
   const [showAllSaudiServices, setShowAllSaudiServices] = useState(false);
   const [activeTab, setActiveTab] = useState("ministry");
-  const [selectedEmbassyCountry, setSelectedEmbassyCountry] = useState("مصر");
-  const [showOtherEmbassies, setShowOtherEmbassies] = useState(false);
   const [egyptServicesScreen, setEgyptServicesScreen] = useState("list");
   const [egyptServicesBackRequest, setEgyptServicesBackRequest] = useState(0);
   const [countryPaidScreen, setCountryPaidScreen] = useState("list");
@@ -1260,9 +1223,8 @@ export default function App() {
   const [authPreviewError, setAuthPreviewError] = useState("");
   const [authPreviewSuccess, setAuthPreviewSuccess] = useState("");
   const [guestMode, setGuestMode] = useState(false);
-  const [istiqadamSearch, setIstiqadamSearch] = useState("");
+  const [showRecruitmentMenu, setShowRecruitmentMenu] = useState(false);
   const [showIstiqadamPage, setShowIstiqadamPage] = useState(false);
-  const [mamnoSearch, setMamnoSearch] = useState("");
   const [showMamnoPage, setShowMamnoPage] = useState(false);
   const [authPreviewUser, setAuthPreviewUser] = useState(() => shapeAuthPreviewUser(initialAuthSnapshot));
   const [authPreviewReady, setAuthPreviewReady] = useState(() => !!initialAuthSnapshot);
@@ -1272,8 +1234,6 @@ export default function App() {
   const authPreviewOtpRefs = useRef([]);
   const authPreviewOtpResendIntervalRef = useRef(null);
   const authPreviewSplitPhoneInputRef = useRef(null);
-  const nationalityDropdownRef = useRef(null);
-  const didHydrateProfileNationalityRef = useRef(false);
   const appTopAnchorRef = useRef(null);
   const [accountPanelOpen, setAccountPanelOpen] = useState(false);
   const [favoritesPanelOpen, setFavoritesPanelOpen] = useState(false);
@@ -1787,7 +1747,6 @@ export default function App() {
           phoneNumber: authPreviewUser.phoneNumber,
           displayName: authPreviewUser.displayName,
           country: selectedCountry,
-          nationality: selectedNationality,
           providerId: authPreviewUser.phoneNumber ? "phone" : (authPreviewUser.email ? "email" : "unknown"),
         };
 
@@ -1804,18 +1763,6 @@ export default function App() {
         const profileCoins = Number(profileSnapshot?.requestCredits?.coins) || 0;
         setAccountCoins(profileCoins);
         setAdminSessionRole(profileRole);
-        const profileNationality = sanitizeNationalityValue(profileSnapshot.nationality);
-        const hasLocalNationalitySelection = Boolean(String(selectedNationality || nationalityInputText || "").trim());
-        if (
-          profileNationality &&
-          !didHydrateProfileNationalityRef.current &&
-          !hasLocalNationalitySelection &&
-          !nationalityEditMode
-        ) {
-          setSelectedNationality(profileNationality);
-          setNationalityInputText(profileNationality);
-        }
-        didHydrateProfileNationalityRef.current = true;
 
         if (DISABLED_ADMIN_EMAILS.includes(normalizedEmail) && profileRole !== "user") {
           await upsertAuthUserProfileInFirebase({
@@ -1848,7 +1795,6 @@ export default function App() {
               phoneNumber: authPreviewUser.phoneNumber,
               displayName: authPreviewUser.displayName,
               country: selectedCountry,
-              nationality: selectedNationality,
               providerId: authPreviewUser.phoneNumber ? "phone" : (authPreviewUser.email ? "email" : "unknown"),
               role: profileRole === "admin_delegate"
                 ? "admin_delegate"
@@ -1891,10 +1837,7 @@ export default function App() {
     authPreviewReady,
     authPreviewUser,
     lang,
-    nationalityEditMode,
-    nationalityInputText,
     selectedCountry,
-    selectedNationality,
   ]);
 
   useEffect(() => {
@@ -2012,28 +1955,9 @@ export default function App() {
   }, [providerPortalGuestNotice]);
 
   useEffect(() => {
-    if (!isNationalityDropdownOpen) return undefined;
-
-    const handlePointerDown = (event) => {
-      if (!nationalityDropdownRef.current?.contains(event.target)) {
-        setIsNationalityDropdownOpen(false);
-      }
-    };
-
-    document.addEventListener("mousedown", handlePointerDown);
-    document.addEventListener("touchstart", handlePointerDown);
-
-    return () => {
-      document.removeEventListener("mousedown", handlePointerDown);
-      document.removeEventListener("touchstart", handlePointerDown);
-    };
-  }, [isNationalityDropdownOpen]);
-
-  useEffect(() => {
     setAccountProfileName(authPreviewUser?.displayName || "");
     setAccountProfileEmail(authPreviewUser?.email || "");
     setAccountProfilePhone(authPreviewUser?.phoneNumber || "");
-    didHydrateProfileNationalityRef.current = false;
     if (!authPreviewUser?.uid) {
       setAccountCoins(0);
     }
@@ -2308,13 +2232,12 @@ export default function App() {
     clearAuthPreviewFeedback();
     setShowExitConfirm(false);
     setGuestMode(true);
-    setMainTab("home");
-    setView("egyptMenu");
+    openTravelCountriesLanding();
     setAuthPreviewOpen(false);
     setAuthPreviewMode("login");
     setAuthPreviewBusy(false);
     resetAuthPreviewForm();
-  }, [clearAuthPreviewFeedback, resetAuthPreviewForm]);
+  }, [clearAuthPreviewFeedback, resetAuthPreviewForm, openTravelCountriesLanding]);
 
   useEffect(() => {
     let cancelled = false;
@@ -2437,33 +2360,6 @@ export default function App() {
   const ensurePhoneInputWithPlus = useCallback((rawValue) => {
     const normalized = normalizePhoneNumber(rawValue);
     return normalized || "+";
-  }, [normalizePhoneNumber]);
-
-  const normalizePhoneNumberWithNationality = useCallback((rawValue, nationality) => {
-    const trimmedValue = String(rawValue || "").trim();
-    if (!trimmedValue) return "";
-    if (trimmedValue.startsWith("+") || trimmedValue.startsWith("00")) {
-      return normalizePhoneNumber(trimmedValue);
-    }
-
-    const digitsOnly = trimmedValue.replace(/\D/g, "");
-    if (!digitsOnly) return "";
-
-    const dialCode = NATIONALITY_DIAL_CODES[String(nationality || "").trim()] || "";
-    if (!dialCode) {
-      return `+${digitsOnly}`;
-    }
-
-    const dialDigits = dialCode.replace(/\D/g, "");
-    if (dialDigits && digitsOnly.startsWith(dialDigits)) {
-      return `+${digitsOnly}`;
-    }
-
-    if (digitsOnly.startsWith("0")) {
-      return `${dialCode}${digitsOnly.slice(1)}`;
-    }
-
-    return `${dialCode}${digitsOnly}`;
   }, [normalizePhoneNumber]);
 
   const accountPhonePlaceholder = useMemo(() => {
@@ -4256,14 +4152,14 @@ export default function App() {
   }, []);
 
   const handleAccountPhoneSendCode = useCallback(async () => {
-    const normalizedPhone = normalizePhoneNumberWithNationality(accountProfilePhone, selectedNationality);
+    const normalizedPhone = normalizePhoneNumber(accountProfilePhone);
     const currentPhone = String(authPreviewUser?.phoneNumber || "").trim();
 
     if (!normalizedPhone || normalizedPhone.length < 8) {
       setAccountProfileError(
         lang === "ar"
-          ? "اكتب رقم الجوال بشكل صحيح. يمكنك كتابة الرقم المحلي وسنحوّله تلقائيًا حسب جنسيتك، أو إدخاله مباشرة بالمفتاح الدولي."
-          : "Enter a valid phone number. You can type the local number and we will convert it based on your nationality, or enter it directly with the country code."
+          ? "أدخل رقم هاتف صحيحًا مع كود الدولة."
+          : "Enter a valid phone number including the country code."
       );
       return;
     }
@@ -4335,7 +4231,7 @@ export default function App() {
     } finally {
       setAccountPhoneBusy(false);
     }
-  }, [accountProfilePhone, authPreviewUser?.phoneNumber, clearAccountPhoneVerifier, getAccountPhoneRecaptcha, getReadableAuthError, lang, normalizePhoneNumberWithNationality, selectedNationality]);
+  }, [accountProfilePhone, authPreviewUser?.phoneNumber, clearAccountPhoneVerifier, getAccountPhoneRecaptcha, getReadableAuthError, lang, normalizePhoneNumber]);
 
   const handleAccountPhoneVerify = useCallback(async () => {
     const otpCode = accountPhoneOtp.join("").trim();
@@ -4367,7 +4263,6 @@ export default function App() {
         phoneNumber: nextPhone,
         displayName: currentUser.displayName,
         country: selectedCountry,
-        nationality: selectedNationality,
         role: isAdminEmail(currentUser.email || "") ? "admin" : "user",
       });
 
@@ -4405,7 +4300,7 @@ export default function App() {
     } finally {
       setAccountPhoneBusy(false);
     }
-  }, [accountPhoneOtp, accountPhonePendingNumber, accountPhoneVerificationId, getReadableAuthError, lang, selectedCountry, selectedNationality]);
+  }, [accountPhoneOtp, accountPhonePendingNumber, accountPhoneVerificationId, getReadableAuthError, lang, selectedCountry]);
 
   const handleAccountProfileSave = useCallback(async () => {
     if (!authPreviewUser) return;
@@ -4447,7 +4342,6 @@ export default function App() {
           email: currentUser.email || "",
           phoneNumber: currentUser.phoneNumber || "",
           country: selectedCountry,
-          nationality: selectedNationality,
           role: isAdminEmail(currentUser.email || "") ? "admin" : "user",
         });
       }
@@ -4508,7 +4402,7 @@ export default function App() {
     } finally {
       setAccountProfileBusy(false);
     }
-  }, [accountProfileEmail, accountProfileName, authPreviewUser, lang, selectedCountry, selectedNationality]);
+  }, [accountProfileEmail, accountProfileName, authPreviewUser, lang, selectedCountry]);
 
   const handleAccountPasswordReset = useCallback(async () => {
     setAccountProfileBusy(true);
@@ -4552,7 +4446,6 @@ export default function App() {
         phoneNumber: authPreviewUser?.phoneNumber || "",
         displayName: authPreviewUser?.displayName || "",
         country: selectedCountry,
-        nationality: selectedNationality,
         providerId: authPreviewUser?.phoneNumber ? "phone" : (authPreviewUser?.email ? "email" : "unknown"),
         role: isAdminEmail(String(authPreviewUser?.email || "").trim().toLowerCase()) ? "admin" : "user",
         status: "pending_deletion",
@@ -4598,7 +4491,6 @@ export default function App() {
     lang,
     resetAuthPreviewForm,
     selectedCountry,
-    selectedNationality,
   ]);
 
   const handleAuthPreviewPrimaryAction = useCallback(async () => {
@@ -6059,6 +5951,13 @@ export default function App() {
   // 3. تعريف المتغيرات المشتقة (لإصلاح خطأ dir is not defined)
   const dir = lang === "ar" ? "rtl" : "ltr";
   const t = dark ? themes.dark : themes.light;
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.theme = dark ? "dark" : "light";
+    for (const [key, value] of Object.entries(getThemeVariables(t))) {
+      root.style.setProperty(key, value);
+    }
+  }, [dark, t]);
   const tx = lang === "ar" ? T.ar : T.en;
   const disclaimerSources = OFFICIAL_SOURCE_GROUPS[lang] || OFFICIAL_SOURCE_GROUPS.ar;
   const isCompactPhone = typeof window !== "undefined" && window.innerWidth <= 430;
@@ -6202,57 +6101,12 @@ const mobileOfficeCardWidth = "100%";
   const topCountries = useMemo(() => countriesData.slice(0, 12), []);
   const upcomingCountryCards = useMemo(() => ([]), []);
   const topCountryTiles = useMemo(
-    () => [...topCountries, ...upcomingCountryCards],
+    () => [...topCountries, ...upcomingCountryCards].filter(
+      (countryItem) => !["الاتحاد الأوروبي", "أمريكا", "المغرب", "البحرين", "العراق", "ليبيا"].includes(countryItem.name)
+    ),
     [topCountries, upcomingCountryCards]
   );
-  const nationalityOptions = useMemo(() => (
-    [
-      ...topCountries.map((countryItem) => ({
-        value: countryItem.name,
-        label:
-          lang === "ar"
-            ? (countryItem.name === "المملكة العربية السعودية"
-              ? "السعودية"
-              : countryItem.name === "الإمارات العربية المتحدة"
-                ? "الإمارات"
-                : countryItem.name)
-            : (countryNamesEn[countryItem.name] || countryItem.name),
-      })),
-      {
-        value: OTHER_NATIONALITY_VALUE,
-        label: lang === "ar" ? "جنسية أخرى" : "Other nationality",
-      },
-    ]
-  ), [lang, topCountries]);
   const country = useMemo(() => countriesData.find((c) => c.name === selectedCountry) || null, [selectedCountry]);
-  const nationalityCountry = useMemo(() => countriesData.find((c) => c.name === selectedNationality) || null, [selectedNationality]);
-  const isOtherNationalitySelected = nationalityEditMode && !nationalityCountry && Boolean(String(selectedNationality || nationalityInputText || "").trim());
-  const hasEmbassyNationality = Boolean(String(selectedNationality || "").trim());
-  const selectedNationalityLabel = useMemo(() => {
-    if (nationalityEditMode && !nationalityCountry) {
-      return String(selectedNationality || nationalityInputText || "").trim() || (lang === "ar" ? "اختر الجنسية" : "Choose nationality");
-    }
-    return String(selectedNationality || "").trim() || (lang === "ar" ? "اختر الجنسية" : "Choose nationality");
-  }, [lang, nationalityCountry, nationalityEditMode, nationalityInputText, selectedNationality]);
-  const canOpenEmbassySection = hasEmbassyNationality && !isOtherNationalitySelected;
-  const availableEmbassyCountries = useMemo(
-    () => embassyDirectory[selectedCountry] || [],
-    [selectedCountry]
-  );
-  const nationalityEmbassyCountry = useMemo(
-    () => availableEmbassyCountries.find((embassyCountry) => embassyCountry.nationality === selectedNationality) || null,
-    [availableEmbassyCountries, selectedNationality]
-  );
-  const remainingEmbassyCountries = useMemo(
-    () => availableEmbassyCountries.filter((embassyCountry) => embassyCountry.nationality !== selectedNationality),
-    [availableEmbassyCountries, selectedNationality]
-  );
-  const selectedEmbassy = useMemo(
-    () => availableEmbassyCountries.find((embassyCountry) => embassyCountry.nationality === selectedEmbassyCountry)
-      || nationalityEmbassyCountry
-      || null,
-    [availableEmbassyCountries, selectedEmbassyCountry, nationalityEmbassyCountry]
-  );
   const mergedOfficeOverrides = useMemo(() => ({
     ...(officeOverrides || {}),
     ...(remoteOfficeOverrides || {}),
@@ -6406,7 +6260,6 @@ const mobileOfficeCardWidth = "100%";
     if (selectedCountry === "الاتحاد الأوروبي") return euOffices.filter((o) => isSameGovernorate(o.gov, selectedGov));
     return effectiveOffices.filter((office) => isSameGovernorate(office.gov, selectedGov));
   }, [effectiveOffices, isSameGovernorate, saudiOffices, americaOffices, euOffices, selectedCountry, selectedGov]);
-  const hasSelectedNationality = Boolean(String(selectedNationality || "").trim());
   const availableSaudiServices = useMemo(() => {
     if (selectedCountry !== "المملكة العربية السعودية" || !selectedGov) return [];
     const servicesSet = new Set();
@@ -6512,67 +6365,6 @@ const mobileOfficeCardWidth = "100%";
   const activeOfficeFiltersCount = (officeMinRatingFilter > 0 ? 1 : 0)
     + (officeSortBy !== "default" ? 1 : 0)
     + (showFavoriteOfficesOnly ? 1 : 0);
-
-  useEffect(() => {
-    const normalizedNationality = sanitizeNationalityValue(selectedNationality);
-    if (selectedNationality !== normalizedNationality) {
-      setSelectedNationality(normalizedNationality);
-      return;
-    }
-
-    try {
-      if (normalizedNationality) {
-        localStorage.setItem("preferredNationality", normalizedNationality);
-      } else {
-        localStorage.removeItem("preferredNationality");
-      }
-    } catch {}
-
-    if (normalizedNationality && authPreviewUser?.uid) {
-      upsertAuthUserProfileInFirebase({ uid: authPreviewUser.uid, nationality: normalizedNationality }).catch(() => {});
-    }
-  }, [selectedNationality, authPreviewUser?.uid]);
-
-  useEffect(() => {
-    const cleanNationality = String(selectedNationality || "").trim();
-    if (!cleanNationality) return;
-
-    if (nationalityCountry) {
-      if (nationalityEditMode) {
-        setNationalityEditMode(false);
-      }
-      if (nationalityInputText !== cleanNationality) {
-        setNationalityInputText(cleanNationality);
-      }
-      return;
-    }
-
-    if (!nationalityEditMode) {
-      setNationalityEditMode(true);
-    }
-    if (nationalityInputText !== cleanNationality) {
-      setNationalityInputText(cleanNationality);
-    }
-  }, [selectedNationality, nationalityCountry, nationalityEditMode, nationalityInputText]);
-  useEffect(() => {
-    setShowOtherEmbassies(false);
-    if (nationalityEmbassyCountry) {
-      setSelectedEmbassyCountry(nationalityEmbassyCountry.nationality);
-      return;
-    }
-    setSelectedEmbassyCountry("");
-  }, [selectedCountry, selectedNationality, nationalityEmbassyCountry, availableEmbassyCountries]);
-
-  useEffect(() => {
-    if (canOpenEmbassySection) return;
-    if (view === "countryEmbassies") {
-      setView("countryMenu");
-      return;
-    }
-    if (view === "egyptEmbassies") {
-      setView("egyptMenu");
-    }
-  }, [canOpenEmbassySection, view]);
 
   useEffect(() => {
     if (officePage > totalOfficePages) setOfficePage(totalOfficePages);
@@ -6834,39 +6626,6 @@ const mobileOfficeCardWidth = "100%";
     setSearch("");
     setView(nextCountry === "مصر" ? "egyptMenu" : "countryMenu");
   };
-  const handleNationalitySelect = useCallback((nextValue) => {
-    const cleanValue = String(nextValue || "").trim();
-    setIsNationalityDropdownOpen(false);
-    if (!cleanValue) {
-      setSelectedNationality("");
-      setNationalityInputText("");
-      setNationalityEditMode(false);
-      return;
-    }
-
-    if (cleanValue === OTHER_NATIONALITY_VALUE) {
-      setSelectedNationality("");
-      setNationalityInputText("");
-      setNationalityEditMode(true);
-      return;
-    }
-
-    setSelectedNationality(cleanValue);
-    setNationalityInputText(cleanValue);
-    setNationalityEditMode(false);
-    setNationalityConfirmToast(cleanValue);
-    setTimeout(() => setNationalityConfirmToast(""), 1800);
-  }, []);
-
-  const confirmCustomNationality = useCallback(() => {
-    const cleanCustomNationality = String(nationalityInputText || "").trim();
-    if (!cleanCustomNationality) return;
-    setSelectedNationality(cleanCustomNationality);
-    setNationalityEditMode(true);
-    setIsNationalityDropdownOpen(false);
-    setNationalityConfirmToast(cleanCustomNationality);
-    setTimeout(() => setNationalityConfirmToast(""), 1800);
-  }, [nationalityInputText]);
   const handleGovSelect = (govName) => {
     setSelectedGov(govName);
     setSearch("");
@@ -6940,6 +6699,7 @@ const mobileOfficeCardWidth = "100%";
   const openGuestLockedOfficeNotice = useCallback(() => {
     setModal({
       type: "info",
+      requiresLogin: true,
       title: lang === "ar" ? "المكتب مقفول للضيف" : "Office Locked For Guests",
       msg: lang === "ar"
         ? "لازم تسجل الدخول أو تنشئ حساب جديد عشان تفتح باقي المكاتب."
@@ -7164,7 +6924,7 @@ const mobileOfficeCardWidth = "100%";
   };
 
   const handleBottomNavPress = useCallback((tabKey) => {
-    if (mainTab === tabKey) {
+    if (mainTab === tabKey && tabKey !== "home") {
       scrollAppToTopSoon();
       return;
     }
@@ -7202,6 +6962,16 @@ const mobileOfficeCardWidth = "100%";
 
     if (showMamnoPage) {
       setShowMamnoPage(false);
+      return;
+    }
+
+    if (showIstiqadamPage) {
+      setShowIstiqadamPage(false);
+      return;
+    }
+
+    if (showRecruitmentMenu) {
+      setShowRecruitmentMenu(false);
       return;
     }
 
@@ -7286,33 +7056,6 @@ const mobileOfficeCardWidth = "100%";
         setCvPaidBackRequest((value) => value + 1);
         return;
       }
-      if (cvMode === "builder") {
-        if (cvBuilderScreen === "submittedData") {
-          setCvBuilderScreen("orderDetails");
-          return;
-        }
-        if (cvBuilderScreen === "orderDetails") {
-          setSelectedCvBuilderOrder(null);
-          setCvBuilderScreen(cvBuilderOrderDetailsBackScreen === "adminOrders" ? "adminOrders" : "previousOrders");
-          return;
-        }
-        if (cvBuilderScreen === "adminOrders") {
-          setCvBuilderScreen("menu");
-          return;
-        }
-        if (cvBuilderScreen === "previousOrders") {
-          setCvBuilderScreen("menu");
-          return;
-        }
-        if (cvBuilderScreen === "form") {
-          if (cvStep > 0) {
-            setCvStep((value) => value - 1);
-            return;
-          }
-          setCvBuilderScreen("menu");
-          return;
-        }
-      }
       if (cvMode || cvStep > 0 || cvUnlocked) {
         setCvMode(null);
         setSelectedCvPackage(null);
@@ -7365,7 +7108,7 @@ const mobileOfficeCardWidth = "100%";
       return;
     }
 
-    if (view === "countryTrusted" || view === "countryEmbassies") {
+    if (view === "countryTrusted") {
       setView("countryMenu");
       return;
     }
@@ -7395,7 +7138,7 @@ const mobileOfficeCardWidth = "100%";
       return;
     }
 
-    if (view === "home" || view === "egyptForbidden" || view === "egyptEmbassies") {
+    if (view === "home" || view === "egyptForbidden") {
       goToEgyptMenu();
       return;
     }
@@ -7408,6 +7151,9 @@ const mobileOfficeCardWidth = "100%";
     setShowExitConfirm(true);
   }, [
     showExitConfirm,
+    showMamnoPage,
+    showIstiqadamPage,
+    showRecruitmentMenu,
     modal,
     providerPortalGuestNotice,
     signOutConfirmOpen,
@@ -7495,7 +7241,7 @@ const mobileOfficeCardWidth = "100%";
                 {lang === "ar" ? "إلغاء" : "Cancel"}
               </button>
               <button onClick={sendCvDataByEmail}
-                style={{ flex:1, padding:"11px", borderRadius:12, border:"none", background:`linear-gradient(135deg,${t.gold},#b8860b)`, color:"#fff", fontSize:13, fontWeight:700, cursor:"pointer", fontFamily:"'Cairo',sans-serif" }}>
+                style={{ flex:1, padding:"11px", borderRadius:12, border:"none", background:t.primarySolid, color:"#fff", fontSize:13, fontWeight:700, cursor:"pointer", fontFamily:"'Cairo',sans-serif" }}>
                 {lang === "ar" ? "موافق وإرسال" : "OK & Send"}
               </button>
             </div>
@@ -7624,7 +7370,7 @@ const mobileOfficeCardWidth = "100%";
                     setCvBuilderReviewSubmitting(false);
                   }
                 }}
-                style={{ flex:1, padding:"11px", borderRadius:12, border:"none", background:`linear-gradient(135deg,${t.gold},#b8860b)`, color:"#fff", fontSize:13, fontWeight:700, cursor:"pointer", fontFamily:"'Cairo',sans-serif", opacity:cvBuilderReviewSubmitting ? 0.75 : 1 }}
+                style={{ flex:1, padding:"11px", borderRadius:12, border:"none", background:t.primarySolid, color:"#fff", fontSize:13, fontWeight:700, cursor:"pointer", fontFamily:"'Cairo',sans-serif", opacity:cvBuilderReviewSubmitting ? 0.75 : 1 }}
               >
                 {cvBuilderReviewSubmitting
                   ? (lang === "ar" ? "جارٍ الحفظ..." : "Saving...")
@@ -7740,7 +7486,7 @@ const mobileOfficeCardWidth = "100%";
               <button
                 onClick={() => {
                   setModal(null);
-                  setAuthPreviewMode("register");
+                  setAuthPreviewMode("signup");
                   setAuthPreviewOpen(true);
                 }}
                 style={{ width: "100%", padding: "11px", borderRadius: 12, border: `1px solid #2563eb`, background: "transparent", color: "#2563eb", fontSize: 13, fontWeight: 800, cursor: "pointer", fontFamily: "'Cairo',sans-serif" }}>
@@ -7759,10 +7505,28 @@ const mobileOfficeCardWidth = "100%";
             <div style={{ fontSize: 13, color: modal.type === "success" ? (dark ? "#ecfdf5" : "#065f46") : t.text, lineHeight: 1.8, textAlign: "center", marginBottom: 18, fontFamily: "'Cairo',sans-serif" }}>
               {modal.msg}
             </div>
+            <div style={{ display: "grid", gridTemplateColumns: modal.requiresLogin ? "repeat(2, minmax(0, 1fr))" : "1fr", gap: 10 }}>
+            {modal.requiresLogin && (
+              <button
+                type="button"
+                onClick={() => {
+                  setModal(null);
+                  resetAuthPreviewForm();
+                  clearAuthPreviewFeedback();
+                  setGuestMode(false);
+                  setAuthPreviewMode("login");
+                  setAuthPreviewOpen(true);
+                }}
+                style={{ minHeight: 44, padding: "10px 8px", borderRadius: 8, border: "none", background: t.primaryGradient, color: t.onPrimary, fontSize: 13, fontWeight: 800, fontFamily: "'Cairo',sans-serif", cursor: "pointer" }}
+              >
+                {lang === "ar" ? "تسجيل الدخول" : "Sign In"}
+              </button>
+            )}
             <button onClick={() => setModal(null)}
               style={{ width: "100%", padding: "11px", borderRadius: 12, border: "none", background: modal.type === "success" ? "linear-gradient(135deg, #10b981, #047857)" : `linear-gradient(135deg,${t.gold},#b8860b)`, color: "#fff", fontSize: 13, fontWeight: 700, cursor: "pointer", fontFamily: "'Cairo',sans-serif", boxShadow: modal.type === "success" ? "0 0 14px rgba(16,185,129,0.42)" : "none" }}>
               {tx.closeBtn}
             </button>
+            </div>
           </>
         )}
       </div>
@@ -8533,7 +8297,13 @@ const mobileOfficeCardWidth = "100%";
                 <button
                   onClick={() => {
                     setFavoritesPanelOpen(false);
-                    const allOffices = (offices || []).concat(saudiOfficesData || []);
+                    const allOffices = fav.country === "المملكة العربية السعودية"
+                      ? saudiOffices
+                      : fav.country === "أمريكا"
+                        ? americaOffices
+                        : fav.country === "الاتحاد الأوروبي"
+                          ? euOffices
+                          : effectiveOffices;
                     const target = allOffices.find((o) => o.id === fav.id) || fav;
                     if (fav.country) setSelectedCountry(fav.country);
                     openOfficeDetails(target);
@@ -9371,8 +9141,8 @@ const mobileOfficeCardWidth = "100%";
 
   const authFieldShellStyle = {
     borderRadius: 18,
-    border: "1.5px solid rgba(212,175,55,0.65)",
-    background: "rgba(255,255,255,0.03)",
+    border: `1.5px solid ${loginTheme.border}`,
+    background: loginTheme.inputBg,
     minHeight: 58,
     width: "100%",
     position: "relative",
@@ -9389,7 +9159,7 @@ const mobileOfficeCardWidth = "100%";
     background: "transparent",
     border: "none",
     outline: "none",
-    color: "#f8fafc",
+    color: loginTheme.text,
     fontFamily: "'Cairo',sans-serif",
     fontSize: 14,
     fontWeight: 700,
@@ -11120,7 +10890,7 @@ const mobileOfficeCardWidth = "100%";
   ) : null;
 
   const AuthPreview = () => (authPreviewOpen || (!authPreviewUser && !guestMode)) ? (
-    <div style={{ ...styles.overlay, background: "rgba(2, 6, 23, 0.84)", backdropFilter: "blur(8px)", alignItems: "center", overflow: "hidden", padding: 12 }}>
+    <div className="auth-preview" style={{ ...styles.overlay, background: "rgba(2, 6, 23, 0.84)", backdropFilter: "blur(8px)", alignItems: "center", overflow: "hidden", padding: 12 }}>
       <div
         style={{
           width: "100%",
@@ -11143,8 +10913,8 @@ const mobileOfficeCardWidth = "100%";
           padding: authPreviewMode === "signup"
             ? (isCompactPhone ? "6px 14px 4px" : "9px 20px 6px")
             : (isCompactPhone ? "10px 14px 8px" : "14px 20px 10px"),
-          background: "linear-gradient(180deg, #122b63 0%, #0b1f4a 100%)",
-          border: "1px solid rgba(212,175,55,0.34)",
+          background: loginTheme.cardBg,
+          border: `1px solid ${loginTheme.border}`,
           boxShadow: "0 24px 80px rgba(7, 15, 35, 0.6), 0 0 0 1px rgba(212,175,55,0.12), inset 0 1px 0 rgba(255,255,255,0.06)",
           position: "relative",
           overflow: "hidden",
@@ -11159,9 +10929,9 @@ const mobileOfficeCardWidth = "100%";
               top: 14,
               right: dir === "rtl" ? "auto" : 14,
               left: dir === "rtl" ? 14 : "auto",
-              border: "1px solid rgba(212,175,55,0.32)",
-              background: "rgba(255,255,255,0.06)",
-              color: "#f5d77b",
+              border: `1px solid ${loginTheme.border}`,
+              background: loginTheme.surfaceMuted,
+              color: loginTheme.primary,
               borderRadius: 12,
               padding: "7px 12px",
               fontFamily: "'Cairo',sans-serif",
@@ -11186,9 +10956,9 @@ const mobileOfficeCardWidth = "100%";
               top: 14,
               left: dir === "rtl" ? "auto" : 14,
               right: dir === "rtl" ? 14 : "auto",
-              border: "1px solid rgba(212,175,55,0.32)",
-              background: "rgba(255,255,255,0.06)",
-              color: "#f5d77b",
+              border: `1px solid ${loginTheme.border}`,
+              background: loginTheme.surfaceMuted,
+              color: loginTheme.primary,
               borderRadius: 12,
               padding: "7px 12px",
               fontFamily: "'Cairo',sans-serif",
@@ -11217,7 +10987,7 @@ const mobileOfficeCardWidth = "100%";
               marginBottom: 2,
             }}
           />
-          <div style={{ color: "#e7c55b", fontSize: isCompactPhone ? 22 : 26, fontWeight: 900, lineHeight: 1.05, fontFamily: "'Cairo',sans-serif" }}>
+          <div style={{ color: loginTheme.primary, fontSize: isCompactPhone ? 22 : 26, fontWeight: 900, lineHeight: 1.05, fontFamily: "'Cairo',sans-serif" }}>
             {authPreviewMode === "login"
               ? (lang === "ar" ? "تسجيل الدخول" : "Login")
               : authPreviewMode === "signup"
@@ -11226,7 +10996,7 @@ const mobileOfficeCardWidth = "100%";
                   ? (lang === "ar" ? "رمز التحقق" : "Verification Code")
                   : (lang === "ar" ? "استعادة الحساب" : "Recover Account")}
           </div>
-          <div style={{ color: "rgba(245,215,123,0.92)", fontSize: 13, fontWeight: 700, marginTop: 1, letterSpacing: 0.2 }}>
+          <div style={{ color: loginTheme.primary, fontSize: 13, fontWeight: 700, marginTop: 1, letterSpacing: 0.2 }}>
             {authPreviewMode === "login"
               ? (lang === "ar" ? "مرحبًا" : "Welcome")
               : authPreviewMode === "signup"
@@ -11236,7 +11006,7 @@ const mobileOfficeCardWidth = "100%";
                   : (lang === "ar" ? "سنرسل لك رابط أو رمز الاستعادة" : "We will send a recovery link or code")}
           </div>
           {!!authPreviewUser && (
-            <div style={{ marginTop: 10, color: "rgba(255,255,255,0.78)", fontSize: 11, fontWeight: 700, fontFamily: "'Cairo',sans-serif" }}>
+            <div style={{ marginTop: 10, color: loginTheme.subText, fontSize: 11, fontWeight: 700, fontFamily: "'Cairo',sans-serif" }}>
               {lang === "ar"
                 ? `متصل حاليًا: ${authPreviewUser.displayName || authPreviewUser.phoneNumber || authPreviewUser.email || authPreviewUser.uid}`
                 : `Signed in as: ${authPreviewUser.displayName || authPreviewUser.phoneNumber || authPreviewUser.email || authPreviewUser.uid}`}
@@ -11247,7 +11017,7 @@ const mobileOfficeCardWidth = "100%";
         <div style={{ display: "grid", gap: 10, marginTop: 10 }}>
           {authPreviewMode === "signup" && (
             <div style={authFieldShellStyle}>
-              <span style={{ position: "absolute", top: "50%", transform: "translateY(-50%)", right: dir === "rtl" ? 15 : "auto", left: dir === "rtl" ? "auto" : 15, fontSize: 18, color: "#e7c55b", opacity: 0.95 }}>✨</span>
+              <span style={{ position: "absolute", top: "50%", transform: "translateY(-50%)", right: dir === "rtl" ? 15 : "auto", left: dir === "rtl" ? "auto" : 15, fontSize: 18, color: loginTheme.primary, opacity: 0.95 }}>✨</span>
               <input
                 value={authPreviewName}
                 onChange={(e) => setAuthPreviewName(e.target.value)}
@@ -11259,7 +11029,7 @@ const mobileOfficeCardWidth = "100%";
           {authPreviewMode !== "otp" && (
             <>
               <div style={authFieldShellStyle}>
-                <span style={{ position: "absolute", top: "50%", transform: "translateY(-50%)", right: dir === "rtl" ? 15 : "auto", left: dir === "rtl" ? "auto" : 15, fontSize: 18, color: "#e7c55b", opacity: 0.95 }}>👤</span>
+                <span style={{ position: "absolute", top: "50%", transform: "translateY(-50%)", right: dir === "rtl" ? 15 : "auto", left: dir === "rtl" ? "auto" : 15, fontSize: 18, color: loginTheme.primary, opacity: 0.95 }}>👤</span>
                 <input
                   value={authPreviewIdentifier}
                   onChange={(e) => setAuthPreviewIdentifier(e.target.value)}
@@ -11272,7 +11042,7 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
 
               {authPreviewMode !== "forgot" && (
               <div style={authFieldShellStyle}>
-                <span style={{ position: "absolute", top: "50%", transform: "translateY(-50%)", right: dir === "rtl" ? 15 : "auto", left: dir === "rtl" ? "auto" : 15, fontSize: 18, color: "#e7c55b", opacity: 0.95 }}>🔒</span>
+                <span style={{ position: "absolute", top: "50%", transform: "translateY(-50%)", right: dir === "rtl" ? 15 : "auto", left: dir === "rtl" ? "auto" : 15, fontSize: 18, color: loginTheme.primary, opacity: 0.95 }}>🔒</span>
                 <input
                   type="password"
                   value={authPreviewPassword}
@@ -11287,7 +11057,7 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
 
           {authPreviewMode === "signup" && (
             <div style={authFieldShellStyle}>
-              <span style={{ position: "absolute", top: "50%", transform: "translateY(-50%)", right: dir === "rtl" ? 15 : "auto", left: dir === "rtl" ? "auto" : 15, fontSize: 18, color: "#e7c55b", opacity: 0.95 }}>🛡️</span>
+              <span style={{ position: "absolute", top: "50%", transform: "translateY(-50%)", right: dir === "rtl" ? 15 : "auto", left: dir === "rtl" ? "auto" : 15, fontSize: 18, color: loginTheme.primary, opacity: 0.95 }}>🛡️</span>
               <input
                 type="password"
                 value={authPreviewConfirmPassword}
@@ -11300,7 +11070,7 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
 
           {authPreviewMode === "otp" && (
             <>
-              <div style={{ textAlign: "center", color: "rgba(255,255,255,0.78)", fontSize: 12, lineHeight: 1.8, fontWeight: 700, fontFamily: "'Cairo',sans-serif" }}>
+              <div style={{ textAlign: "center", color: loginTheme.subText, fontSize: 12, lineHeight: 1.8, fontWeight: 700, fontFamily: "'Cairo',sans-serif" }}>
                 {lang === "ar"
                   ? "أرسلنا رمز تحقق مكوّن من 6 أرقام إلى رقم الهاتف أو البريد المسجل."
                   : "We sent a 6-digit verification code to your registered phone or email."}
@@ -11334,9 +11104,9 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                       maxWidth: 44,
                       height: 52,
                       borderRadius: 16,
-                      border: "1.5px solid rgba(212,175,55,0.65)",
-                      background: "rgba(255,255,255,0.03)",
-                      color: "#f8fafc",
+                      border: `1.5px solid ${loginTheme.border}`,
+                      background: loginTheme.inputBg,
+                      color: loginTheme.text,
                       boxSizing: "border-box",
                       textAlign: "center",
                       fontSize: 20,
@@ -11414,7 +11184,7 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                       }
                     });
                 }}
-                style={{ textAlign: "center", color: authPreviewOtpResendTimer > 0 ? "rgba(245,215,123,0.45)" : "rgba(245,215,123,0.88)", fontSize: 12, fontWeight: 700, cursor: authPreviewOtpResendTimer > 0 ? "default" : "pointer" }}
+                style={{ textAlign: "center", color: authPreviewOtpResendTimer > 0 ? loginTheme.subText : loginTheme.primary, fontSize: 12, fontWeight: 700, cursor: authPreviewOtpResendTimer > 0 ? "default" : "pointer" }}
               >
                 {authPreviewOtpResendTimer > 0
                   ? (lang === "ar" ? `إعادة الإرسال خلال ${authPreviewOtpResendTimer}ث` : `Resend in ${authPreviewOtpResendTimer}s`)
@@ -11425,13 +11195,13 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
         </div>
 
         {!!authPreviewError && (
-          <div style={{ marginTop: 14, color: "#fecaca", background: "rgba(127,29,29,0.24)", border: "1px solid rgba(248,113,113,0.32)", borderRadius: 14, padding: "10px 12px", textAlign: "center", fontSize: 12, lineHeight: 1.8, fontWeight: 700, fontFamily: "'Cairo',sans-serif" }}>
+          <div style={{ marginTop: 14, color: loginTheme.danger, background: loginTheme.dangerSoft, border: "1px solid rgba(248,113,113,0.32)", borderRadius: 14, padding: "10px 12px", textAlign: "center", fontSize: 12, lineHeight: 1.8, fontWeight: 700, fontFamily: "'Cairo',sans-serif" }}>
             {authPreviewError}
           </div>
         )}
 
         {!!authPreviewSuccess && (
-          <div style={{ marginTop: 14, color: "#dcfce7", background: "rgba(20,83,45,0.24)", border: "1px solid rgba(74,222,128,0.28)", borderRadius: 14, padding: "10px 12px", textAlign: "center", fontSize: 12, lineHeight: 1.8, fontWeight: 700, fontFamily: "'Cairo',sans-serif" }}>
+          <div style={{ marginTop: 14, color: loginTheme.success, background: loginTheme.successSoft, border: "1px solid rgba(74,222,128,0.28)", borderRadius: 14, padding: "10px 12px", textAlign: "center", fontSize: 12, lineHeight: 1.8, fontWeight: 700, fontFamily: "'Cairo',sans-serif" }}>
             {authPreviewSuccess}
           </div>
         )}
@@ -11442,7 +11212,7 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
               clearAuthPreviewFeedback();
               setAuthPreviewMode("forgot");
             }}
-            style={{ marginTop: 10, color: "rgba(245,215,123,0.88)", fontSize: 13, fontWeight: 700, textAlign: dir === "rtl" ? "right" : "left", cursor: "pointer" }}
+            style={{ marginTop: 10, color: loginTheme.primary, fontSize: 13, fontWeight: 700, textAlign: dir === "rtl" ? "right" : "left", cursor: "pointer" }}
           >
             {lang === "ar" ? "نسيت كلمة المرور؟" : "Forgot Password?"}
           </div>
@@ -11458,13 +11228,13 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                 padding: "14px 14px",
                 borderRadius: 999,
                 border: "none",
-                background: "linear-gradient(135deg, #e7c55b, #c99a23)",
-                color: "#11244f",
+                background: loginTheme.primarySolid,
+                color: loginTheme.onPrimary,
                 fontSize: 16,
                 fontWeight: 900,
                 fontFamily: "'Cairo',sans-serif",
                 cursor: "pointer",
-                boxShadow: "0 14px 28px rgba(201,154,35,0.24)",
+                boxShadow: loginTheme.shadowCard,
                 opacity: authPreviewBusy ? 0.72 : 1,
               }}
               disabled={authPreviewBusy}
@@ -11480,13 +11250,13 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                 padding: "14px 10px",
                 borderRadius: 999,
                 border: "none",
-                background: "linear-gradient(135deg, #e7c55b, #c99a23)",
-                color: "#11244f",
+                background: loginTheme.primarySolid,
+                color: loginTheme.onPrimary,
                 fontSize: 14,
                 fontWeight: 900,
                 fontFamily: "'Cairo',sans-serif",
                 cursor: "pointer",
-                boxShadow: "0 14px 28px rgba(201,154,35,0.24)",
+                boxShadow: loginTheme.shadowCard,
                 opacity: authPreviewBusy ? 0.72 : 1,
               }}
               disabled={authPreviewBusy}
@@ -11504,13 +11274,13 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
               padding: "14px 20px",
               borderRadius: 999,
               border: "none",
-              background: "linear-gradient(135deg, #e7c55b, #c99a23)",
-              color: "#11244f",
+              background: loginTheme.primarySolid,
+              color: loginTheme.onPrimary,
               fontSize: 18,
               fontWeight: 900,
               fontFamily: "'Cairo',sans-serif",
               cursor: "pointer",
-              boxShadow: "0 14px 28px rgba(201,154,35,0.24)",
+              boxShadow: loginTheme.shadowCard,
               opacity: authPreviewBusy ? 0.72 : 1,
             }}
             disabled={authPreviewBusy}
@@ -11527,7 +11297,7 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
 
         {authPreviewMode !== "otp" && authPreviewMode !== "forgot" && (
           <>
-            <div style={{ marginTop: 18, textAlign: "center", color: "rgba(255,255,255,0.72)", fontSize: 12, fontWeight: 700 }}>
+            <div style={{ marginTop: 18, textAlign: "center", color: loginTheme.subText, fontSize: 12, fontWeight: 700 }}>
               {authPreviewMode === "login"
                 ? (lang === "ar" ? "أو الدخول عبر" : "Or continue with")
                 : (lang === "ar" ? "أو التسجيل عبر" : "Or sign up with")}
@@ -11541,8 +11311,8 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                   width: 58,
                   height: 58,
                   borderRadius: "50%",
-                  border: "1.5px solid rgba(212,175,55,0.62)",
-                  background: "rgba(255,255,255,0.05)",
+                  border: `1.5px solid ${loginTheme.border}`,
+                  background: loginTheme.surfaceMuted,
                   cursor: "pointer",
                   boxShadow: "0 10px 22px rgba(0,0,0,0.18)",
                   opacity: authPreviewBusy ? 0.72 : 1,
@@ -11576,7 +11346,7 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
               flex: 1,
               background: "transparent",
               border: "none",
-              color: "rgba(245,215,123,0.92)",
+              color: loginTheme.primary,
               fontSize: 13,
               fontWeight: 700,
               fontFamily: "'Cairo',sans-serif",
@@ -11613,11 +11383,9 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                     width: 42,
                     height: 34,
                     borderRadius: 12,
-                    border: active ? "1px solid rgba(231,197,91,0.58)" : "1px solid rgba(212,175,55,0.24)",
-                    background: active
-                      ? "linear-gradient(180deg, rgba(25,55,117,0.98), rgba(11,31,74,0.98))"
-                      : "linear-gradient(180deg, rgba(18,43,99,0.92), rgba(11,31,74,0.92))",
-                    color: active ? "#f5d77b" : "rgba(245,215,123,0.78)",
+                    border: `1px solid ${active ? loginTheme.primaryBorder : loginTheme.border}`,
+                    background: active ? loginTheme.primarySoft : loginTheme.cardBg,
+                    color: active ? loginTheme.primary : loginTheme.subText,
                     fontSize: 14,
                     fontWeight: 900,
                     fontFamily: "'Cairo',sans-serif",
@@ -11678,7 +11446,7 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
         dir={dir}
         style={{
           minHeight: "100vh",
-          background: "linear-gradient(180deg, #122b63 0%, #0b1f4a 100%)",
+          background: loginTheme.cardBg,
           position: "relative",
           overflow: "hidden",
           fontFamily: "'Cairo',sans-serif",
@@ -11799,29 +11567,12 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
   );
 
   return (
-    <div dir={dir} className="app-root" style={{ ...styles.root, background: t.bgGradient || t.bg, color: t.text }}>
+    <div dir={dir} className="app-root ios-interface" data-theme={dark ? "dark" : "light"} style={{ ...getThemeVariables(t), ...styles.root, background: t.bgGradient, color: t.text }}>
+      {showRecruitmentMenu && <RecruitmentMenu dark={dark} lang={lang} onClose={() => setShowRecruitmentMenu(false)} onAllowed={() => setShowIstiqadamPage(true)} onForbidden={() => setShowMamnoPage(true)} />}
       {showIstiqadamPage && <IstiqadamPage dark={dark} onClose={() => setShowIstiqadamPage(false)} />}
       {showMamnoPage && <MamnoPage dark={dark} onClose={() => setShowMamnoPage(false)} />}
       <div ref={appTopAnchorRef} style={{ position: "absolute", top: 0, left: 0, width: 1, height: 1, pointerEvents: "none" }} />
       {isDesktop && <DesktopSidebar />}
-      {/* ── Cinematic Background — Floating Light Orbs ─────────────────── */}
-      <div className="cinematic-bg">
-        {/* Primary orbs */}
-        <div className="cinematic-orb cinematic-orb-1" style={{ opacity: dark ? 0.28 : 0.14 }} />
-        <div className="cinematic-orb cinematic-orb-2" style={{ opacity: dark ? 0.22 : 0.1  }} />
-        <div className="cinematic-orb cinematic-orb-3" style={{ opacity: dark ? 0.18 : 0.08 }} />
-        <div className="cinematic-orb cinematic-orb-4" style={{ opacity: dark ? 0.2  : 0.09 }} />
-        {/* Subtle particle glow dots */}
-        {dark && <>
-          <div className="particle-dot" style={{ top: "18%",  left: "12%",  animationDelay: "0s",    animationDuration: "5s"  }} />
-          <div className="particle-dot" style={{ top: "42%",  left: "78%",  animationDelay: "1.2s",  animationDuration: "6s"  }} />
-          <div className="particle-dot" style={{ top: "72%",  left: "30%",  animationDelay: "2.4s",  animationDuration: "4.5s"}} />
-          <div className="particle-dot" style={{ top: "85%",  left: "65%",  animationDelay: "0.8s",  animationDuration: "5.5s"}} />
-          <div className="particle-dot" style={{ top: "25%",  left: "50%",  animationDelay: "1.8s",  animationDuration: "7s",   background: "rgba(59,130,246,0.5)", boxShadow: "0 0 6px rgba(59,130,246,0.4)"  }} />
-          <div className="particle-dot" style={{ top: "60%",  left: "88%",  animationDelay: "3s",    animationDuration: "5.2s", background: "rgba(139,92,246,0.5)", boxShadow: "0 0 6px rgba(139,92,246,0.4)" }} />
-        </>}
-      </div>
-      <div style={{ ...styles.bgPattern, opacity: dark ? 0.6 : 0.2 }} />
 
       {/* ── EXIT CONFIRM MODAL ───────────────────────────────────────────── */}
       {showExitConfirm && (
@@ -13164,31 +12915,6 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                   </button>
 
                   {/* ── BOTTOM CARD: تواصل مع سفارتك ── */}
-                  {canOpenEmbassySection && (
-                    <button
-                      onClick={() => setView("egyptEmbassies")}
-                      className="crystal-card"
-                      style={{
-                        width: "100%", border: "none", cursor: "pointer",
-                        borderRadius: 22,
-                        background: dark ? "linear-gradient(135deg, rgba(8,145,178,0.24), rgba(14,165,233,0.13))" : "linear-gradient(135deg, #f0f9ff, #e0f2fe)",
-                        boxShadow: dark ? "0 10px 28px rgba(8,145,178,0.20)" : "0 10px 28px rgba(8,145,178,0.14)",
-                        minHeight: 84,
-                        display: "flex", alignItems: "center", gap: 14,
-                        padding: "14px 16px",
-                        textAlign: lang === "ar" ? "right" : "left",
-                        flexDirection: lang === "ar" ? "row-reverse" : "row",
-                        fontFamily: "'Cairo',sans-serif", boxSizing: "border-box",
-                      }}
-                    >
-                      <div style={{ width: 56, height: 56, borderRadius: 18, flexShrink: 0, background: dark ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.72)", boxShadow: dark ? "0 4px 14px rgba(0,0,0,0.25)" : "0 4px 16px rgba(8,145,178,0.22)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 34 }}>🏛️</div>
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontSize: 18, fontWeight: 900, color: dark ? "#67e8f9" : "#0369a1", marginBottom: 4, lineHeight: 1.3 }}>{lang === "ar" ? "تواصل مع سفارتك" : "Contact Your Embassy"}</div>
-                        <div style={{ fontSize: 13, color: dark ? "rgba(255,255,255,0.58)" : "#475569", lineHeight: 1.6 }}>{lang === "ar" ? `الوصول السريع لسفارتك داخل مصر${selectedNationality ? ` · ${selectedNationality}` : ""}` : `Quick access to your embassy in Egypt${selectedNationality ? ` · ${countryNamesEn[selectedNationality] || selectedNationality}` : ""}`}</div>
-                      </div>
-                      <div style={{ width: 30, height: 30, borderRadius: "50%", background: dark ? "rgba(14,165,233,0.20)" : "rgba(3,105,161,0.12)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, color: dark ? "#67e8f9" : "#0369a1", flexShrink: 0 }}>{lang === "ar" ? "‹" : "›"}</div>
-                    </button>
-                  )}
 
                 </div>
 
@@ -13256,205 +12982,9 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                   zoom: isCompactPhone ? 0.88 : 1,
                   margin: "18px auto 0",
                 }}>
-                  <div style={{ marginBottom: 14, borderRadius: 18, padding: "12px 14px 18px", background: dark ? "linear-gradient(135deg, rgba(217,119,6,0.18), rgba(245,158,11,0.10))" : "linear-gradient(135deg, #fffbeb, #fef3c7)", border: `1px solid ${dark ? "rgba(245,158,11,0.24)" : "rgba(217,119,6,0.22)"}`, boxShadow: dark ? "0 0 20px rgba(245,158,11,0.12)" : "0 0 18px rgba(245,158,11,0.10), 0 10px 20px rgba(245,158,11,0.07)", position: "relative", overflow: "visible", zIndex: 12 }}>
-                    <div style={{ position: "absolute", top: -24, left: lang === "ar" ? "auto" : -22, right: lang === "ar" ? -22 : "auto", width: 88, height: 88, borderRadius: "50%", background: "radial-gradient(circle, rgba(245,158,11,0.18), rgba(245,158,11,0))" }} />
-                    <div style={{ fontSize: 14, fontWeight: 900, color: dark ? "#fcd34d" : "#b45309", marginBottom: 10, fontFamily: "'Cairo',sans-serif", position: "relative" }}>
-                      {lang === "ar" ? "🪪 اختر جنسيتك" : "🪪 Choose your nationality"}
-                    </div>
-                    <div style={{ display: "flex", flexDirection: "column", gap: 10, position: "relative" }}>
-                      <div
-                        ref={nationalityDropdownRef}
-                        style={{
-                          position: "relative",
-                          width: "100%",
-                          borderRadius: 16,
-                          overflow: "visible",
-                          background: dark ? "rgba(15,23,42,0.54)" : "rgba(255,255,255,0.96)",
-                          border: `1px solid ${dark ? "rgba(251,191,36,0.34)" : "rgba(217,119,6,0.24)"}`,
-                          boxShadow: dark ? "0 10px 24px rgba(0,0,0,0.18)" : "0 10px 24px rgba(217,119,6,0.08)",
-                        }}
-                      >
-                        <button
-                          type="button"
-                          onClick={() => setIsNationalityDropdownOpen((prev) => !prev)}
-                          style={{
-                            width: "100%",
-                            minHeight: 54,
-                            border: "none",
-                            background: "transparent",
-                            color: t.text,
-                            padding: "12px 46px 12px 16px",
-                            fontSize: 14,
-                            fontWeight: 800,
-                            fontFamily: "'Cairo',sans-serif",
-                            outline: "none",
-                            boxSizing: "border-box",
-                            lineHeight: 1.5,
-                            cursor: "pointer",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "space-between",
-                            textAlign: lang === "ar" ? "right" : "left",
-                            borderRadius: 16,
-                          }}
-                        >
-                          <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                            {selectedNationalityLabel}
-                          </span>
-                        </button>
-                        <div
-                          style={{
-                            position: "absolute",
-                            top: "50%",
-                            left: lang === "ar" ? 14 : "auto",
-                            right: lang === "ar" ? "auto" : 14,
-                            transform: "translateY(-50%)",
-                            width: 24,
-                            height: 24,
-                            borderRadius: "50%",
-                            background: dark ? "rgba(251,191,36,0.16)" : "rgba(217,119,6,0.10)",
-                            color: dark ? "#fcd34d" : "#b45309",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            fontSize: 12,
-                            pointerEvents: "none",
-                            transition: "transform 0.2s ease",
-                            transform: `translateY(-50%) rotate(${isNationalityDropdownOpen ? 180 : 0}deg)`,
-                          }}
-                        >
-                          ▾
-                        </div>
-                        {isNationalityDropdownOpen && (
-                          <div
-                            style={{
-                              position: "absolute",
-                              top: "calc(100% + 8px)",
-                              left: 0,
-                              right: 0,
-                              zIndex: 40,
-                              borderRadius: 18,
-                              overflow: "hidden",
-                              background: dark ? "rgba(11,18,32,0.98)" : "rgba(255,255,255,0.99)",
-                              border: `1px solid ${dark ? "rgba(251,191,36,0.28)" : "rgba(217,119,6,0.20)"}`,
-                              boxShadow: dark ? "0 18px 40px rgba(0,0,0,0.38)" : "0 18px 40px rgba(15,27,58,0.16)",
-                              backdropFilter: "blur(14px)",
-                              WebkitBackdropFilter: "blur(14px)",
-                              maxHeight: 260,
-                              overflowY: "auto",
-                            }}
-                          >
-                            <button
-                              type="button"
-                              onClick={() => handleNationalitySelect("")}
-                              style={{
-                                width: "100%",
-                                minHeight: 46,
-                                padding: "10px 16px",
-                                border: "none",
-                                background: !selectedNationality ? (dark ? "rgba(251,191,36,0.14)" : "rgba(217,119,6,0.10)") : "transparent",
-                                color: t.text,
-                                fontSize: 14,
-                                fontWeight: 700,
-                                fontFamily: "'Cairo',sans-serif",
-                                cursor: "pointer",
-                                textAlign: lang === "ar" ? "right" : "left",
-                                borderBottom: `1px solid ${dark ? "rgba(255,255,255,0.06)" : "rgba(148,163,184,0.12)"}`,
-                              }}
-                            >
-                              {lang === "ar" ? "اختر الجنسية" : "Choose nationality"}
-                            </button>
-                            {nationalityOptions.map((option) => {
-                              const isActive = option.value === OTHER_NATIONALITY_VALUE
-                                ? (nationalityEditMode && !nationalityCountry)
-                                : selectedNationality === option.value;
-                              return (
-                                <button
-                                  key={option.value}
-                                  type="button"
-                                  onClick={() => handleNationalitySelect(option.value)}
-                                  style={{
-                                    width: "100%",
-                                    minHeight: 46,
-                                    padding: "10px 16px",
-                                    border: "none",
-                                    background: isActive
-                                      ? (dark ? "rgba(251,191,36,0.16)" : "linear-gradient(135deg, rgba(255,251,235,1), rgba(254,243,199,0.92))")
-                                      : "transparent",
-                                    color: isActive ? (dark ? "#fcd34d" : "#b45309") : t.text,
-                                    fontSize: 14,
-                                    fontWeight: isActive ? 900 : 700,
-                                    fontFamily: "'Cairo',sans-serif",
-                                    cursor: "pointer",
-                                    textAlign: lang === "ar" ? "right" : "left",
-                                    borderBottom: `1px solid ${dark ? "rgba(255,255,255,0.06)" : "rgba(148,163,184,0.10)"}`,
-                                  }}
-                                >
-                                  {option.label}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        )}
-                      </div>
-
-                      {nationalityEditMode && (
-                        <div style={{ display: "flex", gap: 8, flexDirection: isCompactPhone ? "column" : "row" }}>
-                          <input
-                            type="text"
-                            value={nationalityInputText}
-                            onChange={(event) => setNationalityInputText(event.target.value)}
-                            onKeyDown={(event) => {
-                              if (event.key === "Enter") {
-                                event.preventDefault();
-                                confirmCustomNationality();
-                              }
-                            }}
-                            placeholder={lang === "ar" ? "اكتب الجنسية الأخرى" : "Type another nationality"}
-                            style={{
-                              flex: 1,
-                              minHeight: 44,
-                              borderRadius: 14,
-                              border: `1px solid ${dark ? "rgba(251,191,36,0.28)" : "rgba(217,119,6,0.20)"}`,
-                              background: dark ? "rgba(15,23,42,0.44)" : "rgba(255,255,255,0.94)",
-                              color: t.text,
-                              padding: "10px 14px",
-                              fontSize: 13,
-                              fontWeight: 700,
-                              fontFamily: "'Cairo',sans-serif",
-                              outline: "none",
-                              boxSizing: "border-box",
-                            }}
-                          />
-                          <button
-                            type="button"
-                            onClick={confirmCustomNationality}
-                            style={{
-                              minWidth: isCompactPhone ? "100%" : 116,
-                              minHeight: 44,
-                              borderRadius: 14,
-                              border: "none",
-                              cursor: "pointer",
-                              background: "linear-gradient(135deg, #d97706, #f59e0b)",
-                              color: "#ffffff",
-                              fontSize: 13,
-                              fontWeight: 900,
-                              fontFamily: "'Cairo',sans-serif",
-                              boxShadow: "0 10px 18px rgba(217,119,6,0.20)",
-                            }}
-                          >
-                            {lang === "ar" ? "حفظ الجنسية" : "Save nationality"}
-                          </button>
-                        </div>
-                      )}
-
-                    </div>
-                  </div>
-
-                  <div style={{ marginBottom: 14, borderRadius: 18, padding: "12px 14px", background: dark ? "linear-gradient(135deg, rgba(30,64,175,0.22), rgba(59,130,246,0.10))" : "linear-gradient(135deg, #eff6ff, #dbeafe)", border: `1px solid ${dark ? "rgba(99,179,237,0.22)" : "rgba(59,130,246,0.22)"}`, boxShadow: dark ? "0 0 20px rgba(59,130,246,0.12)" : "0 0 18px rgba(59,130,246,0.10), 0 10px 20px rgba(59,130,246,0.07)", position: "relative", overflow: "hidden" }}>
-                    <div style={{ position: "absolute", top: -24, left: lang === "ar" ? "auto" : -22, right: lang === "ar" ? -22 : "auto", width: 88, height: 88, borderRadius: "50%", background: "radial-gradient(circle, rgba(96,165,250,0.22), rgba(96,165,250,0))" }} />
-                    <div style={{ fontSize: 14, fontWeight: 900, color: dark ? "#93c5fd" : "#1d4ed8", marginBottom: 10, fontFamily: "'Cairo',sans-serif", position: "relative" }}>
-                      {lang === "ar" ? "🌍 اختر الدولة التي تقيم بها" : "🌍 Choose the country you live in"}
+                  <div style={{ marginBottom: 14, padding: "12px 0", background: "transparent", position: "relative" }}>
+                    <div style={{ fontSize: 14, fontWeight: 900, color: t.primary, marginBottom: 10, fontFamily: "'Cairo',sans-serif", position: "relative" }}>
+                      {lang === "ar" ? "🌍 ابحث عن المكاتب الموثوقة" : "🌍 Find trusted offices"}
                     </div>
                     <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 10, position: "relative" }}>
                     {topCountryTiles.map((c) => {
@@ -13463,24 +12993,16 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                       return (
                       <button
                         key={c.name || c.key}
+                        className="ios-country-tile"
+                        aria-pressed={isSelected}
                         onClick={() => {
                           if (!isComingSoon) handleCountrySelect(c.name);
                         }}
                         disabled={isComingSoon}
                         style={{
-                          background: dark
-                            ? (isComingSoon
-                              ? "linear-gradient(160deg, rgba(255,255,255,0.08), rgba(148,163,184,0.06))"
-                              : (isSelected ? "rgba(30,58,138,0.35)" : "rgba(255,255,255,0.05)"))
-                            : (isComingSoon
-                              ? "linear-gradient(160deg, rgba(255,255,255,0.82), rgba(226,232,240,0.92))"
-                              : (isSelected ? "#eef2ff" : "#ffffff")),
-                          border: isSelected
-                            ? `2px solid ${dark ? "#6366f1" : "#4f46e5"}`
-                            : `1.5px solid ${isComingSoon
-                              ? (dark ? "rgba(255,255,255,0.14)" : "rgba(148,163,184,0.26)")
-                              : (dark ? "rgba(255,255,255,0.10)" : "rgba(0,0,0,0.08)")}`,
-                          borderRadius: 18,
+                          background: isSelected ? t.primarySoft : t.cardBg,
+                          border: `${isSelected ? 2 : 1.5}px solid ${isSelected ? t.primary : t.border}`,
+                          borderRadius: 8,
                           padding: "14px 6px 12px",
                           cursor: isComingSoon ? "not-allowed" : "pointer",
                           display: "flex",
@@ -13488,11 +13010,7 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                           alignItems: "center",
                           justifyContent: "center",
                           gap: 9,
-                          boxShadow: isSelected
-                            ? (dark ? "0 4px 18px rgba(99,102,241,0.30)" : "0 4px 18px rgba(79,70,229,0.18)")
-                            : (isComingSoon
-                              ? (dark ? "inset 0 1px 0 rgba(255,255,255,0.06)" : "0 2px 10px rgba(148,163,184,0.12)")
-                              : (dark ? "none" : "0 2px 10px rgba(0,0,0,0.05)")),
+                          boxShadow: t.shadowCard,
                           transition: "all 0.2s ease",
                           outline: "none",
                           opacity: isComingSoon ? 0.92 : 1,
@@ -13526,9 +13044,9 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                           <div style={{
                             position: "absolute", top: 7, [lang === "ar" ? "left" : "right"]: 7,
                             width: 20, height: 20, borderRadius: "50%",
-                            background: dark ? "#6366f1" : "#4f46e5",
+                            background: t.primarySolid,
                             display: "flex", alignItems: "center", justifyContent: "center",
-                            boxShadow: "0 2px 8px rgba(79,70,229,0.40)",
+                            boxShadow: "none",
                           }}>
                             <svg width="11" height="11" viewBox="0 0 12 12" fill="none">
                               <polyline points="2,6 5,9 10,3" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
@@ -13574,7 +13092,7 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                             }}
                           />
                         )}
-                        <span style={{ fontSize: 13, fontWeight: isSelected ? 900 : 700, color: isComingSoon ? (dark ? "#cbd5e1" : "#64748b") : (isSelected ? (dark ? "#a5b4fc" : "#4338ca") : t.text), textAlign: "center", lineHeight: 1.3, fontFamily: "'Cairo',sans-serif" }}>
+                        <span style={{ fontSize: 13, fontWeight: isSelected ? 900 : 700, color: isComingSoon ? t.subText : (isSelected ? t.primary : t.text), textAlign: "center", lineHeight: 1.3, fontFamily: "'Cairo',sans-serif" }}>
                           {isComingSoon
                             ? (lang === "ar" ? c.name : (c.nameEn || "Coming Country"))
                             : (lang === "ar"
@@ -13588,249 +13106,82 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                     })}
                     </div>
                   </div>
-                  {/* ── استقدام card ── */}
-                  {(() => {
-                    const isLocked = !authPreviewUser || isGuestUser;
-                    const profCats = [
-                      { icon: "🏠", label: lang === "ar" ? "عمالة منزلية" : "Domestic Workers", items: ["عامل/عاملة منزلية","سائق خاص","مربية أطفال","طباخ/طباخة","حارس منزل","راعية مسنين","منظّفة منزل","بستاني","ممرضة منزلية","عامل مزرعة خاصة"] },
-                      { icon: "🏥", label: lang === "ar" ? "مهن صحية" : "Healthcare", items: ["طبيب عام","طبيب متخصص","طبيب أسنان","ممرضة معتمدة","أخصائي مختبر","أخصائي أشعة","أخصائي علاج طبيعي","صيدلاني","فني تخدير","أخصائي تغذية"] },
-                      { icon: "🏗️", label: lang === "ar" ? "هندسة وتقنية" : "Engineering", items: ["مهندس مدني","مهندس معماري","مهندس كهرباء","فني كهرباء معتمد","فني تكييف وتبريد","فني سباكة","فني لحام","مشغّل رافعة","سائق معدات ثقيلة","فني صيانة مباني"] },
-                      { icon: "🍽️", label: lang === "ar" ? "ضيافة ومطاعم" : "Hospitality", items: ["شيف محترف","نادل/نادلة","موظف استقبال","خبير حلويات","مدير مطعم","عامل نظافة فندق","باريستا","عامل مطبخ"] },
-                      { icon: "📚", label: lang === "ar" ? "تعليم وتدريب" : "Education", items: ["معلم لغة عربية","معلم لغة إنجليزية","معلم رياضيات","مدرّب مهني","أستاذ جامعي","مشرف تربوي","أخصائي تعليم خاص"] },
-                      { icon: "🚛", label: lang === "ar" ? "نقل ولوجستيات" : "Transport", items: ["سائق شاحنة","سائق حافلة مدرسية","سائق توصيل","ميكانيكي سيارات","كهربائي سيارات","عامل مستودع","مشغّل رافعة شوكية"] },
-                      { icon: "💼", label: lang === "ar" ? "تجارة ومال" : "Business", items: ["محاسب قانوني","مدقق حسابات","أخصائي موارد بشرية","مبرمج/مطوّر","مصمم جرافيك","مسوّق رقمي","مستشار قانوني","مترجم"] },
-                      { icon: "🌾", label: lang === "ar" ? "زراعة وأمن" : "Agriculture & Security", items: ["عامل مزرعة","مشرف مزرعة","حارس أمن","عامل نظافة","مربّي ماشية","صبّاغ مبانٍ","فني طاقة شمسية"] },
-                    ];
-                    const q = istiqadamSearch.trim();
-                    const filtered = q
-                      ? profCats.map(c => ({ ...c, items: c.items.filter(i => i.includes(q)) })).filter(c => c.items.length > 0)
-                      : profCats;
-                    return (
-                      <div style={{ marginTop: 10.4, borderRadius: 20, padding: "10px 10px 14px", background: dark ? "rgba(255,255,255,0.04)" : "linear-gradient(160deg,rgba(255,255,255,0.98) 0%,rgba(240,247,255,0.97) 100%)", border: `1px solid ${dark ? "rgba(255,255,255,0.10)" : "rgba(37,99,235,0.15)"}`, boxShadow: dark ? "none" : "0 4px 28px rgba(37,99,235,0.10),0 0 0 1px rgba(255,255,255,0.9)", position: "relative", overflow: "hidden" }}>
-                        {/* glow orbs */}
-                        <div style={{ position:"absolute",top:-50,left:-50,width:160,height:160,borderRadius:"50%",background:"radial-gradient(circle,rgba(37,99,235,0.07),transparent 70%)",pointerEvents:"none" }} />
-                        <div style={{ position:"absolute",bottom:-40,right:-40,width:130,height:130,borderRadius:"50%",background:"radial-gradient(circle,rgba(99,102,241,0.07),transparent 70%)",pointerEvents:"none" }} />
-                        {/* badge */}
-                        <div style={{ textAlign:"center", marginBottom:6 }}>
-                          <span style={{ display:"inline-block", background:"rgba(37,99,235,0.09)", border:"1px solid rgba(37,99,235,0.25)", color: dark?"#93c5fd":"#1d4ed8", fontSize:15, fontWeight:700, padding:"3px 14px", borderRadius:30, fontFamily:"'Cairo',sans-serif" }}>
-                            📋 {lang==="ar" ? "دليل مهن الاستقدام 2026" : "Recruitment Guide 2026"}
-                          </span>
-                        </div>
-                        {/* title shimmer */}
-                        <div className="istiqadam-title-shimmer" style={{ textAlign:"center", fontSize:14, fontWeight:900, lineHeight:1.35, marginBottom:6, fontFamily:"'Cairo',sans-serif" }}>
-                          {lang==="ar" ? "المهن المتاحة للاستقدام في السعودية 🇸🇦" : "Available Professions for Recruitment in KSA 🇸🇦"}
-                        </div>
-                        {/* stats */}
-                        <div style={{ display:"flex", justifyContent:"center", gap:14, marginBottom:10 }}>
-                          {[{n:"+80",l:lang==="ar"?"مهنة":"Professions"},{n:"9",l:lang==="ar"?"قطاعات":"Sectors"},{n:"20+",l:lang==="ar"?"دولة":"Countries"}].map(s=>(
-                            <div key={s.n} style={{ textAlign:"center" }}>
-                              <div style={{ fontSize:16, fontWeight:900, color: dark?"#93c5fd":"#1d4ed8", fontFamily:"'Cairo',sans-serif" }}>{s.n}</div>
-                              <div style={{ fontSize:10, color: dark?"rgba(255,255,255,0.5)":"#64748b", fontFamily:"'Cairo',sans-serif" }}>{s.l}</div>
-                            </div>
-                          ))}
-                        </div>
-                        {isLocked ? (
-                          <div
-                            onClick={() => setModal({ type:"guestLinksAlert", title: lang==="ar"?"تسجيل الدخول مطلوب":"Login Required", msg: lang==="ar"?"يجب تسجيل الدخول للوصول إلى دليل الاستقدام الكامل بـ +80 مهنة":"Sign in to access the full recruitment guide with 80+ professions" })}
-                            style={{ background: dark?"rgba(30,58,138,0.18)":"rgba(219,234,254,0.7)", borderRadius:16, padding:"20px 16px", textAlign:"center", cursor:"pointer", border:`2px solid ${dark?"rgba(147,197,253,0.25)":"rgba(37,99,235,0.3)"}`, marginTop:4 }}
-                          >
-                            <div style={{ fontSize:28, marginBottom:8 }}>🔒</div>
-                            <div style={{ fontSize:14, fontWeight:900, color: dark?"#93c5fd":"#1e40af", fontFamily:"'Cairo',sans-serif", lineHeight:1.5, marginBottom:12 }}>
-                              {lang==="ar" ? "يجب تسجيل الدخول للإطلاع على جميع المهن المتاحة لها الاستقدام" : "Sign in to view all professions available for recruitment"}
-                            </div>
-                            <div style={{ display:"inline-flex", alignItems:"center", gap:6, background:"linear-gradient(90deg,#1d4ed8,#2563eb)", color:"#fff", fontSize:13, fontWeight:800, padding:"9px 26px", borderRadius:24, fontFamily:"'Cairo',sans-serif", boxShadow:"0 4px 16px rgba(37,99,235,0.4)" }}>
-                              <span>تسجيل الدخول</span><span>←</span>
-                            </div>
-                          </div>
-                        ) : (
-                          <>
-                            <button onClick={() => setShowIstiqadamPage(true)} style={{ width:"100%", padding:"9px 14px", borderRadius:12, background:"linear-gradient(90deg,#1d4ed8,#2563eb)", color:"#fff", fontSize:12, fontWeight:800, fontFamily:"'Cairo',sans-serif", border:"none", cursor:"pointer", marginBottom:10, boxShadow:"0 4px 14px rgba(37,99,235,0.3)" }}>
-                              📖 {lang==="ar" ? "عرض الدليل الكامل — كل المهن والخطوات والمصادر" : "View Full Guide — All Professions, Steps & Sources"}
-                            </button>
-                            <input
-                              type="text"
-                              className="istiqadam-input"
-                              placeholder={lang==="ar" ? "🔍 ابحث عن مهنة..." : "🔍 Search profession..."}
-                              value={istiqadamSearch}
-                              onChange={e => setIstiqadamSearch(e.target.value)}
-                              style={{ width:"100%", padding:"8px 12px", borderRadius:12, border:`1px solid ${dark?"rgba(255,255,255,0.15)":"rgba(37,99,235,0.2)"}`, background: dark?"rgba(255,255,255,0.07)":"rgba(239,246,255,0.8)", color: dark?"#f1f5f9":"#1e3a8a", fontSize:12, fontFamily:"'Cairo',sans-serif", marginBottom:10, outline:"none", direction:"rtl", transition:"border-color 0.2s,box-shadow 0.2s" }}
-                            />
-                            <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
-                              {filtered.map(cat => (
-                                <button key={cat.label} onClick={() => setShowIstiqadamPage(true)} style={{ background: dark?"rgba(255,255,255,0.05)":"rgba(239,246,255,0.7)", borderRadius:14, padding:"9px 12px", border:`1px solid ${dark?"rgba(255,255,255,0.08)":"rgba(37,99,235,0.12)"}`, cursor:"pointer", textAlign:"right", width:"100%" }}>
-                                  <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:7 }}>
-                                    <span style={{ fontSize:11, color: dark?"rgba(255,255,255,0.35)":"#94a3b8", fontFamily:"'Cairo',sans-serif" }}>اضغط للتفاصيل ←</span>
-                                    <div style={{ fontSize:13, fontWeight:800, color: dark?"#93c5fd":"#1d4ed8", fontFamily:"'Cairo',sans-serif" }}>{cat.icon} {cat.label}</div>
-                                  </div>
-                                  <div style={{ display:"flex", flexWrap:"wrap", gap:5 }}>
-                                    {cat.items.slice(0,6).map(item => (
-                                      <span key={item} style={{ background: dark?"rgba(37,99,235,0.2)":"rgba(219,234,254,0.9)", border:`1px solid ${dark?"rgba(37,99,235,0.3)":"rgba(147,197,253,0.6)"}`, color: dark?"#93c5fd":"#1e40af", borderRadius:7, padding:"2px 9px", fontSize:12, fontFamily:"'Cairo',sans-serif" }}>{item}</span>
-                                    ))}
-                                    {cat.items.length > 6 && <span style={{ background:"transparent", border:`1px dashed ${dark?"rgba(37,99,235,0.3)":"rgba(147,197,253,0.6)"}`, color: dark?"#93c5fd":"#3b82f6", borderRadius:7, padding:"2px 9px", fontSize:12, fontFamily:"'Cairo',sans-serif" }}>+{cat.items.length - 6} أكثر...</span>}
-                                  </div>
-                                </button>
-                              ))}
-                              {filtered.length === 0 && (
-                                <div style={{ textAlign:"center", color: dark?"rgba(255,255,255,0.4)":"#94a3b8", fontSize:12, padding:16, fontFamily:"'Cairo',sans-serif" }}>
-                                  {lang==="ar" ? "لا توجد نتائج للبحث" : "No results found"}
-                                </div>
-                              )}
-                            </div>
-                            <div style={{ marginTop:8, fontSize:10, color: dark?"rgba(255,255,255,0.3)":"#94a3b8", textAlign:"center", fontFamily:"'Cairo',sans-serif" }}>
-                              {lang==="ar" ? "المصدر: وزارة الموارد البشرية · منصة مساند · قوى" : "Source: HRSD · Musaned · Qiwa"}
-                            </div>
-                          </>
-                        )}
-                      </div>
-                    );
-                  })()}
-                  {/* ── المهن المحظورة (Mamno) card ── */}
-                  {(() => {
-                    const isLocked = !authPreviewUser || isGuestUser;
-                    const mamnoCats = [
-                      { icon: "🏢", label: lang === "ar" ? "المهن الإدارية والقيادية" : "Administrative & Leadership", items: ["مدير الموارد البشرية", "مسؤول التوظيف", "سكرتير تنفيذي", "مساعد إداري", "مدخل بيانات", "أمين مخزن", "مخلص جمركي", "موظف استقبال", "حارس أمن", "أخصائي علاقات عامة"] },
-                      { icon: "🛒", label: lang === "ar" ? "مهن التجارة والتجزئة" : "Retail & Trade", items: ["البائعون في الملابس", "البائعون في الأثاث", "البائعون في الأجهزة", "البائعون في الساعات", "البائعون في قطع الغيار", "كاشير (محاسب مبيعات)"] },
-                      { icon: "🏨", label: lang === "ar" ? "السياحة والضيافة" : "Tourism & Hospitality", items: ["موظف استقبال فندقي", "مأمور سنترال فندقي", "مدير فندق (نسبة 70%)", "مدير الأمن والسلامة", "مشرف طوابق", "مرشد سياحي"] },
-                      { icon: "📣", label: lang === "ar" ? "التسويق والمبيعات" : "Marketing & Sales", items: ["مدير تسويق", "مصمم جرافيك", "أخصائي تسويق رقمي", "مدير دعاية وإعلان", "أخصائي مبيعات أجهزة", "مندوب مبيعات دوائي"] },
-                      { icon: "📦", label: lang === "ar" ? "المشتريات والعقود" : "Procurement & Contracts", items: ["مدير مشتريات", "مندوب مشتريات", "مدير عقود", "أخصائي مناقصات", "محلل سلسلة إمداد", "مسؤول مستودع"] },
-                      { icon: "💰", label: lang === "ar" ? "المحاسبة والمالية" : "Accounting & Finance", items: ["محاسب قانوني", "مراجع داخلي", "محلل مالي", "مدير مالي", "أخصائي ضرائب", "مدير ميزانية"] },
-                      { icon: "🏗️", label: lang === "ar" ? "الهندسة والبناء" : "Engineering & Construction", items: ["مهندس مدني", "مهندس معماري", "مهندس كهربائي", "مهندس ميكانيكا", "مراقب بناء"] },
-                      { icon: "🏥", label: lang === "ar" ? "المهن الصحية" : "Healthcare", items: ["طبيب أسنان", "صيدلاني مستشفيات", "أخصائي مختبر طبي", "أخصائي أشعة", "فني علاج طبيعي"] },
-                    ];
-                    const q = mamnoSearch.trim();
-                    const filtered = q
-                      ? mamnoCats.map(c => ({ ...c, items: c.items.filter(i => i.includes(q)) })).filter(c => c.items.length > 0)
-                      : mamnoCats;
-
-                    return (
-                      <div style={{ marginTop: 10.4, borderRadius: 20, padding: "10px 10px 14px", background: dark ? "rgba(255,255,255,0.04)" : "linear-gradient(160deg,rgba(255,255,255,0.98) 0%,rgba(255,245,245,0.97) 100%)", border: `1px solid ${dark ? "rgba(220,38,38,0.20)" : "rgba(220,38,38,0.15)"}`, boxShadow: dark ? "none" : "0 4px 28px rgba(220,38,38,0.10),0 0 0 1px rgba(255,255,255,0.9)", position: "relative", overflow: "hidden" }}>
-                        {/* glow orbs */}
-                        <div style={{ position:"absolute",top:-50,left:-50,width:160,height:160,borderRadius:"50%",background:"radial-gradient(circle,rgba(220,38,38,0.07),transparent 70%)",pointerEvents:"none" }} />
-                        <div style={{ position:"absolute",bottom:-40,right:-40,width:130,height:130,borderRadius:"50%",background:"radial-gradient(circle,rgba(239,68,68,0.07),transparent 70%)",pointerEvents:"none" }} />
-                        {/* badge */}
-                        <div style={{ textAlign:"center", marginBottom:6 }}>
-                          <span style={{ display:"inline-block", background:"rgba(220,38,38,0.09)", border:"1px solid rgba(220,38,38,0.25)", color: dark?"#fca5a5":"#dc2626", fontSize:15, fontWeight:700, padding:"3px 14px", borderRadius:30, fontFamily:"'Cairo',sans-serif" }}>
-                            🚫 {lang==="ar" ? "دليل المهن الممنوع استقدامها 2026" : "Forbidden Jobs Guide 2026"}
-                          </span>
-                        </div>
-                        {/* title shimmer */}
-                        <div style={{ textAlign:"center", fontSize:14, fontWeight:900, lineHeight:1.35, marginBottom:6, fontFamily:"'Cairo',sans-serif", color: dark ? "#fca5a5" : "#991b1b" }}>
-                          {lang==="ar" ? "المهن المحظورة والمسعودة في السعودية 🇸🇦" : "Forbidden & Saudized Jobs in KSA 🇸🇦"}
-                        </div>
-                        {/* stats */}
-                        <div style={{ display:"flex", justifyContent:"center", gap:14, marginBottom:10 }}>
-                          {[{n:"69+",l:lang==="ar"?"مهنة محظورة":"Forbidden"},{n:"8",l:lang==="ar"?"قطاعات":"Sectors"},{n:"2026",l:lang==="ar"?"عام التطبيق":"Application Year"}].map(s=>(
-                            <div key={s.l} style={{ textAlign:"center" }}>
-                              <div style={{ fontSize:16, fontWeight:900, color: dark?"#fca5a5":"#dc2626", fontFamily:"'Cairo',sans-serif" }}>{s.n}</div>
-                              <div style={{ fontSize:10, color: dark?"rgba(255,255,255,0.5)":"#64748b", fontFamily:"'Cairo',sans-serif" }}>{s.l}</div>
-                            </div>
-                          ))}
-                        </div>
-                        {isLocked ? (
-                          <div
-                            onClick={() => setModal({ type:"guestLinksAlert", title: lang==="ar"?"تسجيل الدخول مطلوب":"Login Required", msg: lang==="ar"?"يجب تسجيل الدخول للوصول إلى دليل المهن المحظورة الكامل واللوائح التنظيمية":"Sign in to access the full forbidden jobs guide and regulatory restrictions" })}
-                            style={{ background: dark?"rgba(127,29,29,0.18)":"rgba(254,242,242,0.7)", borderRadius:16, padding:"20px 16px", textAlign:"center", cursor:"pointer", border:`2px solid ${dark?"rgba(248,113,113,0.25)":"rgba(220,38,38,0.3)"}`, marginTop:4 }}
-                          >
-                            <div style={{ fontSize:28, marginBottom:8 }}>🔒</div>
-                            <div style={{ fontSize:14, fontWeight:900, color: dark?"#fca5a5":"#991b1b", fontFamily:"'Cairo',sans-serif", lineHeight:1.5, marginBottom:12 }}>
-                              {lang==="ar" ? "يجب تسجيل الدخول للإطلاع على جميع المهن المحظور استقدامها ونسب التوطين" : "Sign in to view all forbidden jobs and Saudization percentages"}
-                            </div>
-                            <div style={{ display:"inline-flex", alignItems:"center", gap:6, background:"linear-gradient(90deg,#dc2626,#991b1b)", color:"#fff", fontSize:13, fontWeight:800, padding:"9px 26px", borderRadius:24, fontFamily:"'Cairo',sans-serif", boxShadow:"0 4px 16px rgba(220,38,38,0.4)" }}>
-                              <span>تسجيل الدخول</span><span>←</span>
-                            </div>
-                          </div>
-                        ) : (
-                          <>
-                            <button onClick={() => setShowMamnoPage(true)} style={{ width:"100%", padding:"9px 14px", borderRadius:12, background:"linear-gradient(90deg,#dc2626,#991b1b)", color:"#fff", fontSize:12, fontWeight:800, fontFamily:"'Cairo',sans-serif", border:"none", cursor:"pointer", marginBottom:10, boxShadow:"0 4px 14px rgba(220,38,38,0.3)" }}>
-                              📖 {lang==="ar" ? "عرض الدليل الكامل — المهن المحظورة والجزاءات" : "View Full Guide — Forbidden Jobs & Penalties"}
-                            </button>
-                            <input
-                              type="text"
-                              placeholder={lang==="ar" ? "🔍 ابحث عن مهنة محظورة..." : "🔍 Search forbidden profession..."}
-                              value={mamnoSearch}
-                              onChange={e => setMamnoSearch(e.target.value)}
-                              style={{ width:"100%", padding:"8px 12px", borderRadius:12, border:`1px solid ${dark?"rgba(255,255,255,0.15)":"rgba(220,38,38,0.2)"}`, background: dark?"rgba(255,255,255,0.07)":"rgba(255,245,245,0.8)", color: dark?"#f1f5f9":"#7f1d1d", fontSize:12, fontFamily:"'Cairo',sans-serif", marginBottom:10, outline:"none", direction:"rtl" }}
-                            />
-                            <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
-                              {filtered.map(cat => (
-                                <button key={cat.label} onClick={() => setShowMamnoPage(true)} style={{ background: dark?"rgba(255,255,255,0.05)":"rgba(255,245,245,0.7)", borderRadius:14, padding:"9px 12px", border:`1px solid ${dark?"rgba(255,255,255,0.08)":"rgba(220,38,38,0.12)"}`, cursor:"pointer", textAlign:"right", width:"100%" }}>
-                                  <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:7 }}>
-                                    <span style={{ fontSize:11, color: dark?"rgba(255,255,255,0.35)":"#94a3b8", fontFamily:"'Cairo',sans-serif" }}>اضغط للتفاصيل ←</span>
-                                    <div style={{ fontSize:13, fontWeight:800, color: dark?"#fca5a5":"#dc2626", fontFamily:"'Cairo',sans-serif" }}>{cat.icon} {cat.label}</div>
-                                  </div>
-                                  <div style={{ display:"flex", flexWrap:"wrap", gap:5 }}>
-                                    {cat.items.slice(0,6).map(item => (
-                                      <span key={item} style={{ background: dark?"rgba(220,38,38,0.2)":"rgba(254,226,226,0.9)", border:`1px solid ${dark?"rgba(220,38,38,0.3)":"rgba(248,113,113,0.6)"}`, color: dark?"#fca5a5":"#991b1b", borderRadius:7, padding:"2px 9px", fontSize:12, fontFamily:"'Cairo',sans-serif" }}>{item}</span>
-                                    ))}
-                                    {cat.items.length > 6 && <span style={{ background:"transparent", border:`1px dashed ${dark?"rgba(220,38,38,0.3)":"rgba(248,113,113,0.6)"}`, color: dark?"#fca5a5":"#ef4444", borderRadius:7, padding:"2px 9px", fontSize:12, fontFamily:"'Cairo',sans-serif" }}>+{cat.items.length - 6} أكثر...</span>}
-                                  </div>
-                                </button>
-                              ))}
-                            </div>
-                            <div style={{ marginTop:8, fontSize:10, color: dark?"rgba(255,255,255,0.3)":"#94a3b8", textAlign:"center", fontFamily:"'Cairo',sans-serif" }}>
-                              {lang==="ar" ? "المصدر: وزارة الموارد البشرية والتنمية الاجتماعية · منصة قوى" : "Source: HRSD · Qiwa"}
-                            </div>
-                          </>
-                        )}
-                      </div>
-                    );
-                  })()}
-                  {(() => {
-                    const isLockedLinks = !authPreviewUser;
-                    const handleLinkClick = (e, href) => {
-                      if (isLockedLinks) {
-                        e.preventDefault();
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!authPreviewUser || isGuestUser) {
                         setModal({
                           type: "guestLinksAlert",
                           title: lang === "ar" ? "تسجيل الدخول مطلوب" : "Login Required",
-                          msg: lang === "ar" ? "يجب تسجيل الدخول أو إنشاء حساب جديد للوصول إلى هذا الرابط" : "You must sign in or create an account to access this link"
+                          msg: lang === "ar" ? "يجب تسجيل الدخول للوصول إلى دليل الاستقدام الكامل" : "Sign in to access the full recruitment guide",
+                        });
+                        return;
+                      }
+                      setShowRecruitmentMenu(true);
+                    }}
+                    style={{
+                      width: "100%",
+                      minHeight: 158,
+                      marginTop: 10,
+                      marginBottom: 4,
+                      padding: "20px 16px",
+                      borderRadius: 8,
+                      border: `1.5px solid ${t.primaryBorder}`,
+                      background: t.featureGradient,
+                      color: t.text,
+                      boxShadow: t.shadowCard,
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: 10,
+                      fontFamily: "'Cairo',sans-serif",
+                      fontSize: 16,
+                      fontWeight: 900,
+                      lineHeight: 1.5,
+                      cursor: "pointer",
+                    }}
+                  >
+                    <span aria-hidden="true" style={{ fontSize: 30, lineHeight: 1 }}>👨‍👩‍👧‍👦</span>
+                    <span style={{ fontSize:18, lineHeight:1.8, maxWidth:480, overflowWrap:"anywhere" }}>{lang === "ar" ? "هل وظيفتك مسموح لها الاستقدام أم لا؟" : "Is your profession eligible for recruitment?"}</span>
+                    <span style={{ display:"inline-flex", alignItems:"center", justifyContent:"center", gap:10, padding:"8px 20px", borderRadius:8, background:t.primaryGradient, color:t.onPrimary, fontSize:14, lineHeight:1.6 }}>
+                      {lang === "ar" ? "اعرف من هنا" : "Find out here"}
+                      <span aria-hidden="true">{lang === "ar" ? "←" : "→"}</span>
+                    </span>
+                  </button>
+                  <a
+                    href="https://drive.google.com/file/d/1Ed-vYy2NWPwg373eTMtuFszl5UigUY-L/view?usp=sharing"
+                    target={!authPreviewUser ? undefined : "_blank"}
+                    rel="noopener noreferrer"
+                    onClick={(event) => {
+                      if (!authPreviewUser) {
+                        event.preventDefault();
+                        setModal({
+                          type: "guestLinksAlert",
+                          title: lang === "ar" ? "تسجيل الدخول مطلوب" : "Login Required",
+                          msg: lang === "ar" ? "يجب تسجيل الدخول أو إنشاء حساب جديد للوصول إلى هذا الرابط" : "You must sign in or create an account to access this link",
                         });
                       }
-                    };
-                    return (
-                    <div style={{ marginTop: 10.4, borderRadius: 20, padding: "7.6px 10px 8.4px", background: dark ? "rgba(255,255,255,0.04)" : "#ffffff", border: `1px solid ${dark ? "rgba(255,255,255,0.10)" : "rgba(0,0,0,0.07)"}`, boxShadow: dark ? "none" : "0 4px 20px rgba(0,0,0,0.06)" }}>
-                      <div style={{ textAlign: "center", fontSize: 12, color: dark ? "#94a3b8" : "#475569", fontWeight: 800, marginBottom: 6, fontFamily: "'Cairo',sans-serif" }}>
-                      {lang === "ar" ? "روابط مهمة للمقيمين في السعودية" : "Important links for Saudi residents"}
-                      </div>
-                      <div
-                        className="landing-links-row"
-                        style={{
-                          display: "grid",
-                          gridTemplateColumns: isCompactPhone ? "repeat(2, minmax(0, 1fr))" : "repeat(3, minmax(0, 1fr))",
-                          gap: isCompactPhone ? 10 : 8,
-                        }}
-                      >
-                        {[
-                          { key: "passport-book", icon: "📖", labelAr: "كتاب المرور", labelEn: "Passport Book", accent: "#2563eb", href: "https://drive.google.com/file/d/1Ed-vYy2NWPwg373eTMtuFszl5UigUY-L/view?usp=sharing" },
-                          { key: "qiwa", icon: "🧭", labelAr: "منصة قوي", labelEn: "Qiwa", accent: "#16a34a", href: "https://www.qiwa.sa/" },
-                          { key: "gosi", icon: "🛡️", labelAr: "التأمينات", labelEn: "GOSI", accent: "#0891b2", href: "https://www.gosi.gov.sa/" },
-                          { key: "absher", icon: "🪪", labelAr: "منصة أبشر", labelEn: "Absher", accent: "#0f766e", href: "https://www.absher.sa/" },
-                          { key: "labor-law", icon: "⚖️", labelAr: "قانون العمل", labelEn: "Labor Law", accent: "#d97706", href: "https://www.hrsd.gov.sa/knowledge-centre/decisions-and-regulations/regulation-and-procedures/%D9%86%D8%B8%D8%A7%D9%85-%D8%A7%D9%84%D8%B9%D9%85%D9%84" },
-                          { key: "end-service", icon: "🧮", labelAr: "نهاية الخدمة", labelEn: "End Service", accent: "#e11d48", href: "https://www.hrsd.gov.sa/ministry-services/services/end-service-benefit-calculator" },
-                        ].map((item, idx) => (
-                          <a
-                            key={item.key}
-                            href={item.href}
-                            target={isLockedLinks ? undefined : "_blank"}
-                            rel={isLockedLinks ? undefined : "noreferrer"}
-                            onClick={(e) => handleLinkClick(e, item.href)}
-                            className="landing-link-tile"
-                            style={{ animationDelay: `${idx * 0.08}s`, cursor: "pointer", ["--link-accent"]: item.accent }}
-                          >
-                            <div className="landing-link-orb">
-                              <div className="landing-link-orb-core">
-                                {item.icon}
-                              </div>
-                            </div>
-                            <span className="landing-link-label" style={{ color: dark ? "#e2e8f0" : "#0f172a" }}>
-                              {lang === "ar" ? item.labelAr : item.labelEn}
-                            </span>
-                          </a>
-                        ))}
-                      </div>
-                    </div>
-                    );
-                  })()}
+                    }}
+                    data-testid="traffic-book-tile"
+                    style={{
+                      width: "100%", boxSizing: "border-box", minHeight: 158,
+                      marginTop: 10, marginBottom: 4, padding: "20px 16px",
+                      borderRadius: 8, border: `1.5px solid ${t.primaryBorder}`,
+                      background: t.featureGradient, color: t.text, boxShadow: t.shadowCard,
+                      display: "flex", flexDirection: "column", alignItems: "center",
+                      justifyContent: "center", gap: 10, fontFamily: "'Cairo',sans-serif",
+                      fontSize: 16, fontWeight: 900, lineHeight: 1.5,
+                      cursor: "pointer", textDecoration: "none",
+                    }}
+                  >
+                    <span aria-hidden="true" style={{ fontSize:30, lineHeight:1 }}>📖</span>
+                    <span style={{ fontSize:18, lineHeight:1.8 }}>{lang === "ar" ? "كتاب المرور" : "Traffic Book"}</span>
+                    <span style={{ display:"inline-flex", alignItems:"center", justifyContent:"center", gap:10, padding:"8px 20px", borderRadius:8, background:t.primaryGradient, color:t.onPrimary, fontSize:14, lineHeight:1.6 }}>
+                      {lang === "ar" ? "افتح الكتاب من هنا" : "Open the book"}
+                      <span aria-hidden="true">{lang === "ar" ? "←" : "→"}</span>
+                    </span>
+                  </a>
 
                   {/* ── Saudi Links Inline Ad ── */}
                   <div style={{ marginTop:10, borderRadius:14, overflow:"hidden", position:"relative", border: showSaudiLinksAd ? "none" : `1px solid ${dark ? "rgba(255,255,255,0.10)" : "rgba(0,0,0,0.07)"}`, background: showSaudiLinksAd ? "transparent" : (dark ? "rgba(255,255,255,0.03)" : "#fbfcff"), padding: showSaudiLinksAd ? 0 : 12, minHeight:336, display:"flex", flexDirection:"column", justifyContent:"center" }}>
@@ -13873,137 +13224,6 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                   </div>
 
 
-                  <div
-                    style={{
-                      marginTop: 12,
-                      borderRadius: 16,
-                      minHeight: 336,
-                      padding: showMainBannerAd ? 0 : "12px 12px",
-                      border: showMainBannerAd ? "none" : `1px dashed ${dark ? "rgba(148,163,184,0.42)" : "rgba(100,116,139,0.34)"}`,
-                      background: showMainBannerAd ? "transparent" : (dark
-                        ? "linear-gradient(135deg, rgba(30,41,59,0.42), rgba(15,23,42,0.30))"
-                        : "linear-gradient(135deg, #f8fafc, #f1f5f9)"),
-                      position: "relative",
-                      display: showMainBannerAd ? "block" : "flex",
-                      alignItems: showMainBannerAd ? undefined : "center",
-                      justifyContent: showMainBannerAd ? undefined : "center",
-                      textAlign: "center",
-                      overflow: "hidden",
-                    }}
-                  >
-                    {!showMainBannerAd && (
-                    <div
-                      style={{
-                        position: "absolute",
-                        top: 6,
-                        left: "50%",
-                        transform: "translateX(-50%)",
-                        fontSize: 9,
-                        fontWeight: 800,
-                        letterSpacing: 0.2,
-                        padding: "2px 8px",
-                        borderRadius: 999,
-                        border: `1px solid ${dark ? "rgba(148,163,184,0.45)" : "rgba(100,116,139,0.28)"}`,
-                        background: dark ? "rgba(15,23,42,0.72)" : "rgba(255,255,255,0.82)",
-                        color: dark ? "#cbd5e1" : "#64748b",
-                        fontFamily: "'Cairo',sans-serif",
-                        pointerEvents: "none",
-                      }}
-                    >
-                      {lang === "ar" ? "مساحة إعلانية" : "Ad Space"}
-                    </div>
-                    )}
-                    {isAdminUser && (
-                      <button
-                        onClick={() => { openAdminSecurityModal(); setAdminPanelSection("travelAds"); }}
-                        style={{ position: "absolute", top: 6, insetInlineEnd: 8, border: "1px solid rgba(212,175,55,0.65)", background: "rgba(18,43,99,0.88)", color: "#f5d77b", borderRadius: 10, padding: "4px 9px", fontSize: 10, fontWeight: 900, cursor: "pointer", fontFamily: "'Cairo',sans-serif", zIndex: 3, backdropFilter: "blur(4px)", boxShadow: "0 2px 8px rgba(0,0,0,0.28)" }}
-                      >
-                        ✏️ {lang === "ar" ? "إدارة الإعلان" : "Manage Ad"}
-                      </button>
-                    )}
-                    {showMainBannerAd ? (
-                      mainBannerAd.linkUrl ? (
-                        <a
-                          href={mainBannerAd.linkUrl}
-                          target="_blank"
-                          rel="noreferrer noopener"
-                          style={{ display: "block", width: "100%", lineHeight: 0 }}
-                          aria-label={mainBannerAd.title || "main banner advertisement"}
-                          title={mainBannerAd.title || ""}
-                        >
-                          <img
-                            src={mainBannerAd.imageUrl}
-                            alt={mainBannerAd.title || "ad"}
-                            style={{ width: "100%", height: 336, objectFit: "cover", display: "block", borderRadius: 14, maxWidth: "100%" }}
-                          />
-                        </a>
-                      ) : (
-                        <img
-                          src={mainBannerAd.imageUrl}
-                          alt={mainBannerAd.title || "ad"}
-                          title={mainBannerAd.title || ""}
-                          style={{ width: "100%", height: 336, objectFit: "cover", display: "block", borderRadius: 14, maxWidth: "100%" }}
-                        />
-                      )
-                    ) : (
-                      <div style={{ fontFamily: "'Cairo',sans-serif", maxWidth: 320, width: "100%", display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
-                        <div style={{ fontSize: 11, fontWeight: 900, color: dark ? "#f8fafc" : "#0f172a", marginTop: 8 }}>
-                          {lang === "ar" ? "هل تريد الإعلان في التطبيق؟" : "Want to advertise in the app?"}
-                        </div>
-                        <a
-                          href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(
-                            lang === "ar"
-                              ? "مرحبًا، أرغب في حجز إعلان داخل المساحة الإعلانية في التطبيق."
-                              : "Hello, I want to book an ad inside the app ad space."
-                          )}`}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="ads-contact-link"
-                          style={{
-                            display: "inline-flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            gap: 8,
-                            minHeight: 38,
-                            padding: "8px 14px",
-                            borderRadius: 12,
-                            textDecoration: "none",
-                            fontSize: 11,
-                            fontWeight: 900,
-                            fontFamily: "'Cairo',sans-serif",
-                            color: "#0f172a",
-                            border: "none",
-                            background: "transparent",
-                            boxShadow: "none",
-                          }}
-                        >
-                          <span style={{ fontSize: 16, lineHeight: 1 }}>📱</span>
-                          <span>{lang === "ar" ? "تواصل للإعلان عبر واتساب" : "Contact via WhatsApp for Ads"}</span>
-                        </a>
-                      </div>
-                    )}
-                    {!showMainBannerAd && (
-                    <div
-                      style={{
-                        position: "absolute",
-                        bottom: 8,
-                        left: "50%",
-                        transform: "translateX(-50%)",
-                        width: "100%",
-                        fontSize: 9,
-                        fontWeight: 700,
-                        color: dark ? "#94a3b8" : "#64748b",
-                        fontFamily: "'Cairo',sans-serif",
-                        lineHeight: 1.35,
-                        textAlign: "center",
-                        pointerEvents: "none",
-                        padding: "0 12px",
-                      }}
-                    >
-                      {lang === "ar" ? "مقاس صورة الإعلان المناسب: 1280×330 بكسل (نسبة 4:1)" : "Recommended ad image size: 1280x330 px (4:1 ratio)"}
-                    </div>
-                    )}
-                  </div>
 
                   {/* ── Site info box below ad ── */}
                   <div
@@ -14158,125 +13378,12 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
               </div>
             )}
 
-            {view === "egyptEmbassies" && canOpenEmbassySection && (
-              <div>
-                <div style={styles.hero}>
-                  <div style={{ ...styles.heroTag, background: dark ? "rgba(14,165,233,0.16)" : "rgba(14,165,233,0.10)", border: "1px solid rgba(14,165,233,0.28)", color: dark ? "#67e8f9" : "#0f766e", display: "block", textAlign: "center" }}>
-                    {lang === "ar" ? "تواصل مع سفارتك داخل مصر" : "Contact Your Embassy Inside Egypt"}
-                  </div>
-                  <h1 style={{ ...styles.heroTitle, color: t.text, textAlign: "center", margin: "6px 0 10px" }}>
-                    {lang === "ar" ? "السفارات" : "Embassies"}
-                  </h1>
-                  <p style={{ ...styles.heroSub, color: t.subText, textAlign: "center" }}>
-                    {lang === "ar" ? `نعرض لك سفارتك داخل مصر حسب الجنسية المختارة${selectedNationality ? `: ${selectedNationality}` : ""}` : `Your embassy inside Egypt appears here based on your selected nationality${selectedNationality ? `: ${countryNamesEn[selectedNationality] || selectedNationality}` : ""}`}
-                  </p>
-                </div>
-
-                <div style={{ ...styles.sectionCard, background: t.cardBg, border: `1px solid ${t.border}` }}>
-                  {nationalityEmbassyCountry && (
-                    <div style={{ marginBottom: 14, borderRadius: 16, padding: "14px 14px 12px", background: dark ? "linear-gradient(135deg, rgba(8,145,178,0.24), rgba(14,165,233,0.10))" : "linear-gradient(135deg, #ecfeff, #e0f2fe)", border: "1px solid rgba(14,165,233,0.28)", boxShadow: dark ? "0 0 22px rgba(14,165,233,0.18)" : "0 12px 24px rgba(14,165,233,0.12)" }}>
-                      <div style={{ color: dark ? "#67e8f9" : "#0f766e", fontSize: 12, fontWeight: 900, marginBottom: 10, fontFamily: "'Cairo',sans-serif" }}>
-                        {lang === "ar" ? "سفارتك داخل مصر" : "Your Embassy In Egypt"}
-                      </div>
-                      <button
-                        onClick={() => setSelectedEmbassyCountry(nationalityEmbassyCountry.nationality)}
-                        style={{
-                          width: "100%",
-                          background: selectedEmbassy?.nationality === nationalityEmbassyCountry.nationality ? "rgba(14,165,233,0.10)" : "#ffffff",
-                          border: `1px solid ${selectedEmbassy?.nationality === nationalityEmbassyCountry.nationality ? "#0ea5e9" : t.border}`,
-                          borderRadius: 14,
-                          padding: "12px 10px",
-                          cursor: "pointer",
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 12,
-                          fontFamily: "'Cairo',sans-serif"
-                        }}
-                      >
-                        <img src={nationalityEmbassyCountry.flagImg} alt={nationalityEmbassyCountry.name} style={{ width: 44, height: 30, borderRadius: 8, objectFit: "cover", border: `1px solid ${t.border}` }} />
-                        <div style={{ flex: 1, textAlign: lang === "ar" ? "right" : "left" }}>
-                          <div style={{ fontSize: 13, fontWeight: 900, color: t.text }}>
-                            {lang === "ar" ? nationalityEmbassyCountry.officialContacts.embassy.name : (nationalityEmbassyCountry.officialContacts.embassy.nameEn || nationalityEmbassyCountry.officialContacts.embassy.name)}
-                          </div>
-                          <div style={{ fontSize: 11, color: t.subText, marginTop: 2 }}>
-                            {lang === "ar" ? nationalityEmbassyCountry.name : (nationalityEmbassyCountry.nameEn || nationalityEmbassyCountry.name)}
-                          </div>
-                        </div>
-                      </button>
-                    </div>
-                  )}
-
-                  {!selectedEmbassy && (
-                    <div style={{ marginBottom: 14, borderRadius: 14, padding: "10px 12px", background: dark ? "rgba(255,255,255,0.04)" : "#f8fafc", border: `1px solid ${t.border}`, color: t.subText, fontSize: 11, lineHeight: 1.8, fontFamily: "'Cairo',sans-serif" }}>
-                      {lang === "ar" ? "لا توجد بيانات سفارة متاحة لهذه الجنسية داخل مصر حاليًا." : "No embassy data is currently available for this nationality inside Egypt."}
-                    </div>
-                  )}
-
-                  {selectedEmbassy && (
-                    <>
-                      <div style={{ color: dark ? "#67e8f9" : "#0f766e", fontSize: 13, fontWeight: 700, marginBottom: 12 }}>
-                        {selectedEmbassy.flag} {lang === "ar"
-                          ? selectedEmbassy.officialContacts.embassy.name
-                          : (selectedEmbassy.officialContacts.embassy.nameEn || selectedEmbassy.officialContacts.embassy.name)}
-                      </div>
-                      {selectedEmbassy.officialContacts.embassy.address && (
-                        <InfoRow label={tx.address} value={selectedEmbassy.officialContacts.embassy.address} />
-                      )}
-                      {selectedEmbassy.officialContacts.embassy.phone && selectedEmbassy.officialContacts.embassy.phone !== "-" && (
-                        <InfoRow label={tx.phone} value={selectedEmbassy.officialContacts.embassy.phone} color={dark ? "#67e8f9" : "#0f766e"} />
-                      )}
-                      {selectedEmbassy.officialContacts.embassy.website && selectedEmbassy.officialContacts.embassy.website !== "-" && (
-                        <InfoRow label={tx.website} value={selectedEmbassy.officialContacts.embassy.website} color="#60a5fa" />
-                      )}
-                      {selectedEmbassy.officialContacts.embassy.email && selectedEmbassy.officialContacts.embassy.email !== "-" && (
-                        <InfoRow label={tx.email} value={selectedEmbassy.officialContacts.embassy.email} color="#60a5fa" />
-                      )}
-                      {selectedEmbassy.officialContacts.embassy.whatsapp && (
-                        <InfoRow label={tx.whatsappLabel} value={selectedEmbassy.officialContacts.embassy.whatsapp} />
-                      )}
-                      {selectedEmbassy.officialContacts.embassy.facebook && (
-                        <InfoRow label={tx.facebookLabel} value={selectedEmbassy.officialContacts.embassy.facebook} color="#60a5fa" />
-                      )}
-                      {selectedEmbassy.officialContacts.embassy.note && (
-                        <div style={{ color: t.subText, fontSize: 10, marginTop: 8, fontStyle: "italic" }}>
-                          ℹ️ {lang === "ar"
-                            ? selectedEmbassy.officialContacts.embassy.note
-                            : (selectedEmbassy.officialContacts.embassy.noteEn || selectedEmbassy.officialContacts.embassy.note)}
-                        </div>
-                      )}
-                      {selectedEmbassy.officialContacts.embassy.phone && selectedEmbassy.officialContacts.embassy.phone !== "-" && (
-                        <div style={{ marginTop: 12 }}>
-                          <a
-                            href={`tel:${selectedEmbassy.officialContacts.embassy.phone}`}
-                            style={{
-                              display: "block",
-                              background: "rgba(14,165,233,0.10)",
-                              border: "1px solid rgba(14,165,233,0.24)",
-                              borderRadius: 10,
-                              padding: "10px",
-                              textAlign: "center",
-                              color: dark ? "#67e8f9" : "#0f766e",
-                              fontWeight: 700,
-                              fontSize: 13,
-                              textDecoration: "none",
-                              fontFamily: "'Cairo',sans-serif"
-                            }}
-                          >
-                            {tx.callEmbassy}
-                          </a>
-                        </div>
-                      )}
-                    </>
-                  )}
-                </div>
-              </div>
-            )}
 
             {view === "egyptServices" && (
               <div>
                 <React.Suspense fallback={null}>
                 <PaidFlowErrorBoundary lang={lang} resetKey={`eg-${selectedCountry}-${egyptServicesBackRequest}`}>
-                  <PaidServicesFlow services={tx.egServices} lang={lang} dark={dark} selectedCountry={selectedCountry} selectedCity={""} selectedNationality={selectedNationality} isAdminUser={isAdminUser} canManageServiceReviews={canManageOrderReviews} onScreenChange={setEgyptServicesScreen} backRequestToken={egyptServicesBackRequest} isGuestUser={isGuestUser} />
+                  <PaidServicesFlow services={tx.egServices} lang={lang} dark={dark} selectedCountry={selectedCountry} selectedCity={""} isAdminUser={isAdminUser} canManageServiceReviews={canManageOrderReviews} onScreenChange={setEgyptServicesScreen} backRequestToken={egyptServicesBackRequest} isGuestUser={isGuestUser} />
                 </PaidFlowErrorBoundary>
                 </React.Suspense>
 
@@ -14448,31 +13555,6 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                   </button>
 
                   {/* ── BOTTOM CARD: تواصل مع سفارتك ── */}
-                  {canOpenEmbassySection && (
-                    <button
-                      onClick={() => { setView("countryEmbassies"); }}
-                      className="crystal-card"
-                      style={{
-                        width: "100%", border: "none", cursor: "pointer",
-                        borderRadius: 22,
-                        background: dark ? "linear-gradient(135deg, rgba(8,145,178,0.24), rgba(14,165,233,0.13))" : "linear-gradient(135deg, #f0f9ff, #e0f2fe)",
-                        boxShadow: dark ? "0 10px 28px rgba(8,145,178,0.20)" : "0 10px 28px rgba(8,145,178,0.14)",
-                        minHeight: 84,
-                        display: "flex", alignItems: "center", gap: 14,
-                        padding: "14px 16px",
-                        textAlign: lang === "ar" ? "right" : "left",
-                        flexDirection: lang === "ar" ? "row-reverse" : "row",
-                        fontFamily: "'Cairo',sans-serif", boxSizing: "border-box",
-                      }}
-                    >
-                      <div style={{ width: 56, height: 56, borderRadius: 18, flexShrink: 0, background: dark ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.72)", boxShadow: dark ? "0 4px 14px rgba(0,0,0,0.25)" : "0 4px 16px rgba(8,145,178,0.22)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 34 }}>🏛️</div>
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontSize: 18, fontWeight: 900, color: dark ? "#67e8f9" : "#0369a1", marginBottom: 4, lineHeight: 1.3 }}>{lang === "ar" ? "تواصل مع سفارتك" : "Contact Your Embassy"}</div>
-                        <div style={{ fontSize: 13, color: dark ? "rgba(255,255,255,0.58)" : "#475569", lineHeight: 1.6 }}>{lang === "ar" ? `الوصول السريع إلى سفارتك داخل ${country?.name || ""}${selectedNationality ? ` · ${selectedNationality}` : ""}` : `Quick access to your embassy inside ${countryNamesEn[country?.name] || country?.name || ""}${selectedNationality ? ` · ${countryNamesEn[selectedNationality] || selectedNationality}` : ""}`}</div>
-                      </div>
-                      <div style={{ width: 30, height: 30, borderRadius: "50%", background: dark ? "rgba(14,165,233,0.20)" : "rgba(3,105,161,0.12)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, color: dark ? "#67e8f9" : "#0369a1", flexShrink: 0 }}>{lang === "ar" ? "‹" : "›"}</div>
-                    </button>
-                  )}
 
                 </div>
 
@@ -14563,118 +13645,6 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
               </div>
             )}
 
-            {view === "countryEmbassies" && country && canOpenEmbassySection && (
-              <div>
-                <div style={styles.hero}>
-                  <div style={{ ...styles.heroTag, background: dark ? "rgba(14,165,233,0.16)" : "rgba(14,165,233,0.10)", border: "1px solid rgba(14,165,233,0.28)", color: dark ? "#67e8f9" : "#0f766e", display: "block", textAlign: "center" }}>
-                    {lang === "ar" ? `تواصل مع سفارتك داخل ${country.name}` : `Contact Your Embassy In ${countryNamesEn[country.name] || country.name}`}
-                  </div>
-                  <h1 style={{ ...styles.heroTitle, color: t.text, textAlign: "center", margin: "6px 0 10px" }}>
-                    {lang === "ar" ? "السفارات" : "Embassies"}
-                  </h1>
-                  <p style={{ ...styles.heroSub, color: t.subText, textAlign: "center" }}>
-                    {lang === "ar" ? `سنعرض لك سفارتك داخل ${country.name} حسب الجنسية المختارة${selectedNationality ? `: ${selectedNationality}` : ""}` : `Your embassy inside ${countryNamesEn[country.name] || country.name} appears here based on your selected nationality${selectedNationality ? `: ${countryNamesEn[selectedNationality] || selectedNationality}` : ""}`}
-                  </p>
-                </div>
-
-                <div style={{ ...styles.sectionCard, background: t.cardBg, border: `1px solid ${t.border}` }}>
-                  {nationalityEmbassyCountry && (
-                    <div style={{ marginBottom: 14, borderRadius: 16, padding: "14px 14px 12px", background: dark ? "linear-gradient(135deg, rgba(217,119,6,0.18), rgba(251,191,36,0.10))" : "linear-gradient(135deg, #fff7ed, #fef3c7)", border: `1px solid ${t.gold}40`, boxShadow: dark ? `0 0 22px ${t.gold}18` : `0 12px 24px ${t.gold}16` }}>
-                      <div style={{ color: t.gold, fontSize: 12, fontWeight: 900, marginBottom: 10, fontFamily: "'Cairo',sans-serif" }}>
-                        {lang === "ar" ? "سفارتك في هذه الدولة" : "Your Embassy In This Country"}
-                      </div>
-                      <button
-                        onClick={() => setSelectedEmbassyCountry(nationalityEmbassyCountry.nationality)}
-                        style={{
-                          width: "100%",
-                          background: selectedEmbassy?.nationality === nationalityEmbassyCountry.nationality ? `${t.gold}18` : "#ffffff",
-                          border: `1px solid ${selectedEmbassy?.nationality === nationalityEmbassyCountry.nationality ? t.gold : t.border}`,
-                          borderRadius: 14,
-                          padding: "12px 10px",
-                          cursor: "pointer",
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 12,
-                          fontFamily: "'Cairo',sans-serif"
-                        }}
-                      >
-                        <img src={nationalityEmbassyCountry.flagImg} alt={nationalityEmbassyCountry.name} style={{ width: 44, height: 30, borderRadius: 8, objectFit: "cover", border: `1px solid ${t.border}` }} />
-                        <div style={{ flex: 1, textAlign: lang === "ar" ? "right" : "left" }}>
-                          <div style={{ fontSize: 13, fontWeight: 900, color: t.text }}>
-                            {lang === "ar" ? nationalityEmbassyCountry.officialContacts.embassy.name : (nationalityEmbassyCountry.officialContacts.embassy.nameEn || nationalityEmbassyCountry.officialContacts.embassy.name)}
-                          </div>
-                          <div style={{ fontSize: 11, color: t.subText, marginTop: 2 }}>
-                            {lang === "ar" ? nationalityEmbassyCountry.name : (countryNamesEn[nationalityEmbassyCountry.name] || nationalityEmbassyCountry.name)}
-                          </div>
-                        </div>
-                      </button>
-                    </div>
-                  )}
-
-                  {!selectedEmbassy && (
-                    <div style={{ marginBottom: 14, borderRadius: 14, padding: "10px 12px", background: dark ? "rgba(255,255,255,0.04)" : "#f8fafc", border: `1px solid ${t.border}`, color: t.subText, fontSize: 11, lineHeight: 1.8, fontFamily: "'Cairo',sans-serif" }}>
-                      {lang === "ar" ? `لا توجد بيانات سفارة متاحة لهذه الجنسية داخل ${country.name} حاليًا.` : `No embassy data is currently available for this nationality inside ${countryNamesEn[country.name] || country.name}.`}
-                    </div>
-                  )}
-
-                  {selectedEmbassy && (
-                    <>
-                      <div style={{ color: t.gold, fontSize: 13, fontWeight: 700, marginBottom: 12 }}>
-                        {selectedEmbassy.flag} {lang === "ar"
-                          ? selectedEmbassy.officialContacts.embassy.name
-                          : (selectedEmbassy.officialContacts.embassy.nameEn || selectedEmbassy.officialContacts.embassy.name)}
-                      </div>
-                      {selectedEmbassy.officialContacts.embassy.address && (
-                        <InfoRow label={tx.address} value={selectedEmbassy.officialContacts.embassy.address} />
-                      )}
-                      {selectedEmbassy.officialContacts.embassy.phone && selectedEmbassy.officialContacts.embassy.phone !== "-" && (
-                        <InfoRow label={tx.phone} value={selectedEmbassy.officialContacts.embassy.phone} color={t.gold} />
-                      )}
-                      {selectedEmbassy.officialContacts.embassy.website && selectedEmbassy.officialContacts.embassy.website !== "-" && (
-                        <InfoRow label={tx.website} value={selectedEmbassy.officialContacts.embassy.website} color="#60a5fa" />
-                      )}
-                      {selectedEmbassy.officialContacts.embassy.email && selectedEmbassy.officialContacts.embassy.email !== "-" && (
-                        <InfoRow label={tx.email} value={selectedEmbassy.officialContacts.embassy.email} color="#60a5fa" />
-                      )}
-                      {selectedEmbassy.officialContacts.embassy.whatsapp && (
-                        <InfoRow label={tx.whatsappLabel} value={selectedEmbassy.officialContacts.embassy.whatsapp} />
-                      )}
-                      {selectedEmbassy.officialContacts.embassy.facebook && (
-                        <InfoRow label={tx.facebookLabel} value={selectedEmbassy.officialContacts.embassy.facebook} color="#60a5fa" />
-                      )}
-                      {selectedEmbassy.officialContacts.embassy.note && (
-                        <div style={{ color: t.subText, fontSize: 10, marginTop: 8, fontStyle: "italic" }}>
-                          ℹ️ {lang === "ar"
-                            ? selectedEmbassy.officialContacts.embassy.note
-                            : (selectedEmbassy.officialContacts.embassy.noteEn || selectedEmbassy.officialContacts.embassy.note)}
-                        </div>
-                      )}
-                      {selectedEmbassy.officialContacts.embassy.phone && selectedEmbassy.officialContacts.embassy.phone !== "-" && (
-                        <div style={{ marginTop: 12 }}>
-                          <a
-                            href={`tel:${selectedEmbassy.officialContacts.embassy.phone}`}
-                            style={{
-                              display: "block",
-                              background: `${t.gold}18`,
-                              border: `1px solid ${t.gold}40`,
-                              borderRadius: 10,
-                              padding: "10px",
-                              textAlign: "center",
-                              color: t.gold,
-                              fontWeight: 700,
-                              fontSize: 13,
-                              textDecoration: "none",
-                              fontFamily: "'Cairo',sans-serif"
-                            }}>
-                            {tx.callEmbassy}
-                          </a>
-                        </div>
-                      )}
-                    </>
-                  )}
-                </div>
-              </div>
-            )}
 
             {view === "countryPaid" && country && (
               <div>
@@ -14697,7 +13667,6 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                     dark={dark}
                     selectedCountry={selectedCountry}
                     selectedCity=""
-                    selectedNationality={selectedNationality}
                     isAdminUser={isAdminUser}
                     canManageServiceReviews={canManageOrderReviews}
                     onScreenChange={setCountryPaidScreen}
@@ -14816,9 +13785,9 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                   <ServiceProviderPortalFlow
                     lang={lang} dark={dark}
                     selectedCountry={selectedCountry}
-                    selectedNationality={selectedNationality}
                     countryCities={country?.cities || []}
                     serviceOptions={providerServiceOptions}
+                    sendServiceProviderEmails={sendServiceProviderEmails}
                     currentUser={authPreviewUser}
                     approvalSnapshot={null}
                     portalMode={providerPortalMode}
@@ -15445,7 +14414,7 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                   </div>
                 </div>
                 <div style={{ display: "flex", borderBottom: `1px solid ${t.border}`, marginTop: 16 }}>
-                  {[{ key: "ministry", label: tx.tabMinistry }, { key: "embassy", label: tx.tabEmbassy }, { key: "emergency", label: tx.tabEmergency }, { key: "paid", label: tx.tabPaid }].map(tab => (
+                  {[{ key: "ministry", label: tx.tabMinistry }, { key: "emergency", label: tx.tabEmergency }, { key: "paid", label: tx.tabPaid }].map(tab => (
                     <button key={tab.key} onClick={() => setActiveTab(tab.key)}
                       style={{ flex: 1, padding: "10px 2px", fontSize: 9, fontWeight: 600, background: "transparent", border: "none", cursor: "pointer", color: activeTab === tab.key ? t.gold : t.subText, borderBottom: activeTab === tab.key ? `2px solid ${t.gold}` : "2px solid transparent", fontFamily: "'Cairo',sans-serif" }}>
                       {tab.label}
@@ -15462,120 +14431,6 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                     <div style={{ marginTop: 12 }}>
                       <a href={`tel:${country.officialContacts.ministry.phone}`} style={{ display: "block", background: `${t.gold}18`, border: `1px solid ${t.gold}40`, borderRadius: 10, padding: "10px", textAlign: "center", color: t.gold, fontWeight: 700, fontSize: 13, textDecoration: "none", fontFamily: "'Cairo',sans-serif" }}>{tx.callMinistry}</a>
                     </div>
-                  </div>
-                )}
-                {activeTab === "embassy" && (
-                  <div style={{ ...styles.sectionCard, background: t.cardBg, border: `1px solid ${t.border}` }}>
-                    <div style={{ color: t.gold, fontSize: 13, fontWeight: 700, marginBottom: 12, fontFamily: "'Cairo',sans-serif" }}>
-                      {lang === "ar" ? "تواصل مع سفارتك" : "Contact Your Embassy"}
-                    </div>
-
-                    {nationalityEmbassyCountry && (
-                      <div style={{ marginBottom: 14, borderRadius: 16, padding: "14px 14px 12px", background: dark ? "linear-gradient(135deg, rgba(217,119,6,0.18), rgba(251,191,36,0.10))" : "linear-gradient(135deg, #fff7ed, #fef3c7)", border: `1px solid ${t.gold}40`, boxShadow: dark ? `0 0 22px ${t.gold}18` : `0 12px 24px ${t.gold}16` }}>
-                        <div style={{ color: t.gold, fontSize: 12, fontWeight: 900, marginBottom: 10, fontFamily: "'Cairo',sans-serif" }}>
-                          {lang === "ar" ? "سفارتك في هذه الدولة" : "Your Embassy In This Country"}
-                        </div>
-                        <button
-                          onClick={() => setSelectedEmbassyCountry(nationalityEmbassyCountry.nationality)}
-                          style={{
-                            width: "100%",
-                            background: selectedEmbassy?.nationality === nationalityEmbassyCountry.nationality ? `${t.gold}18` : "#ffffff",
-                            border: `1px solid ${selectedEmbassy?.nationality === nationalityEmbassyCountry.nationality ? t.gold : t.border}`,
-                            borderRadius: 14,
-                            padding: "12px 10px",
-                            cursor: "pointer",
-                            display: "flex",
-                            alignItems: "center",
-                            gap: 12,
-                            fontFamily: "'Cairo',sans-serif"
-                          }}
-                        >
-                          <img
-                            src={nationalityEmbassyCountry.flagImg}
-                            alt={nationalityEmbassyCountry.name}
-                            style={{ width: 44, height: 30, borderRadius: 8, objectFit: "cover", border: `1px solid ${t.border}` }}
-                          />
-                          <div style={{ flex: 1, textAlign: lang === "ar" ? "right" : "left" }}>
-                            <div style={{ fontSize: 13, fontWeight: 900, color: t.text }}>
-                              {lang === "ar"
-                                ? nationalityEmbassyCountry.officialContacts.embassy.name
-                                : (nationalityEmbassyCountry.officialContacts.embassy.nameEn || nationalityEmbassyCountry.officialContacts.embassy.name)}
-                            </div>
-                            <div style={{ fontSize: 11, color: t.subText, marginTop: 2 }}>
-                              {lang === "ar" ? nationalityEmbassyCountry.name : (nationalityEmbassyCountry.nameEn || nationalityEmbassyCountry.name)}
-                            </div>
-                          </div>
-                          <div style={{ width: 28, height: 28, borderRadius: "50%", background: `${t.gold}18`, color: t.gold, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, flexShrink: 0 }}>
-                            {lang === "ar" ? "‹" : "›"}
-                          </div>
-                        </button>
-                      </div>
-                    )}
-
-                    {!selectedEmbassy && (
-                      <div style={{ marginBottom: 14, borderRadius: 14, padding: "10px 12px", background: dark ? "rgba(255,255,255,0.04)" : "#f8fafc", border: `1px solid ${t.border}`, color: t.subText, fontSize: 11, lineHeight: 1.8, fontFamily: "'Cairo',sans-serif" }}>
-                        {lang === "ar" ? `لا توجد بيانات سفارة متاحة لهذه الجنسية داخل ${country.name} حاليًا.` : `No embassy data is currently available for this nationality inside ${countryNamesEn[country.name] || country.name}.`}
-                      </div>
-                    )}
-
-                    {selectedEmbassy && (
-                      <>
-                        <div style={{ color: t.gold, fontSize: 13, fontWeight: 700, marginBottom: 12 }}>
-                          {selectedEmbassy.flag} {lang === "ar"
-                            ? selectedEmbassy.officialContacts.embassy.name
-                            : (selectedEmbassy.officialContacts.embassy.nameEn || selectedEmbassy.officialContacts.embassy.name)}
-                        </div>
-                        {selectedEmbassy.officialContacts.embassy.address && (
-                          <InfoRow label={tx.address} value={selectedEmbassy.officialContacts.embassy.address} />
-                        )}
-                        {selectedEmbassy.officialContacts.embassy.phone && selectedEmbassy.officialContacts.embassy.phone !== "-" && (
-                          <InfoRow label={tx.phone} value={selectedEmbassy.officialContacts.embassy.phone} color={t.gold} />
-                        )}
-                        {selectedEmbassy.officialContacts.embassy.website && selectedEmbassy.officialContacts.embassy.website !== "-" && (
-                          <InfoRow label={tx.website} value={selectedEmbassy.officialContacts.embassy.website} color="#60a5fa" />
-                        )}
-                        {selectedEmbassy.officialContacts.embassy.email && selectedEmbassy.officialContacts.embassy.email !== "-" && (
-                          <InfoRow label={tx.email} value={selectedEmbassy.officialContacts.embassy.email} color="#60a5fa" />
-                        )}
-                        {selectedEmbassy.officialContacts.embassy.jeddah && (
-                          <InfoRow label={tx.jeddah} value={selectedEmbassy.officialContacts.embassy.jeddah} color="#60a5fa" />
-                        )}
-                        {selectedEmbassy.officialContacts.embassy.whatsapp && (
-                          <InfoRow label={tx.whatsappLabel} value={selectedEmbassy.officialContacts.embassy.whatsapp} />
-                        )}
-                        {selectedEmbassy.officialContacts.embassy.facebook && (
-                          <InfoRow label={tx.facebookLabel} value={selectedEmbassy.officialContacts.embassy.facebook} color="#60a5fa" />
-                        )}
-                        {selectedEmbassy.officialContacts.embassy.note && (
-                          <div style={{ color: t.subText, fontSize: 10, marginTop: 8, fontStyle: "italic" }}>
-                            ℹ️ {lang === "ar"
-                              ? selectedEmbassy.officialContacts.embassy.note
-                              : (selectedEmbassy.officialContacts.embassy.noteEn || selectedEmbassy.officialContacts.embassy.note)}
-                          </div>
-                        )}
-                        {selectedEmbassy.officialContacts.embassy.phone && selectedEmbassy.officialContacts.embassy.phone !== "-" && (
-                          <div style={{ marginTop: 12 }}>
-                            <a
-                              href={`tel:${selectedEmbassy.officialContacts.embassy.phone}`}
-                              style={{
-                                display: "block",
-                                background: "#1d4ed818",
-                                border: "1px solid #1d4ed840",
-                                borderRadius: 10,
-                                padding: "10px",
-                                textAlign: "center",
-                                color: "#60a5fa",
-                                fontWeight: 700,
-                                fontSize: 13,
-                                textDecoration: "none",
-                                fontFamily: "'Cairo',sans-serif"
-                              }}>
-                              {tx.callEmbassy}
-                            </a>
-                          </div>
-                        )}
-                      </>
-                    )}
                   </div>
                 )}
                 {activeTab === "emergency" && (
@@ -15599,7 +14454,6 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                       dark={dark}
                       selectedCountry={selectedCountry}
                       selectedCity={""}
-                      selectedNationality={selectedNationality}
                       isAdminUser={isAdminUser}
                       canManageServiceReviews={canManageOrderReviews}
                       onScreenChange={setCountryPaidScreen}
@@ -15624,7 +14478,7 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
           const inputStyle = { width:"100%", padding:"9px 12px", fontSize:13, borderRadius:10, border:`1px solid ${t.border}`, background:t.inputBg, color:t.text, fontFamily:"'Cairo',sans-serif", outline:"none" };
           const labelStyle = { fontSize:11, fontWeight:700, color:t.subText, fontFamily:"'Cairo',sans-serif", marginBottom:4, display:"block" };
           const cardStyle = { borderRadius:14, padding:"14px", background:t.cardBg, border:`1px solid ${t.border}`, marginBottom:12 };
-          const cvGoldGrad = `linear-gradient(135deg,${t.gold},#b8860b)`;
+          const cvGoldGrad = t.primarySolid;
           const cvActionBtnStyle = (bg, color="#fff") => ({ width:"100%", padding:"13px", borderRadius:12, border:"none", background:bg, color, fontSize:14, fontWeight:700, cursor:"pointer", fontFamily:"'Cairo',sans-serif", boxShadow:"0 4px 14px rgba(0,0,0,0.12)", transition:"opacity .2s" });
           const secHeadStyle = { fontSize:13, fontWeight:700, color:t.gold, fontFamily:"'Cairo',sans-serif", marginBottom:10, display:"flex", alignItems:"center", gap:6 };
           const addBtnStyle = { display:"flex", alignItems:"center", justifyContent:"center", gap:6, width:"100%", padding:"9px", borderRadius:10, border:`1px dashed ${t.gold}`, background:"transparent", color:t.gold, fontSize:12, fontWeight:700, cursor:"pointer", fontFamily:"'Cairo',sans-serif", marginTop:8 };
@@ -15721,14 +14575,6 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
 
           const cvPackageStatsCards = [
             {
-              key: "builder",
-              accent: "#0f766e",
-              icon: "📄",
-              metric: lang === "ar" ? "عدد التنزيلات" : "Downloads",
-              users: cvRealBuilderCount,
-              avg: getRealAvgRating(cvRealtimeBuilderOrders, cvBuilderStats.averageRating),
-            },
-            {
               key: "premium",
               accent: "#c8960c",
               icon: "👑",
@@ -15751,118 +14597,92 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
             job_apply: { desktopMinHeight: 460, desktopStatsOffset: 0 },
             elite: { desktopMinHeight: 440, desktopStatsOffset: 0 },
             premium: { desktopMinHeight: 400, desktopStatsOffset: 0 },
-            builder: { desktopMinHeight: 360, desktopStatsOffset: 0 },
           };
           const cvPackages = [
             {
               key: "job_apply",
               icon: "🎯",
               title: lang==="ar" ? "باقة الوصول" : "Access Package",
-              price: "$70",
+              price: "$30",
               oldPrice: "$100",
-              summary: lang==="ar" ? "32 وظيفة + سي في + كوفر ليتر + متابعة كاملة" : "32 Jobs + CV + Cover Letter + Full Follow-up",
+              summary: lang==="ar" ? "30 وظيفة + سي في + كوفر ليتر + متابعة كاملة" : "30 Jobs + CV + Cover Letter + Full Follow-up",
               desc: lang==="ar"
                 ? "نعمل لك سي في احترافي بالعربي والإنجليزي + كوفر ليتر + نقدم عليك على الوظائف المناسبة لتخصصك مع متابعة كاملة طول الباقة."
                 : "We prepare your CV in Arabic & English + Cover Letter + apply to suitable jobs for your specialty with full follow-up throughout the package.",
-              cta: lang==="ar" ? "اشترك الآن" : "Subscribe Now",
-              accent: "#db2777",
-              cardBg: dark ? "linear-gradient(145deg,#7f1d4b,#9d174d 56%,#be185d)" : "linear-gradient(145deg,#be185d,#db2777 56%,#ec4899)",
-              titleColor: "#fff0f7",
-              textColor: "#fce7f3",
-              chipBg: "rgba(255,255,255,0.24)",
-              ctaBg: "linear-gradient(135deg,#db2777,#f472b6)",
-              ctaColor: "#fff",
+              cta: lang==="ar" ? "اطلب الباقة" : "Request Package",
+              accent: t.primary,
+              cardBg: t.cardGradient,
+              titleColor: t.text,
+              textColor: t.subText,
+              chipBg: t.primarySoft,
+              ctaBg: t.primaryGradient,
+              ctaColor: t.onPrimary,
             },
             {
               key: "elite",
               icon: "🚀",
               title: lang==="ar" ? "باقة التميّز" : "Excellence Package",
-              price: "$35",
-              oldPrice: "$70",
-              summary: lang==="ar" ? "عدد 32 فرصة + سيرة ذاتية ممتازة" : "32 Opportunities + Premium CV",
-              desc: lang==="ar" ? "بحث فعلي عن وظائف مناسبة مع سيرة ذاتية ممتازة وإرسال 32 فرصة مرتبطة بمجالك." : "Real job search support with a premium CV and 32 relevant opportunities.",
-              cta: lang==="ar" ? "اطلب الباقة الكاملة" : "Get Full Package",
-              accent: "#7c3aed",
-              cardBg: dark ? "linear-gradient(145deg,#3d1a86,#2a145f 56%,#1e1048)" : "linear-gradient(145deg,#5f35df,#4b2dbd 56%,#382185)",
-              titleColor: "#f4eeff",
-              textColor: "#e5d9ff",
-              chipBg: "rgba(255,255,255,0.24)",
-              ctaBg: "linear-gradient(135deg,#7f49ff,#9a69ff)",
-              ctaColor: "#f8f4ff",
+              price: "$15",
+              oldPrice: "$50",
+              summary: lang==="ar" ? "عدد 30 فرصة + سيرة ذاتية ممتازة" : "30 Opportunities + Premium CV",
+              desc: lang==="ar" ? "بحث فعلي عن وظائف مناسبة مع سيرة ذاتية ممتازة وإرسال 30 فرصة مرتبطة بمجالك." : "Real job search support with a premium CV and 30 relevant opportunities.",
+              cta: lang==="ar" ? "اطلب الباقة" : "Request Package",
+              accent: t.primary,
+              cardBg: t.cardGradient,
+              titleColor: t.text,
+              textColor: t.subText,
+              chipBg: t.primarySoft,
+              ctaBg: t.primaryGradient,
+              ctaColor: t.onPrimary,
             },
             {
               key: "premium",
               icon: "👑",
               title: lang==="ar" ? "باقة الانطلاق" : "Launch Package",
-              price: "$20",
+              price: "$10",
               oldPrice: "$40",
               summary: lang==="ar" ? "عدد 16 فرصة + سيرة ذاتية ممتازة" : "16 Opportunities + Premium CV",
               desc: lang==="ar" ? "سيرة ذاتية ممتازة مع عدد 16 فرصة مناسبة لتخصصك تُرسل إلى واتسابك الشخصي." : "Premium CV with 16 relevant opportunities sent to your WhatsApp.",
-              cta: lang==="ar" ? "اطلب بريميوم" : "Choose Premium",
-              accent: "#c8960c",
-              cardBg: dark ? "linear-gradient(145deg,#1f4f93,#2f73d1 58%,#4e9bf2)" : "linear-gradient(145deg,#7db6ff,#5f97ed 58%,#4f7fda)",
-              titleColor: "#f5f9ff",
-              textColor: "#dcecff",
-              chipBg: "rgba(255,255,255,0.24)",
-              ctaBg: "linear-gradient(135deg,#3e7cf1,#5ca7ff)",
-              ctaColor: "#f7fbff",
+              cta: lang==="ar" ? "طلب الباقة" : "Request Package",
+              accent: t.primary,
+              cardBg: t.cardGradient,
+              titleColor: t.text,
+              textColor: t.subText,
+              chipBg: t.primarySoft,
+              ctaBg: t.primaryGradient,
+              ctaColor: t.onPrimary,
             },
-            {
-              key: "builder",
-              icon: "📄",
-              title: lang==="ar" ? "ابدأ مجاناً" : "Start Free",
-              price: lang==="ar" ? "مجاناً" : "Free",
-              oldPrice: null,
-              summary: lang==="ar" ? "تصدير مجاني" : "Free Export",
-              desc: lang==="ar" ? "أنشئ سيرتك الذاتية بنفسك بخطوات واضحة واحصل على نسخة جاهزة للتصدير." : "Build your CV yourself with a clean guided flow and get an export-ready version.",
-              cta: lang==="ar" ? "ابدأ الآن" : "Start Now",
-              accent: "#0f766e",
-              cardBg: dark ? "linear-gradient(145deg,#15584f,#13766a 58%,#18a18f)" : "linear-gradient(145deg,#dff4ee,#ccebe3 58%,#bbe3d8)",
-              titleColor: dark ? "#eafffb" : "#0b665c",
-              textColor: dark ? "#d8fcf6" : "#16786d",
-              chipBg: dark ? "rgba(15,118,110,0.35)" : "rgba(11,102,92,0.18)",
-              ctaBg: "linear-gradient(135deg,#049988,#00b29b)",
-              ctaColor: "#ffffff",
-            }
           ];
           const cvPackageBadges = {
             job_apply: lang === "ar" ? "باقة التقديم الكاملة" : "Full Application Package",
             elite: lang === "ar" ? "الأكثر شمولاً" : "Most Complete",
             premium: lang === "ar" ? "الأفضل توازناً" : "Best Value",
-            builder: lang === "ar" ? "الأكثر اقتصادية" : "Most Affordable",
           };
           const cvPackageFeatureRows = {
-            job_apply: lang === "ar" ? ["32 وظيفة", "سي في + كوفر ليتر", "متابعة كاملة"] : ["32 Jobs", "CV + Cover Letter", "Full Follow-up"],
-            elite: lang === "ar" ? ["32 فرصة", "سيرة ذاتية ممتازة", "دعم واستشارات"] : ["32 Jobs", "Premium CV", "Support"],
+            job_apply: lang === "ar" ? ["30 وظيفة", "سي في + كوفر ليتر", "متابعة كاملة"] : ["30 Jobs", "CV + Cover Letter", "Full Follow-up"],
+            elite: lang === "ar" ? ["30 فرصة", "سيرة ذاتية ممتازة", "دعم واستشارات"] : ["30 Jobs", "Premium CV", "Support"],
             premium: lang === "ar" ? ["16 فرصة", "سيرة ذاتية ممتازة", "دعم واستشارات"] : ["16 Jobs", "Premium CV", "Support"],
-            builder: lang === "ar" ? ["تصدير مجاني", "سريع", "سهل"] : ["Free Export", "Fast", "Simple"],
-          };
-          const getCvPackageDiscountLabel = (price, oldPrice) => {
-            const current = Number(String(price ?? "").replace(/[^\d.]/g, ""));
-            const original = Number(String(oldPrice ?? "").replace(/[^\d.]/g, ""));
-            if (!current || !original || original <= current) return null;
-            return `${Math.round(((original - current) / original) * 100)}%`;
           };
           const cvPaidServices = [
             {
               key: "job_apply",
               icon: "🎯",
               label: lang==="ar" ? "باقة الوصول" : "Access Package",
-              subtitle: lang==="ar" ? "32 وظيفة + سي في عربي وإنجليزي + كوفر ليتر + متابعة كاملة" : "32 Jobs + Arabic & English CV + Cover Letter + Full Follow-up",
-              price: 70,
-              originalPrice: null,
+              subtitle: lang==="ar" ? "30 وظيفة + سي في عربي وإنجليزي + كوفر ليتر + متابعة كاملة" : "30 Jobs + Arabic & English CV + Cover Letter + Full Follow-up",
+              price: 30,
+              originalPrice: 100,
               billingLabel: lang==="ar" ? "اشتراك شهري" : "Monthly subscription",
               features: lang==="ar"
                 ? [
                     "سي في احترافي بالعربي والإنجليزي",
                     "Cover Letter احترافي مخصص لكل وظيفة",
-                    "تقديم على 32 وظيفة مناسبة لتخصصك",
+                    "تقديم فعلي على 30 وظيفة مناسبة لتخصصك",
                     "متابعة كاملة طوال مدة الباقة (شهر كامل)",
                   ]
                 : [
                     "Professional CV in Arabic & English",
                     "Custom Cover Letter for each application",
-                    "Apply to 32 jobs matching your specialty",
+                    "Actual application to 30 jobs matching your specialty",
                     "Full follow-up for the entire package duration (1 month)",
                   ],
               customerSupport: true,
@@ -15872,7 +14692,7 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
               icon: "👑",
               label: lang==="ar" ? "باقة الانطلاق" : "Launch Package",
               subtitle: lang==="ar" ? "عدد 16 فرصة + سيرة ذاتية ممتازة" : "16 Opportunities + Premium CV",
-              price: 20,
+              price: 10,
               originalPrice: 40,
                 billingLabel: lang==="ar" ? "دفعة واحدة حسب الخدمة" : "One-time payment per service",
                 features: lang==="ar"
@@ -15884,13 +14704,13 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
               key: "elite",
               icon: "🚀",
               label: lang==="ar" ? "باقة التميّز" : "Excellence Package",
-              subtitle: lang==="ar" ? "عدد 32 فرصة + سيرة ذاتية ممتازة" : "32 Opportunities + Premium CV",
-              price: 35,
-              originalPrice: 70,
+              subtitle: lang==="ar" ? "عدد 30 فرصة + سيرة ذاتية ممتازة" : "30 Opportunities + Premium CV",
+              price: 15,
+              originalPrice: 50,
               billingLabel: lang==="ar" ? "دفعة واحدة حسب الخدمة" : "One-time payment per service",
               features: lang==="ar"
-                ? ["البحث عن وظائف مرتبطة فعلياً بمجالك", "32 فرصة توظيف مستهدفة وليست إعلانات عشوائية", "سيرة ذاتية احترافية بالعربي والإنجليزي", "إمكانية التواصل مع خدمة العملاء بعد الدفع"]
-                : ["Real field-specific job search", "32 targeted opportunities", "Arabic and English CV templates", "Customer support access after payment"],
+                ? ["البحث عن وظائف مرتبطة فعلياً بمجالك", "30 فرصة توظيف مستهدفة وليست إعلانات عشوائية", "سيرة ذاتية احترافية بالعربي والإنجليزي", "إمكانية التواصل مع خدمة العملاء بعد الدفع"]
+                : ["Real field-specific job search", "30 targeted opportunities", "Arabic and English CV templates", "Customer support access after payment"],
               customerSupport: true,
             }
           ];
@@ -15899,8 +14719,8 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
             ? {
                 title: lang==="ar" ? "ملاحظة مهمة — باقة الوصول 🎯" : "Important Note — Access Package 🎯",
                 body: lang==="ar"
-                  ? "تشمل الباقة: سي في احترافي بالعربي والإنجليزي + Cover Letter مخصص + تقديم فعلي على 32 وظيفة مناسبة لتخصصك + متابعة كاملة طوال الشهر.\n\nمدة الباقة: شهر كامل.\nعدد الوظائف: 32 وظيفة.\n\n✅ تتضمن هذه الباقة دعم عملاء مباشر ومتابعة مستمرة عبر واتساب طوال فترة الاشتراك."
-                  : "Package includes: Professional CV in Arabic & English + Custom Cover Letter + actual application to 32 jobs matching your specialty + full follow-up throughout the month.\n\nDuration: 1 full month.\nJob count: 32 jobs.\n\n✅ This package includes direct customer support and continuous follow-up via WhatsApp throughout the subscription."
+                  ? "تشمل الباقة: سي في احترافي بالعربي والإنجليزي + Cover Letter مخصص + تقديم فعلي على 30 وظيفة مناسبة لتخصصك + متابعة كاملة طوال الشهر.\n\nمدة الباقة: شهر كامل.\nعدد الوظائف: 30 وظيفة.\n\n✅ تتضمن هذه الباقة دعم عملاء مباشر ومتابعة مستمرة عبر واتساب طوال فترة الاشتراك."
+                  : "Package includes: Professional CV in Arabic & English + Custom Cover Letter + actual application to 30 jobs matching your specialty + full follow-up throughout the month.\n\nDuration: 1 full month.\nJob count: 30 jobs.\n\n✅ This package includes direct customer support and continuous follow-up via WhatsApp throughout the subscription."
               }
             : selectedCvPackage === "premium"
             ? {
@@ -15913,14 +14733,14 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
               ? {
                   title: lang==="ar" ? "ملاحظة مهمة — باقة التميّز 🚀" : "Important Note — Excellence Package 🚀",
                   body: lang==="ar"
-                    ? "تشمل الباقة: سيرة ذاتية احترافية بالعربي والإنجليزي + 32 فرصة توظيف مستهدفة فعلياً من مجالك + بحث حقيقي عن وظائف مناسبة.\n\nمدة الخدمة شهر كامل أو لحين اكتمال إرسال 32 فرصة.\n\n✅ تتضمن هذه الباقة دعم عملاء مباشر بعد الدفع عبر واتساب."
-                    : "Package includes: Professional Arabic & English CV + 32 real targeted job opportunities from your field + active job search on your behalf.\n\nService duration: 1 month or until all 32 opportunities are delivered.\n\n✅ This package includes direct post-payment customer support via WhatsApp."
+                    ? "تشمل الباقة: سيرة ذاتية احترافية بالعربي والإنجليزي + 30 فرصة توظيف مستهدفة فعلياً من مجالك + بحث حقيقي عن وظائف مناسبة.\n\nمدة الخدمة شهر كامل أو لحين اكتمال إرسال 30 فرصة.\n\n✅ تتضمن هذه الباقة دعم عملاء مباشر بعد الدفع عبر واتساب."
+                    : "Package includes: Professional Arabic & English CV + 30 real targeted job opportunities from your field + active job search on your behalf.\n\nService duration: 1 month or until all 30 opportunities are delivered.\n\n✅ This package includes direct post-payment customer support via WhatsApp."
                 }
               : null;
           const selectedCvRefundPolicy = ["premium", "elite", "job_apply"].includes(String(selectedCvPackage || ""))
             ? (lang === "ar"
-                ? "1. في حال طلب العميل استرداد المبلغ قبل البدء في إرسال الوظائف المتفق عليها، يحق له طلب استرداد المبلغ بعد خصم 7 دولار فقط مقابل المصاريف الإدارية وإعداد السيرة الذاتية.\n\n2. إذا تم البدء في الخدمة وإرسال الوظائف، ثم طلب العميل الإلغاء، يتم احتساب الوظائف المنفذة وخصمها من المبلغ المدفوع بمعدل 1.5 دولار لكل وظيفة قبل رد المبلغ المتبقي.\n\nأمثلة:\nإذا كان المتفق عليه 16 وظيفة وتم إرسال 8 وظائف فقط، ثم طلب العميل الإلغاء، يتم خصم قيمة 8 وظائف من المبلغ المدفوع وفق هذا المعدل."
-                : "1. If the client requests a refund before the agreed job applications have started being sent, they may request a refund after deducting only a $7 fee for administrative processing and CV preparation.\n\n2. If the service has started and jobs have already been sent, then the client requests cancellation, completed job applications will be deducted from the paid amount at a rate of $1.5 per job before refunding the remaining balance.\n\nExamples:\nIf 16 jobs were agreed upon and 8 jobs were already delivered, then the client requests cancellation, the value of those 8 jobs will be deducted from the paid amount using this rate.")
+                ? "1. في حال طلب العميل استرداد المبلغ قبل البدء في إرسال الوظائف المتفق عليها، يحق له طلب استرداد المبلغ بعد خصم دولار واحد فقط مقابل المصاريف الإدارية وإعداد السيرة الذاتية.\n\n2. إذا تم البدء في الخدمة وإرسال الوظائف، ثم طلب العميل الإلغاء، يتم احتساب الوظائف المنفذة وخصمها من المبلغ المدفوع بمعدل 1 دولار لكل وظيفة قبل رد المبلغ المتبقي.\n\nأمثلة:\nإذا كان المتفق عليه 16 وظيفة وتم إرسال 8 وظائف فقط، ثم طلب العميل الإلغاء، يتم خصم قيمة 8 وظائف من المبلغ المدفوع وفق هذا المعدل."
+                : "1. If the client requests a refund before the agreed job applications have started being sent, they may request a refund after deducting only a $1 fee for administrative processing and CV preparation.\n\n2. If the service has started and jobs have already been sent, then the client requests cancellation, completed job applications will be deducted from the paid amount at a rate of $1 per job before refunding the remaining balance.\n\nExamples:\nIf 16 jobs were agreed upon and 8 jobs were already delivered, then the client requests cancellation, the value of those 8 jobs will be deducted from the paid amount using this rate.")
             : "";
           const cvJobSites = [
             { key:"linkedin", name:"LinkedIn", short:"in", color:"#0A66C2", url:"https://www.linkedin.com/jobs/" },
@@ -15972,60 +14792,9 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
               )}
             </div>
           );
-          const cvJobSitesAdCard = (
-            <div style={{ ...cardStyle, padding:showJobsBannerAd ? "0" : "12px", border: showJobsBannerAd ? "none" : `1px solid ${t.border}`, background:showJobsBannerAd ? "transparent" : (dark ? "rgba(255,255,255,0.03)" : "#fbfcff"), overflow:"hidden", position:"relative", minHeight:336 }}>
-              {isAdminUser && (
-                <button
-                  onClick={() => { openAdminSecurityModal(); setAdminPanelSection("jobsAds"); }}
-                  style={{ position:"absolute", top:6, insetInlineEnd:8, border:"1px solid rgba(212,175,55,0.65)", background:"rgba(18,43,99,0.88)", color:"#f5d77b", borderRadius:10, padding:"4px 9px", fontSize:10, fontWeight:900, cursor:"pointer", fontFamily:"'Cairo',sans-serif", zIndex:3, backdropFilter:"blur(4px)", boxShadow:"0 2px 8px rgba(0,0,0,0.28)" }}
-                >
-                  ✏️ {lang === "ar" ? "إدارة الإعلان" : "Manage Ad"}
-                </button>
-              )}
-              {showJobsBannerAd ? (
-                jobsBannerAd.linkUrl ? (
-                  <a
-                    href={jobsBannerAd.linkUrl}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    aria-label={jobsBannerAd.title || "job section advertisement"}
-                    title={jobsBannerAd.title || ""}
-                    style={{ display:"block", width:"100%", lineHeight:0 }}
-                  >
-                    <img
-                      src={jobsBannerAd.imageUrl}
-                      alt={jobsBannerAd.title || "ad"}
-                      style={{ width:"100%", maxWidth:"100%", height:336, objectFit:"cover", display:"block", borderRadius:14 }}
-                    />
-                  </a>
-                ) : (
-                  <img
-                    src={jobsBannerAd.imageUrl}
-                    alt={jobsBannerAd.title || "ad"}
-                    title={jobsBannerAd.title || ""}
-                    style={{ width:"100%", maxWidth:"100%", height:336, objectFit:"cover", display:"block", borderRadius:14 }}
-                  />
-                )
-              ) : isAndroidPlatform ? (
-                <NativeInlineAdSlot slotId="jobs-inline-slot" lang={lang} dark={dark} height={204} />
-              ) : isNativePlatform ? (
-                <div style={{ display:"grid", gap:8, textAlign:"center", fontFamily:"'Cairo',sans-serif" }}>
-                  <div style={{ fontSize:11, fontWeight:800, color:t.gold }}>
-                    {lang==="ar" ? "مساحة إعلانية داخل قسم التوظيف" : "Ad Space Inside Job Section"}
-                  </div>
-                  <div style={{ fontSize:11, fontWeight:900, color:t.text }}>
-                    {lang==="ar" ? "هل تريد الإعلان في هذا القسم؟" : "Want to advertise in this section?"}
-                  </div>
-                </div>
-              ) : (
-                <AdSenseUnit lang={lang} dark={dark} />
-              )}
-            </div>
-          );
-          const cvBuilderFormInProgress = cvMode === "builder" && cvBuilderScreen === "form";
           const cvServicesFormInProgress =
             cvMode === "services" && !["list", "previousOrders"].includes(String(cvPaidScreen || ""));
-          const cvPackageSelectionLocked = cvBuilderFormInProgress || cvServicesFormInProgress;
+          const cvPackageSelectionLocked = cvServicesFormInProgress;
 
           return (
             <div style={{ padding:isCompactPhone ? "56px 0 8px" : "66px 0 20px" }}>
@@ -16043,9 +14812,9 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                 </div>
               )}
               {!cvMode && (
-              <div style={{ ...cardStyle, padding:isCompactPhone ? "11px" : "16px", margin:"6px auto 0", width:"100%", background: dark ? "linear-gradient(135deg, rgba(15,23,42,0.97), rgba(30,41,59,0.92), rgba(14,116,144,0.22))" : "linear-gradient(135deg, #f8f4ea, #edf5ff, #d8f3ef)", border:`1px solid ${t.gold}3f`, boxShadow: dark ? "0 18px 38px rgba(0,0,0,0.24)" : "0 18px 38px rgba(15,23,42,0.09)", borderRadius:24 }}>
+              <div style={{ ...cardStyle, padding:isCompactPhone ? "11px" : "16px", margin:"6px auto 0", width:"100%", background: t.bg, border:`1px solid ${t.gold}3f`, boxShadow: "none", borderRadius:8 }}>
                 <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", gap:8, marginBottom:isCompactPhone ? 5 : 6, flexWrap:"wrap" }}>
-                  <span style={{ ...tagStyle, background:"#e53e3e18", color:"#e53e3e" }}>🔥 {lang==="ar" ? "خصم 50٪ لفترة محدودة" : "50% OFF for a limited time"}</span>
+                  <span style={{ ...tagStyle, background:"#e53e3e18", color:"#e53e3e" }}>🔥 {lang==="ar" ? "خصومات لفترة محدودة" : "Limited-time discounts"}</span>
                   <span style={{ fontSize:cvScaleFont(13.75), color:t.subText, fontFamily:"'Cairo',sans-serif" }}>{lang==="ar" ? "عرض لمدة أسبوع واحد فقط" : "Offer valid for one week only"}</span>
                 </div>
                 <div style={{ fontSize:cvScaleFont(isCompactPhone ? 21.9 : 27.5), fontWeight:900, color:t.text, lineHeight:isCompactPhone ? 1.16 : 1.24, marginBottom:isCompactPhone ? 3 : 4, fontFamily:"'Cairo',sans-serif" }}>
@@ -16056,8 +14825,7 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                 </div>
                 <div style={{ display:"grid", gridTemplateColumns:"1fr", gap:12, alignItems:"stretch" }}>
                   {cvPackages.map(pkg => {
-                    const isActive = (pkg.key === "builder" && cvMode === "builder") || (pkg.key !== "builder" && cvMode === "services" && selectedCvPackage === pkg.key);
-                    const discountLabel = getCvPackageDiscountLabel(pkg.price, pkg.oldPrice);
+                    const isActive = cvMode === "services" && selectedCvPackage === pkg.key;
                     return (
                       <div
                         key={pkg.key}
@@ -16073,15 +14841,6 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                         <button
                           onClick={() => {
                             if (cvPackageSelectionLocked) return;
-                            if (pkg.key === "builder") {
-                              if (cvMode === "builder") {
-                                setCvMode(null); setSelectedCvPackage(null); setCvBuilderScreen("menu"); setSelectedCvBuilderOrder(null); setCvStep(0); setCvUnlocked(false);
-                                return;
-                              }
-                              setCvMode("builder"); setSelectedCvPackage(null); setCvBuilderScreen("menu"); setSelectedCvBuilderOrder(null); setCvStep(0); setCvUnlocked(false);
-                                try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch {}
-                                return;
-                            }
                             if (cvMode === "services" && selectedCvPackage === pkg.key) {
                               setCvMode(null); setSelectedCvPackage(null);
                               return;
@@ -16112,9 +14871,6 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                             <span style={{ fontSize:13, fontWeight:900, color:pkg.titleColor, background:"rgba(255,255,255,0.16)", border:"1px solid rgba(255,255,255,0.34)", borderRadius:999, padding:"6px 13px", lineHeight:1.1 }}>
                               {cvPackageBadges[pkg.key]}
                             </span>
-                            {discountLabel
-                              ? <span style={{ fontSize:12.5, color:dark ? "#fff0f0" : "#7f1d1d", background:dark ? "rgba(127,29,29,0.45)" : "#fee2e2", borderRadius:999, padding:"5px 10px", fontWeight:900 }}>{discountLabel}</span>
-                              : <span style={{ width:1, height:1 }} />}
                           </div>
 
                           <div style={{ display:"grid", gridTemplateColumns:"76px 1fr", gap:12, alignItems:"center", marginBottom:10 }}>
@@ -16132,10 +14888,9 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                           </div>
 
                           <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:12, flexWrap:"wrap" }}>
-                            <div style={{ display:"flex", alignItems:"baseline", gap:10, flexWrap:"wrap" }}>
-                              <span style={{ fontSize:42, fontWeight:900, color:pkg.titleColor, lineHeight:1 }}>{pkg.price}</span>
-                              {pkg.oldPrice && <span style={{ fontSize:24, color:pkg.textColor, textDecoration:"line-through", opacity:0.85, fontWeight:800 }}>{pkg.oldPrice}</span>}
-                            </div>
+                            <span dir="ltr" style={{ fontSize: 32, fontWeight: 900, color: pkg.titleColor, lineHeight: 1.3 }}>
+                              {pkg.price}
+                            </span>
                             <div style={{ minWidth:190, borderRadius:16, padding:"13px 16px", textAlign:"center", background:pkg.ctaBg, color:pkg.ctaColor, fontSize:17, fontWeight:900, boxShadow:"0 12px 24px rgba(0,0,0,0.18)", border:`1px solid ${pkg.chipBg}` }}>{pkg.cta}</div>
                           </div>
                         </button>
@@ -16201,22 +14956,6 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
 
                 <>
                     <div style={{ marginTop:11 }}>
-                      <div style={{ fontSize:24, fontWeight:900, color:t.text, textAlign:"center", marginBottom:8, lineHeight:1.1, fontFamily:"'Cairo',sans-serif" }}>
-                        {lang === "ar" ? "إنجازات تتحدث عن نتائجنا" : "Results That Speak For Us"}
-                      </div>
-                      <div style={{ marginBottom:10, borderRadius:18, border:`1px solid ${t.border}`, background:dark ? "rgba(255,255,255,0.04)" : "#ffffff", display:"grid", gridTemplateColumns:"repeat(3, minmax(0, 1fr))", overflow:"hidden" }}>
-                        {[
-                          { icon:"😊", value:"98%", label:lang==="ar" ? "نسبة رضا العملاء" : "Client Satisfaction", color:"#0ea982" },
-                          { icon:"💼", value:"+100", label:lang==="ar" ? "تم توظيفهم بنجاح" : "Hired Successfully", color:"#5b5bd6" },
-                          { icon:"⭐", value:"+50", label:lang==="ar" ? "سيرة ذاتية تم إنشاؤها" : "CVs Created", color:"#d29d1d" },
-                        ].map((item, idx) => (
-                          <div key={item.label} style={{ padding:"10px 8px", textAlign:"center", borderInlineStart: idx === 0 ? "none" : `1px solid ${t.border}` }}>
-                            <div style={{ fontSize:20, marginBottom:2 }}>{item.icon}</div>
-                            <div style={{ fontSize:20, lineHeight:1.05, fontWeight:900, color:item.color, marginBottom:3 }}>{item.value}</div>
-                            <div style={{ fontSize:11, color:t.subText, lineHeight:1.3, fontWeight:700 }}>{item.label}</div>
-                          </div>
-                        ))}
-                      </div>
 
                       <div style={{ fontSize:24, fontWeight:900, color:t.text, textAlign:"center", marginBottom:8, lineHeight:1.1, fontFamily:"'Cairo',sans-serif" }}>
                         {lang === "ar" ? "لماذا تختارنا؟" : "Why Choose Us?"}
@@ -16237,14 +14976,6 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                       </div>
                     </div>
 
-                    <div style={{ marginTop:10, borderRadius:16, padding:"12px 10px", textAlign:"center", border:`1px solid ${t.border}`, background:dark ? "linear-gradient(145deg, rgba(67,56,202,0.30), rgba(124,58,237,0.26))" : "linear-gradient(145deg,#ebe7ff,#e0dcff)" }}>
-                      <div style={{ fontSize:31, fontWeight:900, color:dark ? "#f1efff" : "#4d37b2", lineHeight:1.05, marginBottom:4, fontFamily:"'Cairo',sans-serif" }}>
-                        {lang === "ar" ? "ضمان استرداد الأموال" : "Money-Back Guarantee"}
-                      </div>
-                      <div style={{ fontSize:14, color:dark ? "#ddd6fe" : "#5b4eb2", lineHeight:1.45, fontWeight:800 }}>
-                        {lang === "ar" ? "عدم تنفيذ المتفق عليه (الوظائف والمتابعة) = استرداد كامل بعد خصم 7 دولار فقط" : "If agreed delivery is not met (jobs and follow-up): full refund minus only $7"}
-                      </div>
-                    </div>
                 </>
               </div>
               )}
@@ -16261,7 +14992,7 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                     <span>{lang==="ar" ? "الباقات" : "Packages"}</span>
                   </button>
                   <span style={{ fontSize:13, fontWeight:900, color:t.text, lineHeight:1.3 }}>
-                    {cvMode==="builder" ? (lang==="ar"?"ابدأ مجاناً":"Start Free") : selectedCvPackage==="premium" ? (lang==="ar"?"باقة الانطلاق":"Launch Package") : selectedCvPackage==="job_apply" ? (lang==="ar"?"باقة الوصول":"Access Package") : (lang==="ar"?"باقة التميّز":"Excellence Package")}
+                    {selectedCvPackage==="premium" ? (lang==="ar"?"باقة الانطلاق":"Launch Package") : selectedCvPackage==="job_apply" ? (lang==="ar"?"باقة الوصول":"Access Package") : (lang==="ar"?"باقة التميّز":"Excellence Package")}
                   </span>
                 </div>
               )}
@@ -16269,1069 +15000,17 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                   {!cvMode ? (
                 <div style={{ display:"grid", gap:10, marginTop: 12 }}>
                   {cvJobSitesCard}
-                  {cvJobSitesAdCard}
                 </div>
-              ) : cvMode === "builder" ? (
-                cvBuilderScreen === "menu" ? (
-                  <div style={{ display:"grid", gap:14, marginTop:16 }}>
-                    <div style={{ ...cardStyle, textAlign:"center", background:"linear-gradient(135deg,#fff8e6,#fffdf7)", border:`1px solid ${t.gold}44` }}>
-                      <div style={{ fontSize:15, fontWeight:900, color:t.gold, fontFamily:"'Cairo',sans-serif", marginBottom:8 }}>
-                        {lang==="ar" ? "ابدأ مجاناً" : "Start Free"}
-                      </div>
-                      <div style={{ fontSize:12, color:t.subText, lineHeight:1.8, fontFamily:"'Cairo',sans-serif", marginBottom:12 }}>
-                        {lang==="ar"
-                          ? "المتاح لمستخدم عادي 3 طلبات فقط لهذا الجهاز."
-                          : "Regular users can submit up to 3 requests on this device."}
-                      </div>
-                      <div style={{ display:"grid", gap:10 }}>
-                        <button
-                          onClick={openCvBuilderNewRequest}
-                          style={{ ...cvActionBtnStyle(cvGoldGrad), marginBottom:0 }}
-                        >
-                          ➕ {lang==="ar" ? "طلب جديد" : "New Request"}
-                        </button>
-                        <button
-                          onClick={openCvBuilderPreviousOrders}
-                          style={{ ...cvActionBtnStyle(t.inputBg, t.gold), border:`1px solid ${t.gold}`, boxShadow:"none", marginBottom:0 }}
-                        >
-                          📋 {lang==="ar" ? `طلبات سابقة (${cvBuilderOrders.length})` : `Previous Requests (${cvBuilderOrders.length})`}
-                        </button>
-                        {isAdminUser && (
-                          <button
-                            onClick={() => setCvBuilderScreen("adminOrders")}
-                            style={{ ...cvActionBtnStyle("#1e1b4b18", "#7c3aed"), border:`1px solid #7c3aed55`, boxShadow:"none", marginBottom:0 }}
-                          >
-                            🔑 {lang==="ar" ? `طلبات الأدمن — مستخدم عادي (${cvRealBuilderCount})` : `Admin Orders — Regular (${cvRealBuilderCount})`}
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                ) : cvBuilderScreen === "adminOrders" ? (
-                  <div style={{ display:"grid", gap:14, marginTop:16 }}>
-                    <div style={{ ...cardStyle, padding:"14px" }}>
-                      <div style={{ fontSize:15, fontWeight:900, color:"#7c3aed", fontFamily:"'Cairo',sans-serif", marginBottom:10 }}>
-                        🔑 {lang==="ar" ? "طلبات المستخدمين العاديين" : "Regular Users Orders"}
-                      </div>
-                      <div style={{ fontSize:10, color:t.subText, fontFamily:"'Cairo',sans-serif", marginBottom:10 }}>
-                        {lang==="ar"
-                          ? `إجمالي الطلبات: ${cvAdminBuilderOrders.length} • بعد الفلتر: ${cvAdminBuilderOrdersFiltered.length}`
-                          : `Total orders: ${cvAdminBuilderOrders.length} • Filtered: ${cvAdminBuilderOrdersFiltered.length}`}
-                      </div>
-                      <div style={{ display:"grid", gridTemplateColumns:isCompactPhone ? "1fr" : "1.6fr .8fr .8fr", gap:8, marginBottom:10 }}>
-                        <input
-                          value={cvAdminOrdersQuery}
-                          onChange={(e) => setCvAdminOrdersQuery(e.target.value)}
-                          placeholder={lang==="ar" ? "فلتر بالاسم أو الرقم أو الهاتف" : "Filter by name, number, or phone"}
-                          style={{ width:"100%", height:36, borderRadius:10, border:`1px solid ${t.border}`, background:t.inputBg, color:t.text, padding:"0 10px", fontSize:11, fontFamily:"'Cairo',sans-serif", outline:"none" }}
-                        />
-                        <select
-                          value={cvAdminOrdersStageFilter}
-                          onChange={(e) => setCvAdminOrdersStageFilter(e.target.value)}
-                          style={{ width:"100%", height:36, borderRadius:10, border:`1px solid ${t.border}`, background:t.inputBg, color:t.text, padding:"0 8px", fontSize:11, fontFamily:"'Cairo',sans-serif", outline:"none" }}
-                        >
-                          <option value="all">{lang==="ar" ? "كل الحالات" : "All statuses"}</option>
-                          <option value="active">{lang==="ar" ? "قيد التنفيذ" : "Active"}</option>
-                          <option value="done">{lang==="ar" ? "مكتمل" : "Done"}</option>
-                        </select>
-                        <select
-                          value={cvAdminOrdersSortMode}
-                          onChange={(e) => setCvAdminOrdersSortMode(e.target.value)}
-                          style={{ width:"100%", height:36, borderRadius:10, border:`1px solid ${t.border}`, background:t.inputBg, color:t.text, padding:"0 8px", fontSize:11, fontFamily:"'Cairo',sans-serif", outline:"none" }}
-                        >
-                          <option value="newest">{lang==="ar" ? "الأحدث" : "Newest"}</option>
-                          <option value="oldest">{lang==="ar" ? "الأقدم" : "Oldest"}</option>
-                          <option value="name">{lang==="ar" ? "الاسم" : "Name"}</option>
-                        </select>
-                      </div>
-
-                      {cvAdminBuilderOrdersFiltered.length ? (
-                        <div style={{ display:"grid", gap:8, maxHeight:470, overflowY:"auto", paddingRight:4 }}>
-                          {cvAdminBuilderOrdersFiltered.map((order, idx) => {
-                            const orderStage = Number(order?.statusIndex ?? 0);
-                            const stageText = orderStage >= 4
-                              ? (lang==="ar" ? "مكتمل" : "Done")
-                              : (lang==="ar" ? "قيد التنفيذ" : "Active");
-                            const stageColor = orderStage >= 4 ? "#16a34a" : "#f59e0b";
-                            const orderId = String(order.firebaseId||order.id||"");
-                            const isBusy = adminOrderActionBusyId === orderId;
-                            const adminBtnBase = { border:"none", borderRadius:8, fontSize:10, fontWeight:900, fontFamily:"'Cairo',sans-serif", cursor:isBusy?"not-allowed":"pointer", padding:"5px 8px", opacity:isBusy?0.5:1 };
-                            return (
-                            <div key={order.id||order.firebaseId||idx} style={{ background:t.inputBg, border:`1px solid ${t.border}`, borderRadius:12, padding:"10px 12px", display:"grid", gap:4 }}>
-                              <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", gap:8, flexWrap:"wrap" }}>
-                                <div style={{ fontSize:12, fontWeight:900, color:t.text, fontFamily:"'Cairo',sans-serif" }}>
-                                  {String(order.name||order.fullName||"—")}
-                                </div>
-                                <div style={{ display:"flex", alignItems:"center", gap:6, flexWrap:"wrap" }}>
-                                  <span style={{ fontSize:10, color:"#7c3aed", fontWeight:800, fontFamily:"'Cairo',sans-serif" }}>
-                                    {String(order.orderNumber||order.serial||"")}
-                                  </span>
-                                  <span style={{ fontSize:9, fontWeight:800, color:stageColor, border:`1px solid ${stageColor}44`, borderRadius:999, padding:"2px 7px", background:`${stageColor}18` }}>
-                                    {stageText}
-                                  </span>
-                                </div>
-                              </div>
-                              <div style={{ fontSize:10, color:t.subText, fontFamily:"'Cairo',sans-serif", lineHeight:1.65 }}>
-                                {lang==="ar" ? "الهاتف" : "Phone"}: {String(order.phone||"—")} | {lang==="ar" ? "واتساب" : "WhatsApp"}: {String(order.whatsapp||"—")}
-                              </div>
-                              <div style={{ fontSize:10, color:t.subText, fontFamily:"'Cairo',sans-serif", lineHeight:1.65 }}>
-                                {lang==="ar" ? "الدولة" : "Country"}: {String(order.country||"—")} | {lang==="ar" ? "التاريخ" : "Date"}: {String(order.dateStr||order.date?.slice?.(0,10)||"—")}
-                              </div>
-                              {!!order.email && (
-                                <div style={{ fontSize:10, color:t.subText, fontFamily:"'Cairo',sans-serif", lineHeight:1.65 }}>
-                                  {lang==="ar" ? "الإيميل" : "Email"}: {order.email}
-                                </div>
-                              )}
-                              {/* ── Admin Mini-Bar ── */}
-                              <div style={{ display:"flex", gap:5, flexWrap:"wrap", marginTop:4, borderTop:`1px solid ${t.border}`, paddingTop:6 }}>
-                                <button disabled={isBusy} onClick={()=>handleAdminOrderSetStage(order, Math.min(STATUS_STEP_KEYS.length-1, orderStage+1))} style={{ ...adminBtnBase, background:"linear-gradient(135deg,#22c55e,#166534)", color:"#fff" }}>
-                                  ▶ {lang==="ar"?"مرحلة":"Stage+"}
-                                </button>
-                                <button disabled={isBusy} onClick={()=>handleAdminOrderSetStage(order, 0)} style={{ ...adminBtnBase, background:"linear-gradient(135deg,#f59e0b,#b45309)", color:"#fff" }}>
-                                  ↺ {lang==="ar"?"إعادة":"Reset"}
-                                </button>
-                                <button disabled={isBusy} onClick={()=>handleAdminOrderEditDetails(order)} style={{ ...adminBtnBase, background:"linear-gradient(135deg,#0ea5e9,#0369a1)", color:"#fff" }}>
-                                  ✏️ {lang==="ar"?"تعديل":"Edit"}
-                                </button>
-                                <button disabled={isBusy} onClick={()=>handleAdminOrderClearReview(order)} style={{ ...adminBtnBase, background:"linear-gradient(135deg,#7c3aed,#4c1d95)", color:"#fff" }}>
-                                  ⭐ {lang==="ar"?"حذف تقييم":"Del Review"}
-                                </button>
-                                <button disabled={isBusy} onClick={()=>handleAdminDeleteOrder(order)} style={{ ...adminBtnBase, background:"linear-gradient(135deg,#ef4444,#7f1d1d)", color:"#fff" }}>
-                                  🗑️ {lang==="ar"?"حذف":"Delete"}
-                                </button>
-                              </div>
-                            </div>
-                          );})}
-                        </div>
-                      ) : (
-                        <div style={{ fontSize:12, color:t.subText, textAlign:"center", padding:"14px 0", fontFamily:"'Cairo',sans-serif" }}>
-                          {lang==="ar" ? "لا توجد نتائج مطابقة للفلتر." : "No orders match the current filter."}
-                        </div>
-                      )}
-                    </div>
-                    <div style={{ display:"flex", justifyContent:"center" }}>
-                      <button
-                        onClick={() => setCvBuilderScreen("menu")}
-                        style={{ ...cvActionBtnStyle(t.inputBg, t.gold), border:`1px solid ${t.gold}`, boxShadow:"none", maxWidth:220 }}
-                      >
-                        {lang==="ar" ? "رجوع" : "Back"}
-                      </button>
-                    </div>
-                  </div>
-                ) : cvBuilderScreen === "previousOrders" ? (
-                  <div style={{ display:"grid", gap:14, marginTop:16 }}>
-                    <div style={{ ...cardStyle, padding:"14px" }}>
-                      <div style={{ fontSize:15, fontWeight:900, color:t.gold, fontFamily:"'Cairo',sans-serif", marginBottom:10 }}>
-                        {lang==="ar" ? "طلباتك السابقة" : "Your Previous Requests"}
-                      </div>
-                      {cvBuilderOrders.length ? (
-                        <div style={{ display:"grid", gap:10 }}>
-                          {cvBuilderOrders.map((order) => (
-                            <button
-                              key={order.id}
-                              onClick={() => {
-                                setSelectedCvBuilderOrder(order);
-                                setCvBuilderScreen("orderDetails");
-                              }}
-                              style={{
-                                width:"100%",
-                                textAlign:isAr ? "right" : "left",
-                                padding:"12px 14px",
-                                borderRadius:16,
-                                border:`1px solid ${t.border}`,
-                                background:t.cardBg,
-                                cursor:"pointer",
-                                fontFamily:"'Cairo',sans-serif",
-                              }}
-                            >
-                              <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:10, marginBottom:6 }}>
-                                <div style={{ fontSize:13, fontWeight:900, color:t.text }}>
-                                  {order.packageName || (lang==="ar" ? "مستخدم عادي" : "Regular User")}
-                                </div>
-                                <div style={{ fontSize:10, color:t.gold, fontWeight:800 }}>
-                                  {order.orderNumber}
-                                </div>
-                              </div>
-                              <div style={{ fontSize:11, color:t.subText, lineHeight:1.8 }}>
-                                {order.serial} · {order.dateStr}
-                              </div>
-                            </button>
-                          ))}
-                        </div>
-                      ) : (
-                        <div style={{ fontSize:12, color:t.subText, textAlign:"center", padding:"10px 0", fontFamily:"'Cairo',sans-serif" }}>
-                          {lang==="ar" ? "لا توجد طلبات سابقة حتى الآن." : "There are no previous requests yet."}
-                        </div>
-                      )}
-                    </div>
-                    <div style={{ display:"flex", justifyContent:"center" }}>
-                      <button
-                        onClick={() => setCvBuilderScreen("menu")}
-                        style={{ ...cvActionBtnStyle(t.inputBg, t.gold), border:`1px solid ${t.gold}`, boxShadow:"none", maxWidth:220 }}
-                      >
-                        {lang==="ar" ? "رجوع" : "Back"}
-                      </button>
-                    </div>
-                  </div>
-                ) : cvBuilderScreen === "orderDetails" && selectedCvBuilderOrder ? (
-                  <div style={{ display:"grid", gap:14, marginTop:16 }}>
-                    <div style={{ ...cardStyle, padding:"14px" }}>
-                      <div style={{ fontSize:15, fontWeight:900, color:t.gold, fontFamily:"'Cairo',sans-serif", marginBottom:12 }}>
-                        {lang==="ar" ? "تفاصيل الطلب السابق" : "Previous Request Details"}
-                      </div>
-                      {[
-                        [lang==="ar" ? "رقم الطلب" : "Order Number", selectedCvBuilderOrder.orderNumber],
-                        [lang==="ar" ? "السيريال" : "Serial", selectedCvBuilderOrder.serial],
-                        [lang==="ar" ? "الخدمة" : "Service", selectedCvBuilderOrder.packageName],
-                        [lang==="ar" ? "الاسم الكامل" : "Full Name", selectedCvBuilderOrder.data?.fullName],
-                        [lang==="ar" ? "المسمى الوظيفي" : "Job Title", selectedCvBuilderOrder.data?.jobTitle],
-                        [lang==="ar" ? "الدولة" : "Country", selectedCvBuilderOrder.data?.country],
-                        [lang==="ar" ? "المدينة / الموقع" : "City / Location", selectedCvBuilderOrder.data?.location],
-                        [lang==="ar" ? "رقم الموبايل" : "Mobile", selectedCvBuilderOrder.data?.phone],
-                        [lang==="ar" ? "رقم الواتساب" : "WhatsApp", selectedCvBuilderOrder.data?.whatsapp],
-                        [lang==="ar" ? "الإيميل" : "Email", selectedCvBuilderOrder.data?.email || "—"],
-                        [lang==="ar" ? "تاريخ الطلب" : "Request Date", selectedCvBuilderOrder.dateStr],
-                      ].map(([label, value], idx) => (
-                        <div key={idx} style={{ display:"flex", justifyContent:"space-between", gap:12, padding:"8px 0", borderBottom:`1px solid ${t.border}` }}>
-                          <span style={{ fontSize:12, color:t.subText, fontFamily:"'Cairo',sans-serif" }}>{label}</span>
-                          <span style={{ fontSize:12, fontWeight:800, color:t.text, fontFamily:"'Cairo',sans-serif", textAlign:isAr ? "left" : "right" }}>{value || "—"}</span>
-                        </div>
-                      ))}
-                    </div>
-                    <button
-                      onClick={() => setCvBuilderScreen("submittedData")}
-                      style={{ ...cardStyle, marginBottom:0, textAlign:"center", background:"linear-gradient(135deg,#fff8e6,#fffdf7)", border:`1px solid ${t.gold}55`, cursor:"pointer", boxShadow:`0 10px 26px ${t.gold}18` }}
-                    >
-                      <div style={{ fontSize:26, marginBottom:8 }}>🗂️</div>
-                      <div style={{ fontSize:15, fontWeight:900, color:t.gold, fontFamily:"'Cairo',sans-serif", marginBottom:6 }}>
-                        {lang==="ar" ? "إظهار بيانات هذا الطلب" : "Show This Request Data"}
-                      </div>
-                      <div style={{ fontSize:11, color:t.subText, lineHeight:1.8, fontFamily:"'Cairo',sans-serif" }}>
-                        {lang==="ar"
-                          ? "افتح جميع البيانات التي أدخلتها في هذا الطلب بشكل مرتب ومبسط."
-                          : "Open all the data you submitted in this request in a simple organized view."}
-                      </div>
-                    </button>
-                    <div style={{ display:"grid", gridTemplateColumns:"repeat(2,minmax(0,1fr))", gap:10 }}>
-                      <button
-                        onClick={() => setModal({ type:"cvExportLangPrevOrder", fileType:"pdf", order: selectedCvBuilderOrder })}
-                        disabled={cvPdfExporting}
-                        style={{ ...cardStyle, marginBottom:0, textAlign:"center", background:"linear-gradient(135deg,#fff1f2,#f8fafc)", border:"1px solid #fda4af", cursor: cvPdfExporting ? "wait" : "pointer", opacity: cvPdfExporting ? 0.75 : 1, minHeight:90, padding:"10px" }}
-                      >
-                        <div style={{ fontSize:20, marginBottom:4 }}>📄</div>
-                        <div style={{ fontSize:13, fontWeight:900, color:"#e11d48", fontFamily:"'Cairo',sans-serif", marginBottom:3 }}>
-                          {cvPdfExporting ? (lang==="ar" ? "جاري التجهيز..." : "Preparing...") : (lang==="ar" ? "تصدير PDF" : "Export PDF")}
-                        </div>
-                      </button>
-                      <button
-                        onClick={() => setModal({ type:"cvExportLangPrevOrder", fileType:"word", order: selectedCvBuilderOrder })}
-                        style={{ ...cardStyle, marginBottom:0, textAlign:"center", background:"linear-gradient(135deg,#eff6ff,#f8fafc)", border:"1px solid #93c5fd", cursor:"pointer", minHeight:90, padding:"10px" }}
-                      >
-                        <div style={{ fontSize:20, marginBottom:4 }}>📝</div>
-                        <div style={{ fontSize:13, fontWeight:900, color:"#2563eb", fontFamily:"'Cairo',sans-serif", marginBottom:3 }}>
-                          {lang==="ar" ? "تصدير Word" : "Export Word"}
-                        </div>
-                      </button>
-                    </div>
-                    <div style={{ display:"flex", justifyContent:"center" }}>
-                      <button
-                        onClick={() => {
-                          setSelectedCvBuilderOrder(null);
-                          setCvBuilderScreen("previousOrders");
-                        }}
-                        style={{ ...cvActionBtnStyle(t.inputBg, t.gold), border:`1px solid ${t.gold}`, boxShadow:"none", maxWidth:220 }}
-                      >
-                        {lang==="ar" ? "رجوع" : "Back"}
-                      </button>
-                    </div>
-                  </div>
-                ) : cvBuilderScreen === "submittedData" && selectedCvBuilderOrder ? (
-                  <div style={{ display:"grid", gap:14, marginTop:16 }}>
-                    <div style={{ ...cardStyle, padding:"14px" }}>
-                      <div style={{ fontSize:15, fontWeight:900, color:t.gold, fontFamily:"'Cairo',sans-serif", marginBottom:12 }}>
-                        {lang==="ar" ? "البيانات المقدمة في هذا الطلب" : "Submitted Data For This Request"}
-                      </div>
-
-                      <div style={{ display:"grid", gap:12 }}>
-                        <div style={{ background:t.inputBg, border:`1px solid ${t.border}`, borderRadius:14, padding:"12px" }}>
-                          <div style={{ fontSize:13, fontWeight:900, color:t.gold, marginBottom:10, fontFamily:"'Cairo',sans-serif" }}>
-                            {lang==="ar" ? "البيانات الشخصية" : "Personal Information"}
-                          </div>
-                          {[
-                            [lang==="ar" ? "الاسم الكامل" : "Full Name", selectedCvBuilderOrder.data?.fullName],
-                            [lang==="ar" ? "المسمى الوظيفي" : "Job Title", selectedCvBuilderOrder.data?.jobTitle],
-                            [lang==="ar" ? "الدولة" : "Country", selectedCvBuilderOrder.data?.country],
-                            [lang==="ar" ? "المدينة / الموقع" : "City / Location", selectedCvBuilderOrder.data?.location],
-                            [lang==="ar" ? "رقم الموبايل" : "Mobile", selectedCvBuilderOrder.data?.phone],
-                            [lang==="ar" ? "رقم الواتساب" : "WhatsApp", selectedCvBuilderOrder.data?.whatsapp],
-                            [lang==="ar" ? "البريد الإلكتروني" : "Email", selectedCvBuilderOrder.data?.email],
-                            [lang==="ar" ? "الجنسية" : "Nationality", selectedCvBuilderOrder.data?.nationality],
-                            [lang==="ar" ? "رقم الإقامة / الهوية" : "ID / Iqama", selectedCvBuilderOrder.data?.iqama],
-                            [lang==="ar" ? "الحالة الاجتماعية" : "Marital Status", selectedCvBuilderOrder.data?.maritalStatus],
-                            [lang==="ar" ? "حالة الإقامة" : "Iqama Status", selectedCvBuilderOrder.data?.iqamaStatus],
-                          ].map(([label, value], idx) => (
-                            <div key={idx} style={{ display:"flex", justifyContent:"space-between", gap:12, padding:"7px 0", borderBottom:`1px solid ${t.border}` }}>
-                              <span style={{ fontSize:12, color:t.subText, fontFamily:"'Cairo',sans-serif" }}>{label}</span>
-                              <span style={{ fontSize:12, fontWeight:800, color:t.text, fontFamily:"'Cairo',sans-serif", textAlign:isAr ? "left" : "right" }}>{value || "—"}</span>
-                            </div>
-                          ))}
-                        </div>
-
-                        <div style={{ background:t.inputBg, border:`1px solid ${t.border}`, borderRadius:14, padding:"12px" }}>
-                          <div style={{ fontSize:13, fontWeight:900, color:t.gold, marginBottom:8, fontFamily:"'Cairo',sans-serif" }}>
-                            {lang==="ar" ? "الملخص والعضويات" : "Summary & Memberships"}
-                          </div>
-                          <div style={{ fontSize:12, color:t.text, lineHeight:1.9, marginBottom:10, fontFamily:"'Cairo',sans-serif" }}>
-                            {selectedCvBuilderOrder.data?.summary || "—"}
-                          </div>
-                          <div style={{ display:"grid", gap:8 }}>
-                            {(selectedCvBuilderOrder.data?.memberships || []).length > 0 ? (
-                              (selectedCvBuilderOrder.data?.memberships || []).map((membership, idx) => (
-                                <div key={idx} style={{ display:"flex", justifyContent:"space-between", gap:12, padding:"7px 0", borderBottom:`1px solid ${t.border}` }}>
-                                  <span style={{ fontSize:12, color:t.subText, fontFamily:"'Cairo',sans-serif" }}>{membership?.name || "—"}</span>
-                                  <span style={{ fontSize:12, fontWeight:800, color:t.text, fontFamily:"'Cairo',sans-serif" }}>{membership?.number || "—"}</span>
-                                </div>
-                              ))
-                            ) : (
-                              <div style={{ fontSize:12, color:t.subText, fontFamily:"'Cairo',sans-serif" }} >{lang==="ar" ? "لا توجد عضويات مضافة" : "No memberships added"}</div>
-                            )}
-                          </div>
-                        </div>
-
-                        <div style={{ background:t.inputBg, border:`1px solid ${t.border}`, borderRadius:14, padding:"12px" }}>
-                          <div style={{ fontSize:13, fontWeight:900, color:t.gold, marginBottom:8, fontFamily:"'Cairo',sans-serif" }}>
-                            {lang==="ar" ? "الخبرات العملية" : "Work Experience"}
-                          </div>
-                          {(selectedCvBuilderOrder.data?.experiences || []).length ? (
-                            <div style={{ display:"grid", gap:10 }}>
-                              {(selectedCvBuilderOrder.data?.experiences || []).map((exp, idx) => (
-                                <div key={exp.id || idx} style={{ background:t.cardBg, border:`1px solid ${t.border}`, borderRadius:12, padding:"10px" }}>
-                                  <div style={{ fontSize:12, fontWeight:900, color:t.text, marginBottom:6, fontFamily:"'Cairo',sans-serif" }}>
-                                    {exp.jobTitle || (lang==="ar" ? `خبرة ${idx+1}` : `Experience ${idx+1}`)}
-                                  </div>
-                                  <div style={{ fontSize:11, color:t.subText, lineHeight:1.8, fontFamily:"'Cairo',sans-serif" }}>
-                                    {[exp.company, exp.location, exp.startDate, exp.current ? (lang==="ar" ? "حتى الآن" : "Present") : exp.endDate].filter(Boolean).join(" • ") || "—"}
-                                  </div>
-                                  {!!(exp.responsibilities || []).filter(Boolean).length && (
-                                    <div style={{ marginTop:8, fontSize:11, color:t.text, lineHeight:1.8, fontFamily:"'Cairo',sans-serif" }}>
-                                      {(exp.responsibilities || []).filter(Boolean).map((item, itemIdx) => (
-                                        <div key={itemIdx}>• {item}</div>
-                                      ))}
-                                    </div>
-                                  )}
-                                </div>
-                              ))}
-                            </div>
-                          ) : (
-                            <div style={{ fontSize:12, color:t.subText, fontFamily:"'Cairo',sans-serif" }}>
-                              {lang==="ar" ? "لا توجد خبرات مضافة." : "No experience entries added."}
-                            </div>
-                          )}
-                        </div>
-
-                        <div style={{ background:t.inputBg, border:`1px solid ${t.border}`, borderRadius:14, padding:"12px" }}>
-                          <div style={{ fontSize:13, fontWeight:900, color:t.gold, marginBottom:8, fontFamily:"'Cairo',sans-serif" }}>
-                            {lang==="ar" ? "المهارات والبرامج والإنجازات" : "Skills, Tools & Achievements"}
-                          </div>
-                          {[
-                            [lang==="ar" ? "المهارات الأساسية" : "Core Competencies", (selectedCvBuilderOrder.data?.coreCompetencies || []).join(" | ")],
-                            [lang==="ar" ? "الأدوات والبرامج" : "Tools & Software", (selectedCvBuilderOrder.data?.toolsSoftware || []).join(" | ")],
-                            [lang==="ar" ? "الإنجازات" : "Achievements", (selectedCvBuilderOrder.data?.achievements || []).filter(Boolean).join(" | ")],
-                          ].map(([label, value], idx) => (
-                            <div key={idx} style={{ display:"flex", justifyContent:"space-between", gap:12, padding:"7px 0", borderBottom:`1px solid ${t.border}` }}>
-                              <span style={{ fontSize:12, color:t.subText, fontFamily:"'Cairo',sans-serif" }}>{label}</span>
-                              <span style={{ fontSize:12, fontWeight:800, color:t.text, fontFamily:"'Cairo',sans-serif", textAlign:isAr ? "left" : "right" }}>{value || "—"}</span>
-                            </div>
-                          ))}
-                        </div>
-
-                        <div style={{ background:t.inputBg, border:`1px solid ${t.border}`, borderRadius:14, padding:"12px" }}>
-                          <div style={{ fontSize:13, fontWeight:900, color:t.gold, marginBottom:8, fontFamily:"'Cairo',sans-serif" }}>
-                            {lang==="ar" ? "التعليم والشهادات واللغات" : "Education, Certifications & Languages"}
-                          </div>
-                          {[
-                            [lang==="ar" ? "التعليم" : "Education", (selectedCvBuilderOrder.data?.education || []).map((item) => [item.degree, item.major, item.university, item.year].filter(Boolean).join(" — ")).filter(Boolean).join(" | ")],
-                            [lang==="ar" ? "الشهادات" : "Certifications", (selectedCvBuilderOrder.data?.certifications || []).map((item) => [item.name, item.issuer, item.year].filter(Boolean).join(" — ")).filter(Boolean).join(" | ")],
-                            [lang==="ar" ? "اللغات" : "Languages", (selectedCvBuilderOrder.data?.languages || []).map((item) => [item.lang, item.level].filter(Boolean).join(" — ")).filter(Boolean).join(" | ")],
-                          ].map(([label, value], idx) => (
-                            <div key={idx} style={{ display:"flex", justifyContent:"space-between", gap:12, padding:"7px 0", borderBottom:`1px solid ${t.border}` }}>
-                              <span style={{ fontSize:12, color:t.subText, fontFamily:"'Cairo',sans-serif" }}>{label}</span>
-                              <span style={{ fontSize:12, fontWeight:800, color:t.text, fontFamily:"'Cairo',sans-serif", textAlign:isAr ? "left" : "right" }}>{value || "—"}</span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                    <div style={{ display:"flex", justifyContent:"center" }}>
-                      <button
-                        onClick={() => setCvBuilderScreen("orderDetails")}
-                        style={{ ...cvActionBtnStyle(t.inputBg, t.gold), border:`1px solid ${t.gold}`, boxShadow:"none", maxWidth:220 }}
-                      >
-                        {lang==="ar" ? "رجوع" : "Back"}
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                <>
-
-              {/* ── Progress Bar ─────────────────────────────── */}
-              <div style={{ display:"flex", alignItems:"center", marginBottom:20, gap:0 }}>
-                {cvSteps.map((s, i) => (
-                  <React.Fragment key={i}>
-                    <div style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:3, flex:1, cursor:"pointer" }} onClick={() => { void handleCvStepChange(i); }}>
-                      <div style={{ width:28, height:28, borderRadius:"50%", display:"flex", alignItems:"center", justifyContent:"center", fontSize:13, fontWeight:700, border:`2px solid ${i <= cvStep ? t.gold : t.border}`, background: i < cvStep ? t.gold : i === cvStep ? `${t.gold}22` : t.inputBg, color: i <= cvStep ? (i < cvStep ? "#fff" : t.gold) : t.subText, transition:"all .2s", fontFamily:"'Cairo',sans-serif" }}>
-                        {i < cvStep ? "✓" : cvIcons[i]}
-                      </div>
-                      <div style={{ fontSize:9, color: i === cvStep ? t.gold : t.subText, fontWeight: i === cvStep ? 700 : 400, fontFamily:"'Cairo',sans-serif", textAlign:"center" }}>{s}</div>
-                    </div>
-                    {i < cvSteps.length - 1 && (
-                      <div style={{ flex:1, height:2, background: i < cvStep ? t.gold : t.border, marginBottom:18, transition:"background .2s" }} />
-                    )}
-                  </React.Fragment>
-                ))}
-              </div>
-              {!!cvStepValidationError && (
-                <div style={{ ...cardStyle, marginBottom:12, background:"rgba(239,68,68,0.08)", border:"1px solid rgba(239,68,68,0.24)", color:"#b91c1c", fontSize:12, fontWeight:800, lineHeight:1.8 }}>
-                  {cvStepValidationError}
-                </div>
-              )}
-              {!!cvBuilderOrderSyncError && (
-                <div style={{ ...cardStyle, marginBottom:12, background:"rgba(251,191,36,0.10)", border:"1px solid rgba(217,119,6,0.28)", color:"#b45309", fontSize:12, fontWeight:800, lineHeight:1.8 }}>
-                  {cvBuilderOrderSyncError}
-                </div>
-              )}
-
-              {/* ═══ STEP 0: PERSONAL ════════════════════════ */}
-              {cvStep === 0 && (
-                <div>
-                  <div style={cardStyle}>
-                    <div style={secHeadStyle}>👤 {lang==="ar" ? "البيانات الشخصية" : "Personal Information"}</div>
-                    <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10 }}>
-                      {[
-                        { field:"fullName", ar:"الاسم الكامل", en:"Full Name", ph: lang==="ar" ? "أحمد سامي" : "Alex Morgan" },
-                        { field:"jobTitle", ar:"المسمى الوظيفي", en:"Job Title", ph: lang==="ar" ? "أخصائي عمليات" : "Operations Specialist" },
-                        { field:"country", ar:"الدولة", en:"Country", ph: lang==="ar" ? "مصر" : "Egypt" },
-                        { field:"location", ar:"المدينة / الموقع", en:"City / Location", ph: lang==="ar" ? "القاهرة" : "Cairo" },
-                        { field:"phone", ar:"رقم الموبايل", en:"Mobile Number", ph:"+966 00 00 000" },
-                        { field:"whatsapp", ar:"رقم الواتساب", en:"WhatsApp Number", ph:"+966 00 00 000" },
-                        { field:"email", ar:"البريد الإلكتروني", en:"Email", ph:"example@email.com" },
-                        { field:"nationality", ar:"الجنسية", en:"Nationality", ph: lang==="ar" ? "مصري" : "Egyptian" },
-                        { field:"iqama", ar:"رقم الإقامة / الهوية", en:"ID / Iqama No.", ph: lang==="ar" ? "0000000000" : "0000000000" },
-                      ].map(f => (
-                        <div key={f.field} style={{ display:"flex", flexDirection:"column", gap:4, gridColumn: f.field==="fullName" || f.field==="jobTitle" ? "1/-1" : "auto" }}>
-                          <label style={labelStyle}>{lang==="ar" ? f.ar : f.en}</label>
-                          <input style={inputStyle} value={cvData[f.field]} placeholder={f.ph} onChange={e => cvUpdate(f.field, e.target.value)} />
-                        </div>
-                      ))}
-                      <div style={{ display:"flex", flexDirection:"column", gap:4 }}>
-                        <label style={labelStyle}>{lang==="ar" ? "الحالة الاجتماعية" : "Marital Status"}</label>
-                        <select style={inputStyle} value={cvData.maritalStatus} onChange={e => cvUpdate("maritalStatus", e.target.value)}>
-                          <option value="">{lang==="ar" ? "اختر..." : "Select..."}</option>
-                          <option value={lang==="ar" ? "أعزب" : "Single"}>{lang==="ar" ? "أعزب" : "Single"}</option>
-                          <option value={lang==="ar" ? "متزوج" : "Married"}>{lang==="ar" ? "متزوج" : "Married"}</option>
-                        </select>
-                      </div>
-                      <div style={{ display:"flex", flexDirection:"column", gap:4 }}>
-                        <label style={labelStyle}>{lang==="ar" ? "حالة الإقامة" : "Iqama Status"}</label>
-                        <select style={inputStyle} value={cvData.iqamaStatus} onChange={e => cvUpdate("iqamaStatus", e.target.value)}>
-                          <option value="transferable">{lang==="ar" ? "قابلة للنقل" : "Transferable"}</option>
-                          <option value="non-transferable">{lang==="ar" ? "غير قابلة للنقل" : "Non-Transferable"}</option>
-                          <option value="none">{lang==="ar" ? "لا يوجد" : "None"}</option>
-                        </select>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Memberships */}
-                  <div style={cardStyle}>
-                    <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:10 }}>
-                      <div style={secHeadStyle}>🏛️ {lang==="ar" ? "العضويات المهنية" : "Professional Memberships"}</div>
-                      <button onClick={cvAddMembership} style={{ background:t.gold, border:"none", borderRadius:8, padding:"6px 12px", color:"white", fontSize:12, fontWeight:700, cursor:"pointer", fontFamily:"'Cairo',sans-serif" }}>+</button>
-                    </div>
-                    {cvData.memberships.map((mem, i) => (
-                      <div key={mem.id} style={{ background:t.inputBg, borderRadius:10, padding:"12px", marginBottom:10, border:`1px solid ${t.border}` }}>
-                        <div style={{ display:"flex", justifyContent:"space-between", marginBottom:8 }}>
-                          <div style={{ fontSize:11, fontWeight:700, color:t.gold, fontFamily:"'Cairo',sans-serif" }}>🏢 {lang==="ar" ? `عضوية ${i+1}` : `Membership ${i+1}`}</div>
-                          {cvData.memberships.length > 1 && <button onClick={() => cvRemoveMembership(mem.id)} style={{ background:"none", border:"none", cursor:"pointer", fontSize:14, color:t.subText }}>✕</button>}
-                        </div>
-                        <div style={{ display:"flex", gap:8, alignItems:"center", marginBottom:10 }}>
-                          <input type="radio" id={`has-yes-${mem.id}`} name={`has-${mem.id}`} checked={!mem.hasNo} onChange={() => cvUpdateMembership(mem.id, "hasNo", false)} style={{ accentColor:t.gold, width:16, height:16, cursor:"pointer" }} />
-                          <label htmlFor={`has-yes-${mem.id}`} style={{ ...labelStyle, marginBottom:0, cursor:"pointer" }}>{lang==="ar" ? "يوجد عضوية" : "Has Membership"}</label>
-                          <input type="radio" id={`has-no-${mem.id}`} name={`has-${mem.id}`} checked={mem.hasNo} onChange={() => cvUpdateMembership(mem.id, "hasNo", true)} style={{ accentColor:t.gold, width:16, height:16, cursor:"pointer", marginLeft:20 }} />
-                          <label htmlFor={`has-no-${mem.id}`} style={{ ...labelStyle, marginBottom:0, cursor:"pointer" }}>{lang==="ar" ? "لا توجد عضوية" : "No Membership"}</label>
-                        </div>
-                        {!mem.hasNo && (
-                          <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8 }}>
-                            <div style={{ display:"flex", flexDirection:"column", gap:4 }}>
-                              <label style={labelStyle}>{lang==="ar" ? "اسم النقابة / الهيئة" : "Membership Name"}</label>
-                              <input style={inputStyle} value={mem.name} placeholder={lang==="ar" ? "مثلاً: هيئة المهندسين السعوديين" : "e.g., Saudi Council of Engineers"} onChange={e => cvUpdateMembership(mem.id, "name", e.target.value)} />
-                            </div>
-                            <div style={{ display:"flex", flexDirection:"column", gap:4 }}>
-                              <label style={labelStyle}>{lang==="ar" ? "رقم العضوية" : "Membership Number"}</label>
-                              <input style={inputStyle} value={mem.number} placeholder={lang==="ar" ? "0000000" : "000000"} onChange={e => cvUpdateMembership(mem.id, "number", e.target.value)} />
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Summary */}
-                  <div style={cardStyle}>
-                    <div style={secHeadStyle}>✨ {lang==="ar" ? "الملخص المهني" : "Professional Summary"}</div>
-                    <textarea style={{ ...inputStyle, minHeight:80, resize:"vertical", lineHeight:1.7 }}
-                      placeholder={lang==="ar" ? "اكتب نبذة مهنية مختصرة تبرز خبراتك وأهم نقاط قوتك..." : "Write a short professional summary that highlights your strengths and experience..."}
-                      value={cvData.summary} onChange={e => cvUpdate("summary", e.target.value)} />
-                    <div style={{ fontSize:10, color:t.subText, fontFamily:"'Cairo',sans-serif", marginTop:6 }}>
-                      {lang==="ar" ? "💡 اكتب 2-4 جمل تلخص خبرتك وتخصصك" : "💡 Write 2-4 sentences summarizing your expertise"}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* ═══ STEP 1: EXPERIENCE ══════════════════════ */}
-              {cvStep === 1 && (
-                <div>
-                  {cvData.experiences.map((exp, ei) => (
-                    <div key={exp.id} style={{ ...cardStyle, border:`1px solid ${t.gold}44` }}>
-                      <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:10 }}>
-                        <div style={{ fontSize:12, fontWeight:700, color:t.gold, fontFamily:"'Cairo',sans-serif" }}>
-                          💼 {lang==="ar" ? `خبرة ${ei+1}` : `Experience ${ei+1}`}
-                        </div>
-                        {cvData.experiences.length > 1 && (
-                          <button onClick={() => cvRemoveExp(exp.id)} style={{ background:"#e53e3e18", border:"1px solid #e53e3e30", borderRadius:8, padding:"3px 10px", cursor:"pointer", fontSize:11, color:"#e53e3e", fontFamily:"'Cairo',sans-serif" }}>
-                            {lang==="ar" ? "حذف" : "Remove"}
-                          </button>
-                        )}
-                      </div>
-                      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginBottom:10 }}>
-                        {[
-                          { field:"jobTitle", ar:"المسمى الوظيفي", en:"Job Title", ph: lang==="ar" ? "مسؤول مبيعات" : "Sales Executive", full:true },
-                          { field:"company", ar:"اسم الشركة", en:"Company", ph: lang==="ar" ? "شركة التقنية الحديثة" : "Future Tech Co." },
-                          { field:"location", ar:"الموقع", en:"Location", ph: lang==="ar" ? "دبي، الإمارات" : "Dubai, UAE" },
-                          { field:"startDate", ar:"تاريخ البدء", en:"Start Date", ph:"Oct 2000" },
-                          { field:"endDate", ar:"تاريخ الانتهاء", en:"End Date", ph: exp.current ? (lang==="ar" ? "حتى الآن" : "Present") : "Dec 2025" },
-                        ].map(f => (
-                          <div key={f.field} style={{ display:"flex", flexDirection:"column", gap:4, gridColumn: f.full ? "1/-1" : "auto" }}>
-                            <label style={labelStyle}>{lang==="ar" ? f.ar : f.en}</label>
-                            <input style={{ ...inputStyle, opacity: f.field==="endDate" && exp.current ? 0.4 : 1 }}
-                              disabled={f.field==="endDate" && exp.current}
-                              value={f.field==="endDate" && exp.current ? (lang==="ar" ? "حتى الآن" : "Present") : exp[f.field]}
-                              placeholder={f.ph}
-                              onChange={e => cvUpdateExp(exp.id, f.field, e.target.value)} />
-                          </div>
-                        ))}
-                        <div style={{ display:"flex", alignItems:"center", gap:8, gridColumn:"1/-1" }}>
-                          <input type="checkbox" id={`curr-${exp.id}`} checked={exp.current} onChange={e => cvUpdateExp(exp.id, "current", e.target.checked)} style={{ accentColor:t.gold, width:14, height:14 }} />
-                          <label htmlFor={`curr-${exp.id}`} style={{ ...labelStyle, marginBottom:0, cursor:"pointer" }}>{lang==="ar" ? "أعمل هنا حالياً" : "Currently working here"}</label>
-                        </div>
-                      </div>
-
-                      {/* Responsibilities */}
-                      <div style={{ marginBottom:10 }}>
-                        <label style={labelStyle}>📌 {lang==="ar" ? "المسؤوليات والمهام" : "Responsibilities"}</label>
-                        {exp.responsibilities.map((r, ri) => (
-                          <div key={ri} style={{ display:"flex", gap:6, alignItems:"center", marginBottom:6 }}>
-                            <div style={{ width:20, height:20, borderRadius:"50%", background:`${t.gold}22`, color:t.gold, display:"flex", alignItems:"center", justifyContent:"center", fontSize:10, fontWeight:700, flexShrink:0 }}>{ri+1}</div>
-                            <input style={{ ...inputStyle, flex:1 }} value={r}
-                              placeholder={lang==="ar" ? "أدخل مسؤولية أو مهمة..." : "Enter a responsibility or task..."}
-                              onChange={e => cvUpdateResp(exp.id, ri, e.target.value)} />
-                            {exp.responsibilities.length > 1 && (
-                              <button onClick={() => cvRemoveResp(exp.id, ri)} style={{ background:"none", border:"none", cursor:"pointer", fontSize:16, color:t.subText, padding:0, width:20, height:20, display:"flex", alignItems:"center", justifyContent:"center" }}>✕</button>
-                            )}
-                          </div>
-                        ))}
-                        <button style={addBtnStyle} onClick={() => cvAddRespLine(exp.id)}>+ {lang==="ar" ? "أضف مسؤولية" : "Add responsibility"}</button>
-                      </div>
-
-                      {/* Projects */}
-                      <div>
-                        <label style={labelStyle}>🏗️ {lang==="ar" ? "المشاريع (اختياري)" : "Projects (optional)"}</label>
-                        {exp.projects.map((pr, pi) => (
-                          <div key={pi} style={{ background:t.inputBg, borderRadius:10, padding:"10px", marginBottom:8, border:`1px solid ${t.border}` }}>
-                            <div style={{ display:"flex", justifyContent:"space-between", marginBottom:8 }}>
-                              <div style={{ fontSize:11, fontWeight:700, color:t.gold, fontFamily:"'Cairo',sans-serif" }}>🔹 {lang==="ar" ? `مشروع ${pi+1}` : `Project ${pi+1}`}</div>
-                              <button onClick={() => cvRemoveProject(exp.id, pi)} style={{ background:"none", border:"none", cursor:"pointer", fontSize:14, color:t.subText }}>✕</button>
-                            </div>
-                            <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8 }}>
-                              {[
-                                { field:"name", ar:"اسم المشروع", en:"Project Name", ph: lang==="ar" ? "منصة خدمة عملاء رقمية" : "Digital Customer Platform" },
-                                { field:"owner", ar:"صاحب العمل", en:"Owner/Client", ph: lang==="ar" ? "جهة حكومية" : "Government Entity" },
-                                { field:"cost", ar:"التكلفة التقريبية", en:"Approx. Cost", ph:"~150M SAR" },
-                                { field:"location", ar:"الموقع", en:"Location", ph: lang==="ar" ? "القاهرة" : "Cairo" },
-                              ].map(f => (
-                                <div key={f.field} style={{ display:"flex", flexDirection:"column", gap:3 }}>
-                                  <label style={{ ...labelStyle, fontSize:10 }}>{lang==="ar" ? f.ar : f.en}</label>
-                                  <input style={{ ...inputStyle, fontSize:12, padding:"7px 10px" }} value={pr[f.field]} placeholder={f.ph} onChange={e => cvUpdateProject(exp.id, pi, f.field, e.target.value)} />
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        ))}
-                        <button style={{ ...addBtnStyle, border:`1px dashed ${t.border}`, color:t.subText }} onClick={() => cvAddProject(exp.id)}>+ {lang==="ar" ? "أضف مشروع" : "Add project"}</button>
-                      </div>
-                    </div>
-                  ))}
-                  <button style={{ ...addBtnStyle, padding:"12px", fontSize:13 }} onClick={cvAddExp}>+ {lang==="ar" ? "إضافة خبرة وظيفية جديدة" : "Add new work experience"}</button>
-                </div>
-              )}
-
-              {/* ═══ STEP 2: SKILLS ══════════════════════════ */}
-              {cvStep === 2 && (
-                <div>
-                  {/* Core Competencies */}
-                  <div style={cardStyle}>
-                    <div style={secHeadStyle}>⭐ {lang==="ar" ? "المهارات الأساسية" : "Core Competencies"}</div>
-                    <div style={{ display:"flex", flexWrap:"wrap", gap:6, minHeight:40, padding:"8px 10px", borderRadius:10, border:`1px solid ${t.border}`, background:t.inputBg, marginBottom:8 }}>
-                      {cvData.coreCompetencies.map(tag => (
-                        <span key={tag} style={tagStyle}>{tag} <button onClick={() => cvRemoveTag("coreCompetencies", tag)} style={{ background:"none", border:"none", cursor:"pointer", color:t.gold, fontSize:13, lineHeight:1, padding:0 }}>×</button></span>
-                      ))}
-                      <input style={{ border:"none", outline:"none", background:"none", fontSize:12, color:t.text, fontFamily:"'Cairo',sans-serif", minWidth:120, flex:1 }}
-                        value={compTag} placeholder={lang==="ar" ? "أضف مهارة واضغط Enter..." : "Add skill and press Enter..."}
-                        onChange={e => setCompTag(e.target.value)}
-                        onKeyDown={e => { if(e.key==="Enter"){ e.preventDefault(); cvAddTag("coreCompetencies", compTag, setCompTag); }}} />
-                    </div>
-                    <div style={{ display:"flex", flexWrap:"wrap", gap:6 }}>
-                      {(lang==="ar" ? ["تقدير التكاليف","جداول الكميات","التخطيط والعطاءات","هندسة القيمة","إدارة العقود","المطالبات والتغييرات","إدارة المشتريات","التفاوض التجاري"]
-                        : ["Cost Estimation","Bill of Quantities","Tendering & Bidding","Value Engineering","Contract Admin","Claims & Variations","Procurement","Commercial Negotiation"]).map(s => (
-                        <button key={s} onClick={() => { if(!cvData.coreCompetencies.includes(s)) cvUpdate("coreCompetencies", [...cvData.coreCompetencies, s]); }}
-                          style={{ padding:"4px 10px", borderRadius:20, border:`1px solid ${t.border}`, background: cvData.coreCompetencies.includes(s) ? `${t.gold}22` : t.inputBg, color: cvData.coreCompetencies.includes(s) ? t.gold : t.subText, fontSize:11, cursor:"pointer", fontFamily:"'Cairo',sans-serif", fontWeight: cvData.coreCompetencies.includes(s) ? 700 : 400 }}>
-                          {cvData.coreCompetencies.includes(s) ? "✓ " : "+ "}{s}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Tools & Software */}
-                  <div style={cardStyle}>
-                    <div style={secHeadStyle}>🛠️ {lang==="ar" ? "الأدوات والبرامج" : "Tools & Software"}</div>
-                    <div style={{ display:"flex", flexWrap:"wrap", gap:6, minHeight:40, padding:"8px 10px", borderRadius:10, border:`1px solid ${t.border}`, background:t.inputBg, marginBottom:8 }}>
-                      {cvData.toolsSoftware.map(tag => (
-                        <span key={tag} style={{ ...tagStyle, background:`#1d4ed822`, color:"#60a5fa" }}>{tag} <button onClick={() => cvRemoveTag("toolsSoftware", tag)} style={{ background:"none", border:"none", cursor:"pointer", color:"#60a5fa", fontSize:13, lineHeight:1, padding:0 }}>×</button></span>
-                      ))}
-                      <input style={{ border:"none", outline:"none", background:"none", fontSize:12, color:t.text, fontFamily:"'Cairo',sans-serif", minWidth:120, flex:1 }}
-                        value={toolTag} placeholder={lang==="ar" ? "أضف برنامج واضغط Enter..." : "Add tool and press Enter..."}
-                        onChange={e => setToolTag(e.target.value)}
-                        onKeyDown={e => { if(e.key==="Enter"){ e.preventDefault(); cvAddTag("toolsSoftware", toolTag, setToolTag); }}} />
-                    </div>
-                    <div style={{ display:"flex", flexWrap:"wrap", gap:6 }}>
-                      {["AutoCAD 2D","Revit","PlanSwift","CostX","MS Excel","MS Office","Google SketchUp","AutoRebar"].map(s => (
-                        <button key={s} onClick={() => { if(!cvData.toolsSoftware.includes(s)) cvUpdate("toolsSoftware", [...cvData.toolsSoftware, s]); }}
-                          style={{ padding:"4px 10px", borderRadius:20, border:`1px solid ${t.border}`, background: cvData.toolsSoftware.includes(s) ? "#1d4ed822" : t.inputBg, color: cvData.toolsSoftware.includes(s) ? "#60a5fa" : t.subText, fontSize:11, cursor:"pointer", fontFamily:"'Cairo',sans-serif", fontWeight: cvData.toolsSoftware.includes(s) ? 700 : 400 }}>
-                          {cvData.toolsSoftware.includes(s) ? "✓ " : "+ "}{s}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Achievements */}
-                  <div style={cardStyle}>
-                    <div style={secHeadStyle}>🏆 {lang==="ar" ? "الإنجازات المميزة" : "Selected Achievements"}</div>
-                    {cvData.achievements.map((a, i) => (
-                      <div key={i} style={{ display:"flex", gap:6, alignItems:"center", marginBottom:8 }}>
-                        <span style={{ fontSize:14 }}>⚡</span>
-                        <input style={{ ...inputStyle, flex:1 }} value={a}
-                          placeholder={lang==="ar" ? "خفضت وقت إعداد العطاءات بنسبة 20%..." : "Reduced tender preparation time by ~20%..."}
-                          onChange={e => cvUpdateAchievement(i, e.target.value)} />
-                        {cvData.achievements.length > 1 && (
-                          <button onClick={() => cvRemoveAchievement(i)} style={{ background:"none", border:"none", cursor:"pointer", fontSize:16, color:t.subText, padding:0, width:20, height:20, display:"flex", alignItems:"center", justifyContent:"center" }}>✕</button>
-                        )}
-                      </div>
-                    ))}
-                    <button style={addBtnStyle} onClick={cvAddAchievement}>+ {lang==="ar" ? "أضف إنجاز" : "Add achievement"}</button>
-                  </div>
-
-                  {/* ATS Keywords */}
-                  <div style={cardStyle}>
-                    <div style={secHeadStyle}>🔑 {lang==="ar" ? "الكلمات المفتاحية ATS" : "ATS Keywords"}</div>
-                    <textarea style={{ ...inputStyle, minHeight:60, resize:"vertical", lineHeight:1.7 }}
-                      placeholder={lang==="ar" ? "أضف كلمات مفتاحية موضوعة بفواصل (يوصى به للبحث عن الوظائف)..." : "Add keywords separated by commas (recommended for job search)..."}
-                      value={cvData.keywords} onChange={e => cvUpdate("keywords", e.target.value)} />
-                  </div>
-
-                  {/* Save Button */}
-                  <button 
-                    onClick={() => cvSaveSection("step2")}
-                    style={{ 
-                      width:"100%", 
-                      padding:"12px 16px", 
-                      background: cvSectionsSaved.step2 ? "#10b98122" : t.gold, 
-                      border:"none", 
-                      borderRadius:10, 
-                      color: cvSectionsSaved.step2 ? "#059669" : "white",
-                      fontSize:14, 
-                      fontWeight:700, 
-                      cursor:"pointer", 
-                      fontFamily:"'Cairo',sans-serif",
-                      display:"flex",
-                      alignItems:"center",
-                      justifyContent:"center",
-                      gap:8,
-                      marginTop:16
-                    }}>
-                    {cvSectionsSaved.step2 ? (
-                      <>✓ {lang==="ar" ? "تم الحفظ بنجاح" : "Saved Successfully"}</>
-                    ) : (
-                      <>💾 {lang==="ar" ? "احفظ البيانات" : "Save Section"}</>
-                    )}
-                  </button>
-                </div>
-              )}
-
-              {/* ═══ STEP 3: EDUCATION ═══════════════════════ */}
-              {cvStep === 3 && (
-                <div>
-                  {/* Education */}
-                  <div style={cardStyle}>
-                    <div style={secHeadStyle}>🎓 {lang==="ar" ? "التعليم" : "Education"}</div>
-                    {cvData.education.map((edu, i) => (
-                      <div key={i} style={{ background:t.inputBg, borderRadius:10, padding:"12px", marginBottom:10, border:`1px solid ${t.border}` }}>
-                        <div style={{ display:"flex", justifyContent:"space-between", marginBottom:8 }}>
-                          <div style={{ fontSize:11, fontWeight:700, color:t.gold, fontFamily:"'Cairo',sans-serif" }}>📚 {lang==="ar" ? `مؤهل ${i+1}` : `Degree ${i+1}`}</div>
-                          {cvData.education.length > 1 && <button onClick={() => cvRemoveEdu(i)} style={{ background:"none", border:"none", cursor:"pointer", fontSize:14, color:t.subText }}>✕</button>}
-                        </div>
-                        <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8 }}>
-                          {[
-                            { f:"degree", ar:"الدرجة العلمية", en:"Degree", ph: lang==="ar" ? "بكالوريوس" : "B.Sc." },
-                            { f:"major", ar:"التخصص", en:"Major", ph: lang==="ar" ? "الهندسة المدنية" : "Civil Engineering" },
-                            { f:"university", ar:"الجامعة", en:"University", ph: lang==="ar" ? "جامعة الإسكندرية" : "Alexandria University", full:true },
-                            { f:"year", ar:"سنة التخرج", en:"Graduation Year", ph:"2013" },
-                          ].map(f => (
-                            <div key={f.f} style={{ display:"flex", flexDirection:"column", gap:3, gridColumn: f.full ? "1/-1" : "auto" }}>
-                              <label style={{ ...labelStyle, fontSize:10 }}>{lang==="ar" ? f.ar : f.en}</label>
-                              <input style={{ ...inputStyle, fontSize:12 }} value={edu[f.f]} placeholder={f.ph} onChange={e => cvUpdateEdu(i, f.f, e.target.value)} />
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    ))}
-                    <button style={addBtnStyle} onClick={cvAddEdu}>+ {lang==="ar" ? "أضف مؤهل" : "Add degree"}</button>
-                  </div>
-
-                  {/* Certifications */}
-                  <div style={cardStyle}>
-                    <div style={secHeadStyle}>📜 {lang==="ar" ? "الشهادات والدورات" : "Certifications"}</div>
-                    {cvData.certifications.map((c, i) => (
-                      <div key={i} style={{ background:t.inputBg, borderRadius:10, padding:"10px", marginBottom:8, border:`1px solid ${t.border}` }}>
-                        <div style={{ display:"flex", justifyContent:"space-between", marginBottom:8 }}>
-                          <div style={{ fontSize:11, fontWeight:700, color:t.gold, fontFamily:"'Cairo',sans-serif" }}>🏅 {lang==="ar" ? `شهادة ${i+1}` : `Certificate ${i+1}`}</div>
-                          {cvData.certifications.length > 1 && <button onClick={() => cvRemoveCert(i)} style={{ background:"none", border:"none", cursor:"pointer", fontSize:14, color:t.subText }}>✕</button>}
-                        </div>
-                        <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8 }}>
-                          {[
-                            { f:"name", ar:"اسم الشهادة", en:"Certificate Name", ph: lang==="ar" ? "شهادة إدارة المشاريع" : "Project Management Certificate", full:true },
-                            { f:"issuer", ar:"الجهة المانحة", en:"Issuing Body", ph: lang==="ar" ? "أكاديمية معتمدة" : "Accredited Academy" },
-                            { f:"year", ar:"السنة", en:"Year", ph:"2026" },
-                          ].map(f => (
-                            <div key={f.f} style={{ display:"flex", flexDirection:"column", gap:3, gridColumn: f.full ? "1/-1" : "auto" }}>
-                              <label style={{ ...labelStyle, fontSize:10 }}>{lang==="ar" ? f.ar : f.en}</label>
-                              <input style={{ ...inputStyle, fontSize:12 }} value={c[f.f]} placeholder={f.ph} onChange={e => cvUpdateCert(i, f.f, e.target.value)} />
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    ))}
-                    <button style={addBtnStyle} onClick={cvAddCert}>+ {lang==="ar" ? "أضف شهادة" : "Add certification"}</button>
-                  </div>
-
-                  {/* Languages */}
-                  <div style={cardStyle}>
-                    <div style={secHeadStyle}>🌐 {lang==="ar" ? "اللغات" : "Languages"}</div>
-                    {cvData.languages.map((l, i) => (
-                      <div key={i} style={{ display:"grid", gridTemplateColumns:"1fr 1fr auto", gap:8, marginBottom:8, alignItems:"end" }}>
-                        <div style={{ display:"flex", flexDirection:"column", gap:3 }}>
-                          <label style={{ ...labelStyle, fontSize:10 }}>{lang==="ar" ? "اللغة" : "Language"}</label>
-                          <input style={{ ...inputStyle, fontSize:12 }} value={l.lang} placeholder={lang==="ar" ? "العربية" : "Arabic"} onChange={e => cvUpdateLang(i, "lang", e.target.value)} />
-                        </div>
-                        <div style={{ display:"flex", flexDirection:"column", gap:3 }}>
-                          <label style={{ ...labelStyle, fontSize:10 }}>{lang==="ar" ? "المستوى" : "Level"}</label>
-                          <select style={{ ...inputStyle, fontSize:12 }} value={l.level} onChange={e => cvUpdateLang(i, "level", e.target.value)}>
-                            {(lang==="ar" ? ["مبتدئ","متوسط","جيد","جيد جداً","ممتاز","اللغة الأم"] : ["Beginner","Intermediate","Good","Very Good","Excellent","Native"]).map(lv => (
-                              <option key={lv} value={lv}>{lv}</option>
-                            ))}
-                          </select>
-                        </div>
-                        {cvData.languages.length > 1 && <button onClick={() => cvRemoveLang(i)} style={{ background:"#e53e3e18", border:"1px solid #e53e3e30", borderRadius:8, padding:"8px 10px", cursor:"pointer", fontSize:13, color:"#e53e3e" }}>✕</button>}
-                      </div>
-                    ))}
-                    <button style={addBtnStyle} onClick={cvAddLang}>+ {lang==="ar" ? "أضف لغة" : "Add language"}</button>
-                  </div>
-
-                </div>
-              )}
-
-              {/* ═══ STEP 4: EXPORT ══════════════════════════ */}
-              {cvStep === 4 && (
-                <div>
-                  {isGuestUser && (
-                    <div style={{ ...cardStyle, border:"1px solid rgba(220,38,38,0.45)", background:"linear-gradient(135deg, rgba(254,226,226,0.9), rgba(254,242,242,0.95))", boxShadow:"0 0 18px rgba(220,38,38,0.28)" }}>
-                      <div style={{ fontSize:14, fontWeight:900, color:"#b91c1c", fontFamily:"'Cairo',sans-serif", marginBottom:8, textShadow:"0 0 8px rgba(220,38,38,0.25)" }}>
-                        {lang === "ar" ? "تنبيه قبل التصدير" : "Notice Before Export"}
-                      </div>
-                      <div style={{ fontSize:12, color:"#7f1d1d", lineHeight:1.9, fontFamily:"'Cairo',sans-serif", marginBottom:10 }}>
-                        {lang === "ar"
-                          ? "بياناتك محفوظة في هذه الصفحة كما هي. لإكمال حفظ الطلب وإرسال الإيميل وتفعيل التصدير، سجّل الدخول أو أنشئ حسابًا الآن."
-                          : "Your entered data stays on this page as-is. To complete request saving, email dispatch, and export enablement, sign in or create an account now."}
-                      </div>
-                      <button
-                        onClick={promptCvBuilderGuestAuth}
-                        style={{ width:"100%", border:"none", borderRadius:12, padding:"11px 12px", background:"linear-gradient(135deg,#dc2626,#b91c1c)", color:"#fff", fontSize:13, fontWeight:900, cursor:"pointer", fontFamily:"'Cairo',sans-serif", boxShadow:"0 0 14px rgba(220,38,38,0.42)" }}
-                      >
-                        {lang === "ar" ? "تسجيل الدخول / إنشاء حساب" : "Sign In / Create Account"}
-                      </button>
-                    </div>
-                  )}
-
-                  {/* Summary card */}
-                  <div style={{ ...cardStyle, border:`1px solid ${t.gold}44`, background:`${t.gold}08` }}>
-                    <div style={{ fontSize:13, fontWeight:700, color:t.gold, fontFamily:"'Cairo',sans-serif", marginBottom:10 }}>
-                      ✅ {lang==="ar" ? "ملخص البيانات المُدخلة" : "Data Summary"}
-                    </div>
-                    {[
-                      { label: lang==="ar" ? "الاسم" : "Name", val: cvData.fullName || "—" },
-                      { label: lang==="ar" ? "المسمى" : "Title", val: cvData.jobTitle || "—" },
-                      { label: lang==="ar" ? "الخبرات" : "Experiences", val: `${cvData.experiences.length} ${lang==="ar" ? "خبرة" : "entries"}` },
-                      { label: lang==="ar" ? "المهارات" : "Skills", val: `${cvData.coreCompetencies.length} ${lang==="ar" ? "مهارة" : "skills"}` },
-                      { label: lang==="ar" ? "الأدوات" : "Tools", val: `${cvData.toolsSoftware.length} ${lang==="ar" ? "أداة" : "tools"}` },
-                      { label: lang==="ar" ? "الشهادات" : "Certifications", val: `${cvData.certifications.filter(c=>c.name).length} ${lang==="ar" ? "شهادة" : "certs"}` },
-                    ].map((r, i) => (
-                      <div key={i} style={{ display:"flex", justifyContent:"space-between", padding:"5px 0", borderBottom:`1px solid ${t.border}` }}>
-                        <span style={{ fontSize:12, color:t.subText, fontFamily:"'Cairo',sans-serif" }}>{r.label}</span>
-                        <span style={{ fontSize:12, fontWeight:700, color:t.text, fontFamily:"'Cairo',sans-serif" }}>{r.val}</span>
-                      </div>
-                    ))}
-                  </div>
-                  <div style={{ ...cardStyle, border:`1px solid ${t.border}`, background:t.cardBg }}>
-                    <div style={{ fontSize:13, fontWeight:900, color:t.gold, fontFamily:"'Cairo',sans-serif", marginBottom:8 }}>
-                      {lang==="ar" ? "بيان الطلب" : "Request Statement"}
-                    </div>
-                    <div style={{ display:"grid", gap:6 }}>
-                      <div style={{ display:"flex", justifyContent:"space-between", gap:12, padding:"5px 0", borderBottom:`1px solid ${t.border}` }}>
-                        <span style={{ fontSize:12, color:t.subText, fontFamily:"'Cairo',sans-serif" }}>{lang==="ar" ? "رقم الطلب" : "Order Number"}</span>
-                        <span style={{ fontSize:12, fontWeight:900, color:t.text, fontFamily:"'Cairo',sans-serif" }}>{selectedCvBuilderOrder?.orderNumber || "—"}</span>
-                      </div>
-                      <div style={{ display:"flex", justifyContent:"space-between", gap:12, padding:"5px 0", borderBottom:`1px solid ${t.border}` }}>
-                        <span style={{ fontSize:12, color:t.subText, fontFamily:"'Cairo',sans-serif" }}>{lang==="ar" ? "السيريال" : "Serial"}</span>
-                        <span style={{ fontSize:12, fontWeight:900, color:t.text, fontFamily:"'Cairo',sans-serif" }}>{selectedCvBuilderOrder?.serial || "—"}</span>
-                      </div>
-                      <div style={{ display:"flex", justifyContent:"space-between", gap:12, padding:"5px 0" }}>
-                        <span style={{ fontSize:12, color:t.subText, fontFamily:"'Cairo',sans-serif" }}>{lang==="ar" ? "حالة الحفظ" : "Save Status"}</span>
-                        <span style={{ fontSize:12, fontWeight:900, color:cvBuilderOrderSyncBusy ? t.gold : (selectedCvBuilderOrder?.firebaseId ? "#16a34a" : "#dc2626"), fontFamily:"'Cairo',sans-serif" }}>
-                          {cvBuilderOrderSyncBusy
-                            ? (lang==="ar" ? "جاري الحفظ..." : "Saving...")
-                            : selectedCvBuilderOrder?.firebaseId
-                              ? (lang==="ar" ? "تم الحفظ على Firebase" : "Saved to Firebase")
-                              : (lang==="ar" ? "غير محفوظ بعد" : "Not saved yet")}
-                        </span>
-                      </div>
-                      <div style={{ display:"flex", justifyContent:"space-between", gap:12, padding:"5px 0", borderTop:`1px solid ${t.border}` }}>
-                        <span style={{ fontSize:12, color:t.subText, fontFamily:"'Cairo',sans-serif" }}>{lang==="ar" ? "حالة الإيميل" : "Email Status"}</span>
-                        <span style={{ fontSize:12, fontWeight:900, color:selectedCvBuilderOrder?.emailDeliveryStatus === "sent" ? "#16a34a" : selectedCvBuilderOrder?.emailDeliveryStatus === "failed" ? "#dc2626" : t.gold, fontFamily:"'Cairo',sans-serif" }}>
-                          {getCvBuilderEmailStatusLabel(selectedCvBuilderOrder?.emailDeliveryStatus)}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                  <div style={{ display:"grid", gap:12 }}>
-                    <button
-                      onClick={() => setCvPreviewOpen(true)}
-                      style={{
-                        ...cardStyle,
-                        marginBottom: 0,
-                        textAlign: "center",
-                        background: "linear-gradient(135deg,#0f172a,#1e3a8a 62%,#3b82f6)",
-                        border: "1px solid rgba(251,191,36,0.38)",
-                        color: "#fff",
-                        cursor: "pointer",
-                        boxShadow: "0 20px 34px rgba(15,23,42,0.24)",
-                      }}
-                    >
-                      <div style={{ fontSize: 26, marginBottom: 8 }}>🖥️</div>
-                      <div style={{ fontSize: 15, fontWeight: 900, color: "#f8fafc", fontFamily: "'Cairo',sans-serif", marginBottom: 5 }}>
-                        {lang === "ar" ? "معاينة احترافية للسيرة الذاتية" : "Professional CV Preview"}
-                      </div>
-                      <div style={{ fontSize: 11, color: "rgba(255,255,255,0.84)", lineHeight: 1.8, fontFamily: "'Cairo',sans-serif" }}>
-                        {lang === "ar"
-                          ? "افتح معاينة A4 كاملة بالعربي والإنجليزي مع تكبير وتصغير قبل التصدير."
-                          : "Open a full A4 preview in Arabic and English with live zoom before exporting."}
-                      </div>
-                    </button>
-
-                    <div style={{ display:"grid", gridTemplateColumns:"repeat(2, minmax(0, 1fr))", gap:10 }}>
-                    <button onClick={() => openCvExportLangModal("pdf")} disabled={cvPdfExporting} style={{ ...cardStyle, marginBottom:0, textAlign:"center", background:"linear-gradient(135deg,#fff1f2,#f8fafc)", border:"1px solid #fda4af", cursor:cvPdfExporting ? "wait" : "pointer", opacity:cvPdfExporting ? 0.75 : 1, minHeight:96, padding:"10px" }}>
-                      <div style={{ fontSize:20, marginBottom:4 }}>📄</div>
-                      <div style={{ fontSize:13, fontWeight:900, color:"#e11d48", fontFamily:"'Cairo',sans-serif", marginBottom:3 }}>
-                        {cvPdfExporting ? (lang==="ar" ? "جاري تجهيز ملف PDF..." : "Preparing PDF file...") : (lang==="ar" ? "تصدير ملف PDF" : "Export PDF File")}
-                      </div>
-                      <div style={{ fontSize:10, color:t.subText, lineHeight:1.5, fontFamily:"'Cairo',sans-serif" }}>
-                        {lang==="ar" ? "حمّل سيرة ذاتية جاهزة بصيغة PDF مباشرة من البيانات التي سجلتها." : "Export a ready PDF resume directly from your entered data."}
-                      </div>
-                    </button>
-
-                    <button onClick={() => openCvExportLangModal("word")} style={{ ...cardStyle, marginBottom:0, textAlign:"center", background:"linear-gradient(135deg,#eff6ff,#f8fafc)", border:"1px solid #93c5fd", cursor:"pointer", minHeight:96, padding:"10px" }}>
-                      <div style={{ fontSize:20, marginBottom:4 }}>📝</div>
-                      <div style={{ fontSize:13, fontWeight:900, color:"#2563eb", fontFamily:"'Cairo',sans-serif", marginBottom:3 }}>
-                        {lang==="ar" ? "تصدير ملف Word" : "Export Word File"}
-                      </div>
-                      <div style={{ fontSize:10, color:t.subText, lineHeight:1.5, fontFamily:"'Cairo',sans-serif" }}>
-                        {lang==="ar" ? "حمّل نفس البيانات بصيغة Word لتعديلها أو إرسالها بسهولة." : "Export the same information as a Word file for easy editing."}
-                      </div>
-                    </button>
-                    </div>
-
-                    {cvPreviewOpen && (
-                      <CvExportPreview
-                        cvData={cvData}
-                        lang={lang}
-                        onClose={() => setCvPreviewOpen(false)}
-                        onExportPdf={(exportLang) => {
-                          setCvPreviewOpen(false);
-                          void handleCvPdfDownload(exportLang);
-                        }}
-                        onExportWord={(exportLang) => {
-                          setCvPreviewOpen(false);
-                          void handleCvWordDownload(exportLang);
-                        }}
-                      />
-                    )}
-
-                    <button onClick={openCvServiceEmailConfirm} style={{ ...cardStyle, marginBottom:0, textAlign:"center", background:"linear-gradient(135deg,#fff8e6,#fffdf7)", border:`1px solid ${t.gold}66`, cursor:"pointer", boxShadow:`0 10px 26px ${t.gold}18` }}>
-                      <div style={{ fontSize:28, marginBottom:8 }}>📨</div>
-                      <div style={{ fontSize:15, fontWeight:900, color:t.gold, fontFamily:"'Cairo',sans-serif", marginBottom:6 }}>
-                        {lang==="ar" ? "أرسل بياناتك وسنقوم بإعداد سيرة ذاتية جاهزة لك" : "Send your data and we will prepare a ready CV for you"}
-                      </div>
-                      <div style={{ fontSize:12, color:"#b45309", fontWeight:800, marginBottom:8, fontFamily:"'Cairo',sans-serif" }}>
-                        {lang==="ar" ? "ملف واحد PDF أو Word بسعر 5 دولار فقط لفترة محدودة" : "One PDF or Word file for only $5 for a limited time"}
-                      </div>
-                      <div style={{ fontSize:11, color:t.subText, lineHeight:1.8, fontFamily:"'Cairo',sans-serif" }}>
-                        {lang==="ar" ? "بعد الضغط سنراجع بلدك ورقم الموبايل ورقم الواتساب، ثم نفتح الإيميل لإرسال جميع بيانات السيرة الذاتية إلى بريدنا." : "We will confirm your country, mobile, and WhatsApp, then open email with all CV data addressed to us."}
-                      </div>
-                    </button>
-
-                    <div style={{ ...cardStyle, marginBottom:0, textAlign:"center", background:"linear-gradient(135deg,#ffffff,#f8fafc)", border:`1px solid ${t.border}` }}>
-                      <div style={{ fontSize:34, marginBottom:8 }}>⭐</div>
-                      <div style={{ fontSize:15, fontWeight:900, color:t.gold, fontFamily:"'Cairo',sans-serif", marginBottom:8 }}>
-                        {lang==="ar" ? "قيّم خدمة السيرة الذاتية" : "Rate the CV service"}
-                      </div>
-                      <div style={{ fontSize:11, color:t.subText, lineHeight:1.8, fontFamily:"'Cairo',sans-serif", marginBottom:14 }}>
-                        {lang==="ar"
-                          ? "شاركنا تقييمك لتجربة إعداد السيرة الذاتية. سيتم حفظه في التطبيق ليستفيد منه باقي المستخدمين."
-                          : "Share your experience with the CV service. Your rating will be saved for other users to benefit from."}
-                      </div>
-                      <div style={{ display:"flex", justifyContent:"center", gap:6, marginBottom:14 }} onMouseLeave={() => setCvBuilderHoverRating(0)}>
-                        {[1,2,3,4,5].map((star) => {
-                          const active = (cvBuilderHoverRating || cvBuilderRating) >= star;
-                          return (
-                            <button
-                              key={star}
-                              type="button"
-                              onMouseEnter={() => setCvBuilderHoverRating(star)}
-                              onClick={() => {
-                                if (cvBuilderReviewLocked) return;
-                                setCvBuilderRating(star);
-                                if (cvBuilderReviewError) setCvBuilderReviewError("");
-                              }}
-                              style={{ background:"none", border:"none", cursor:cvBuilderReviewLocked ? "not-allowed" : "pointer", fontSize:28, color: active ? "#f59e0b" : t.border, padding:0, opacity:cvBuilderReviewLocked ? 0.75 : 1 }}
-                            >
-                              ★
-                            </button>
-                          );
-                        })}
-                      </div>
-                      <textarea
-                        style={{ width:"100%", minHeight:96, borderRadius:14, border:`1px solid ${t.border}`, background:t.inputBg, color:t.text, padding:"12px 14px", resize:"vertical", fontFamily:"'Cairo',sans-serif", fontSize:12, boxSizing:"border-box", marginBottom:10 }}
-                        value={cvBuilderReviewText}
-                        placeholder={lang==="ar" ? "اكتب تعليقك أو تجربتك مع الخدمة..." : "Write your feedback or experience..."}
-                        readOnly={cvBuilderReviewLocked}
-                        onChange={(e) => setCvBuilderReviewText(e.target.value)}
-                      />
-                      {cvBuilderReviewLocked && (
-                        <div style={{ fontSize:11, color:t.subText, lineHeight:1.8, marginBottom:10, fontFamily:"'Cairo',sans-serif" }}>
-                          {lang==="ar"
-                            ? `يمكن تعديل التقييم بعد مرور 30 يوم من عمل السيرة الذاتية. المتبقي ${cvBuilderReviewDaysRemaining} يوم.`
-                            : `You can edit this review 30 days after creating the CV. ${cvBuilderReviewDaysRemaining} day(s) remaining.`}
-                        </div>
-                      )}
-                      {!!cvBuilderReviewError && (
-                        <div style={{ fontSize:11, color:"#dc2626", fontWeight:800, marginBottom:10, fontFamily:"'Cairo',sans-serif" }}>
-                          {cvBuilderReviewError}
-                        </div>
-                      )}
-                      <div style={{ display:"flex", gap:10 }}>
-                        <button
-                          onClick={() => {
-                            if (!cvBuilderReviewSaved) {
-                              setSelectedCvBuilderOrder(null);
-                              setCvBuilderScreen("previousOrders");
-                              return;
-                            }
-                            if (cvBuilderReviewLocked) {
-                              setCvBuilderReviewError(
-                                lang==="ar"
-                                  ? `يمكن تعديل التقييم بعد مرور 30 يوم من عمل السيرة الذاتية. المتبقي ${cvBuilderReviewDaysRemaining} يوم.`
-                                  : `You can edit the review 30 days after creating the CV. ${cvBuilderReviewDaysRemaining} day(s) remaining.`
-                              );
-                              return;
-                            }
-                            setCvBuilderReviewEditMode(true);
-                            setCvBuilderReviewError("");
-                          }}
-                          style={{ flex:1, padding:"12px", borderRadius:14, border:`1px solid ${t.border}`, background:t.inputBg, color:t.text, fontSize:13, fontWeight:800, cursor:"pointer", fontFamily:"'Cairo',sans-serif" }}
-                        >
-                          {!cvBuilderReviewSaved
-                            ? (lang==="ar" ? "الطلبات السابقة" : "Previous Requests")
-                            : (lang==="ar" ? "تعديل التقييم" : "Edit Review")}
-                        </button>
-                        <button
-                          onClick={submitCvBuilderReview}
-                          style={{ flex:1, padding:"12px", borderRadius:14, border:"none", background:`linear-gradient(135deg,${t.gold},#b8860b)`, color:"#fff", fontSize:13, fontWeight:800, cursor:"pointer", fontFamily:"'Cairo',sans-serif", opacity:cvBuilderReviewSubmitting ? 0.75 : 1 }}
-                        >
-                          {cvBuilderReviewSubmitting
-                            ? (lang==="ar" ? "جارٍ الحفظ..." : "Saving...")
-                            : (lang==="ar" ? "حفظ التقييم" : "Save Review")}
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* ── Nav Buttons ───────────────────────────────── */}
-              <div style={{ display:"flex", gap:10, marginTop:20, justifyContent:"space-between" }}>
-                {cvStep > 0 ? (
-                  <button onClick={() => { setCvStepValidationError(""); setCvStep(s => s - 1); }} style={{ padding:"11px 22px", borderRadius:12, border:`1px solid ${t.border}`, background:t.inputBg, color:t.text, fontSize:13, fontWeight:700, cursor:"pointer", fontFamily:"'Cairo',sans-serif" }}>
-                    {lang==="ar" ? "→ السابق" : "← Back"}
-                  </button>
-                ) : <div />}
-                {cvStep < 4 && (
-                  <button onClick={() => { void handleCvStepChange(cvStep + 1); }} style={{ padding:"11px 28px", borderRadius:12, border:"none", background:`linear-gradient(135deg,${t.gold},#b8860b)`, color:"#fff", fontSize:13, fontWeight:700, cursor:"pointer", fontFamily:"'Cairo',sans-serif", boxShadow:`0 4px 14px ${t.gold}44`, flex:1 }}>
-                    {lang==="ar" ? `التالي: ${cvSteps[cvStep+1]} ←` : `Next: ${cvSteps[cvStep+1]} →`}
-                  </button>
-                )}
-              </div>
-              <div style={{ display:"flex", justifyContent:"center", marginTop:12 }}>
-                <button
-                  onClick={cancelCurrentCvBuilderRequest}
-                  style={{ maxWidth:260, width:"100%", padding:"11px 18px", borderRadius:12, border:"1px solid #dc262655", background:"linear-gradient(135deg,#fff8e6,#fff1f2)", color:"#dc2626", fontSize:13, fontWeight:800, cursor:"pointer", fontFamily:"'Cairo',sans-serif", boxShadow:"0 8px 22px rgba(220,38,38,0.08)" }}
-                >
-                  {lang==="ar" ? "إلغاء الطلب الحالي" : "Cancel Current Request"}
-                </button>
-              </div>
-                </>
-                )
               ) : (
                 <div style={{ marginTop:16 }}>
                   {selectedCvService && (
                     <>
                       {cvPaidScreen === "list" && (
                         <>
-                          <div style={{ ...cardStyle, border:`1px solid ${selectedCvService.price === 20 ? "#c8960c44" : "#7c3aed44"}`, background:selectedCvService.price === 20 ? "rgba(200,150,12,0.08)" : "rgba(124,58,237,0.08)" }}>
+                          <div style={{ ...cardStyle, border:`1px solid ${t.primary}`, background:t.primarySoft }}>
                             <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:10, marginBottom:8, flexWrap:"wrap" }}>
-                              <div style={{ fontSize:16.9, fontWeight:800, color:selectedCvService.price === 20 ? "#c8960c" : "#7c3aed", fontFamily:"'Cairo',sans-serif" }}>
+                              <div style={{ fontSize:16.9, fontWeight:800, color:t.primary, fontFamily:"'Cairo',sans-serif" }}>
                                 {selectedCvPackageIntro?.title}
-                              </div>
-                              <div style={{ fontSize:13.3, fontWeight:800, color:"#e53e3e", background:"#fee2e2", borderRadius:999, padding:"3px 9px" }}>
-                                {lang==="ar" ? "خصم 50٪" : "50% OFF"}
                               </div>
                             </div>
                             <div style={{ fontSize:14.5, color:t.text, lineHeight:1.9, fontFamily:"'Cairo',sans-serif", marginBottom:12 }}>
@@ -17345,8 +15024,8 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                               ))}
                             </div>
                           </div>
-                          <div style={{ ...cardStyle, marginTop:10, border:`1px solid ${selectedCvService.price === 20 ? "#c8960c55" : "#7c3aed55"}`, background:selectedCvService.price === 20 ? "rgba(200,150,12,0.12)" : "rgba(124,58,237,0.12)" }}>
-                            <div style={{ fontSize:14.2, fontWeight:900, color:selectedCvService.price === 20 ? "#9a7306" : "#6b21a8", marginBottom:6, fontFamily:"'Cairo',sans-serif" }}>
+                          <div style={{ ...cardStyle, marginTop:10, border:`1px solid ${t.primary}`, background:t.primarySoft }}>
+                            <div style={{ fontSize:14.2, fontWeight:900, color:t.primary, marginBottom:6, fontFamily:"'Cairo',sans-serif" }}>
                               {lang === "ar" ? "سياسة الاسترداد" : "Refund Policy"}
                             </div>
                             <div style={{ fontSize:13.6, color:t.text, lineHeight:1.9, fontFamily:"'Cairo',sans-serif", whiteSpace:"pre-line" }}>
@@ -17364,7 +15043,6 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                           dark={dark}
                           selectedCountry={"المملكة العربية السعودية"}
                           selectedCity={cvData.location || (lang==="ar" ? "الرياض" : "Riyadh")}
-                          selectedNationality={selectedNationality}
                           isAdminUser={isAdminUser}
                           canManageServiceReviews={canManageOrderReviews}
                           storageKey={`cvPaidOrders-${selectedCvService.key}`}
@@ -17432,10 +15110,10 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
           <div style={{ padding: "72px 0 20px" }}>
             {(() => {
               const settingsShell = {
-                background: "linear-gradient(145deg, #2c4f95 0%, #1f3f7a 55%, #16305f 100%)",
-                border: `1px solid ${t.gold}2e`,
-                boxShadow: `0 14px 28px rgba(6,24,64,0.22), inset 0 1px 0 rgba(255,255,255,0.10), 0 0 16px ${t.gold}14`,
-                borderRadius: 18,
+                background: t.cardGradient,
+                border: "1px solid #cbd5e1",
+                boxShadow: "0 4px 14px rgba(15,23,42,0.06)",
+                borderRadius: 8,
                 padding: isCompactPhone ? "10px 10px" : "12px 14px",
                 minHeight: 70,
                 position: "relative",
@@ -17444,14 +15122,14 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
               const settingsShellAfter = {
                 position: "absolute",
                 inset: 0,
-                borderRadius: 18,
+                borderRadius: 8,
                 background: "linear-gradient(135deg, rgba(255,255,255,0.08), transparent 38%, transparent 65%, rgba(255,255,255,0.03))",
                 pointerEvents: "none",
               };
               const sectionTitle = {
-                fontSize: isCompactPhone ? 10 : 11,
+                fontSize: isCompactPhone ? 12 : 13,
                 fontWeight: 900,
-                color: "#ffffff",
+                color: t.text,
                 fontFamily: "'Cairo',sans-serif",
                 display: "flex",
                 alignItems: "center",
@@ -17464,13 +15142,11 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                 flex: 1,
                 minHeight: 34,
                 borderRadius: 10,
-                border: active ? `1.5px solid ${t.gold}` : "1px solid rgba(255,255,255,0.08)",
-                background: active
-                  ? `linear-gradient(145deg, ${t.gold}33, ${t.gold}1a)`
-                  : "linear-gradient(145deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03))",
-                color: active ? t.gold : "#ffffff",
+                border: active ? "1.5px solid #0f766e" : "1px solid #cbd5e1",
+                background: active ? t.primarySoft : t.cardBg,
+                color: active ? t.primary : t.subText,
                 fontWeight: 800,
-                fontSize: isCompactPhone ? 10 : 11,
+                fontSize: isCompactPhone ? 12 : 13,
                 fontFamily: "'Cairo',sans-serif",
                 display: "flex",
                 alignItems: "center",
@@ -17478,7 +15154,7 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                 gap: 6,
                 cursor: "pointer",
                 position: "relative",
-                boxShadow: active ? `0 0 0 2px ${t.gold}22, inset 0 1px 0 rgba(255,255,255,0.12)` : "inset 0 1px 0 rgba(255,255,255,0.05)",
+                boxShadow: active ? "0 0 0 2px rgba(15,118,110,0.1)" : "none",
               });
               const tileStyle = {
                 display: "flex",
@@ -17488,11 +15164,11 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                 gap: 6,
                 width: "100%",
                 minHeight: isCompactPhone ? 80 : 95,
-                borderRadius: 18,
+                borderRadius: 8,
                 padding: "10px 8px",
-                border: `1px solid ${t.gold}2e`,
-                background: "linear-gradient(145deg, #2c4f95 0%, #1f3f7a 55%, #16305f 100%)",
-                boxShadow: `0 8px 18px rgba(6,24,64,0.18), inset 0 1px 0 rgba(255,255,255,0.08), 0 0 16px ${t.gold}14`,
+                border: "1px solid #cbd5e1",
+                background: t.cardGradient,
+                boxShadow: "0 3px 12px rgba(15,23,42,0.05)",
                 textDecoration: "none",
                 cursor: "pointer",
                 textAlign: "center",
@@ -17504,31 +15180,31 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                 height: 34,
                 borderRadius: 10,
                 background: bg,
-                border: "1px solid rgba(255,255,255,0.10)",
+                border: "1px solid #dbe4ea",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 flexShrink: 0,
-                boxShadow: "inset 0 1px 0 rgba(255,255,255,0.12), 0 3px 10px rgba(0,0,0,0.18)",
+                boxShadow: "none",
               });
               const settingsActionTiles = [
-                { icon: "❤️", iconBg: "linear-gradient(145deg,#3d63b8,#27447f)", label: lang === "ar" ? "المفضلة" : "Favorites", desc: "", action: () => setFavoritesPanelOpen(true) },
-                { icon: "📦", iconBg: "linear-gradient(145deg,#3d63b8,#27447f)", label: lang === "ar" ? "تتبع الطلبات" : "Track Orders", desc: "", action: () => setOrderTrackingPanelOpen(true) },
-                { icon: "💬", iconBg: "linear-gradient(145deg,#25d366,#128c4a)", label: lang === "ar" ? "الدعم المباشر" : "Live Support", desc: "", action: () => setSupportPanelOpen(true) },
-                { icon: "🎁", iconBg: "linear-gradient(145deg,#a855f7,#6d28d9)", label: lang === "ar" ? "الإحالة والمكافآت" : "Referrals & Rewards", desc: "", action: () => setReferralPanelOpen(true) },
-                { icon: "🔔", iconBg: "linear-gradient(145deg,#f59e0b,#b45309)", label: lang === "ar" ? "الإشعارات" : "Notifications", desc: "", badge: unseenNotificationsCount, action: () => { setNotificationsPanelOpen(true); markAllNotificationsSeen(); } },
-                { icon: "⭐", iconBg: "linear-gradient(145deg,#3d63b8,#27447f)", label: tx.settingsRate, desc: "", href: PLAY_STORE_URL },
-                { icon: "🔄", iconBg: "linear-gradient(145deg,#3d63b8,#27447f)", label: tx.settingsUpdate, desc: "", href: PLAY_STORE_URL },
-                { icon: "🔒", iconBg: "linear-gradient(145deg,#3d63b8,#27447f)", label: tx.settingsPrivacy, desc: "", action: () => setPrivacyPolicyOpen(true) },
-                { icon: "📧", iconBg: "linear-gradient(145deg,#3d63b8,#27447f)", label: tx.settingsSupport, desc: "", href: "mailto:walidghazal46@gmail.com?subject=دعم فني - تطبيق مكاتب السفريات الموثوقة" },
-                { icon: "in", iconBg: "linear-gradient(145deg,#1e6db9,#0d4d96)", label: "LinkedIn", desc: "", href: LINKEDIN, iconStyle: { fontFamily: "sans-serif", fontWeight: 900, fontSize: 16 } },
-                { icon: "▶", iconBg: "linear-gradient(145deg,#ff3b30,#c81512)", label: "YouTube", desc: "", href: YOUTUBE, iconStyle: { fontSize: 16 } },
+                { icon: "❤️", iconBg: t.infoSoft, label: lang === "ar" ? "المفضلة" : "Favorites", desc: "", action: () => setFavoritesPanelOpen(true) },
+                { icon: "📦", iconBg: t.infoSoft, label: lang === "ar" ? "تتبع الطلبات" : "Track Orders", desc: "", action: () => setOrderTrackingPanelOpen(true) },
+                { icon: "💬", iconBg: t.successSoft, label: lang === "ar" ? "الدعم المباشر" : "Live Support", desc: "", action: () => setSupportPanelOpen(true) },
+                { icon: "🎁", iconBg: t.accentSoft, label: lang === "ar" ? "الإحالة والمكافآت" : "Referrals & Rewards", desc: "", action: () => setReferralPanelOpen(true) },
+                { icon: "🔔", iconBg: t.warningSoft, label: lang === "ar" ? "الإشعارات" : "Notifications", desc: "", badge: unseenNotificationsCount, action: () => { setNotificationsPanelOpen(true); markAllNotificationsSeen(); } },
+                { icon: "⭐", iconBg: t.infoSoft, label: tx.settingsRate, desc: "", href: PLAY_STORE_URL },
+                { icon: "🔄", iconBg: t.infoSoft, label: tx.settingsUpdate, desc: "", href: PLAY_STORE_URL },
+                { icon: "🔒", iconBg: t.infoSoft, label: tx.settingsPrivacy, desc: "", action: () => setPrivacyPolicyOpen(true) },
+                { icon: "📧", iconBg: t.infoSoft, label: tx.settingsSupport, desc: "", href: "mailto:walidghazal46@gmail.com?subject=دعم فني - تطبيق مكاتب السفريات الموثوقة" },
+                { icon: "in", iconBg: t.infoSoft, label: "LinkedIn", desc: "", href: LINKEDIN, iconStyle: { fontFamily: "sans-serif", fontWeight: 900, fontSize: 16 } },
+                { icon: "▶", iconBg: t.dangerSoft, label: "YouTube", desc: "", href: YOUTUBE, iconStyle: { fontSize: 16 } },
               ];
               const accountTiles = !!authPreviewUser
                 ? [
                     {
                       icon: "👤",
-                      iconBg: "linear-gradient(145deg,#3d63b8,#27447f)",
+                      iconBg: t.infoSoft,
                       label: lang === "ar" ? "الحساب" : "Account",
                       desc: "",
                       action: () => {
@@ -17538,25 +15214,11 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                         setAccountPanelOpen(true);
                       },
                     },
-                    {
-                      icon: "📖",
-                      iconBg: "linear-gradient(145deg,#3d63b8,#27447f)",
-                      label: lang === "ar" ? "شرح الاستخدام" : "How to use",
-                      desc: "",
-                      action: () => setUsageGuideOpen(true),
-                    },
                   ]
                 : [
-                    {
-                      icon: "📖",
-                      iconBg: "linear-gradient(145deg,#3d63b8,#27447f)",
-                      label: lang === "ar" ? "شرح الاستخدام" : "How to use",
-                      desc: "",
-                      action: () => setUsageGuideOpen(true),
-                    },
                     ...(isGuestUser ? [{
                       icon: "🔐",
-                      iconBg: "linear-gradient(145deg,#5b2232,#7f1d1d)",
+                      iconBg: t.infoSoft,
                       label: lang === "ar" ? "الحساب" : "Account",
                       desc: "",
                       action: () => {
@@ -17572,14 +15234,14 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                 ? [
                     ...(isAdminUser ? [{
                       icon: "👑",
-                      iconBg: "linear-gradient(145deg,#3d63b8,#27447f)",
+                      iconBg: t.infoSoft,
                       label: lang === "ar" ? "حساب الأدمن" : "Admin Account",
                       desc: "",
                       action: openAdminSecurityModal,
                     }] : []),
                     {
                       icon: "↪",
-                      iconBg: "linear-gradient(145deg,#3d63b8,#27447f)",
+                      iconBg: t.infoSoft,
                       label: lang === "ar" ? "تسجيل الخروج" : "Sign Out",
                       desc: "",
                       action: () => setSignOutConfirmOpen(true),
@@ -17588,10 +15250,10 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                 : [];
               const renderBigTile = (item, idx) => {
                 const content = (
-                  <div style={tileStyle}>
-                    <div style={{ position: "absolute", inset: 0, borderRadius: 18, background: "linear-gradient(135deg, rgba(255,255,255,0.06), transparent 44%, transparent 66%, rgba(255,255,255,0.025))", pointerEvents: "none" }} />
+                  <div className="ios-settings-tile" style={tileStyle}>
+                    <div style={{ position: "absolute", inset: 0, borderRadius: 8, background: "linear-gradient(135deg, rgba(255,255,255,0.06), transparent 44%, transparent 66%, rgba(255,255,255,0.025))", pointerEvents: "none" }} />
                     <div style={{ ...tileIconWrap(item.iconBg), position: "relative", zIndex: 1 }}>
-                      <span style={{ color: "#ffffff", ...((item.iconStyle) || { fontSize: 16 }) }}>{item.icon}</span>
+                      <span style={{ color: t.text, ...((item.iconStyle) || { fontSize: 16 }) }}>{item.icon}</span>
                       {!!item.badge && (
                         <span style={{
                           position: "absolute",
@@ -17601,14 +15263,14 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                           height: 16,
                           borderRadius: 999,
                           background: "#ef4444",
-                          color: "#fff",
+                          color: t.onPrimary,
                           fontSize: 9,
                           fontWeight: 900,
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
                           padding: "0 3px",
-                          border: "1.5px solid rgba(11,31,74,0.9)",
+                          border: "1.5px solid #ffffff",
                           fontFamily: "'Cairo',sans-serif",
                         }}>
                           {item.badge > 9 ? "9+" : item.badge}
@@ -17616,7 +15278,7 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                       )}
                     </div>
                     <div style={{ minWidth: 0, position: "relative", zIndex: 1 }}>
-                      <div style={{ fontSize: isCompactPhone ? 10.5 : 11.5, fontWeight: 900, color: "#ffffff", fontFamily: "'Cairo',sans-serif", lineHeight: 1.2 }}>
+                      <div style={{ fontSize: isCompactPhone ? 13 : 14, fontWeight: 900, color: t.text, fontFamily: "'Cairo',sans-serif", lineHeight: 1.6 }}>
                         {item.label}
                       </div>
                     </div>
@@ -17855,7 +15517,7 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
               );
             })()}
 
-        <div style={{ textAlign: "center", marginTop: 16, color: t.subText, fontSize: 14.3, fontFamily: "'Cairo',sans-serif" }}>v1.0.0.26 — مكاتب السفريات الموثوقة</div>
+        <div style={{ textAlign: "center", marginTop: 16, color: t.subText, fontSize: 14.3, fontFamily: "'Cairo',sans-serif" }}>v1.0.0.27 — مكاتب السفريات الموثوقة</div>
 
         {/* ── روابط الموقع (footer nav) ── */}
         <div style={{ marginTop: 10, marginBottom: 4, padding: "10px 12px", borderRadius: 14, border: `1px solid ${t.border}`, background: dark ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.02)", display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "center", fontFamily: "'Cairo',sans-serif" }}>
@@ -17878,16 +15540,17 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
         </div>
 
             {/* ── إشعار هام ── */}
-            <div style={{ marginTop: 16, borderRadius: 24, border: `1px solid ${t.gold}2e`, background: "linear-gradient(145deg, #2c4f95 0%, #1f3f7a 55%, #16305f 100%)", boxShadow: `0 18px 36px rgba(6,24,64,0.22), inset 0 1px 0 rgba(255,255,255,0.08), 0 0 16px ${t.gold}14`, padding: "14px 16px" }}>
+            <div style={{ marginTop: 16, borderRadius: 8, border: "1px solid #cbd5e1", background: t.cardBg, boxShadow: "0 4px 14px rgba(15,23,42,0.06)", padding: "14px 16px" }}>
               <button
                 type="button"
                 onClick={() => setDiscNoticeOpen((prev) => !prev)}
+                aria-expanded={discNoticeOpen}
                 style={{
                   width: "100%",
-                  borderRadius: 18,
-                  border: `1px solid ${t.gold}26`,
-                  background: "linear-gradient(145deg, rgba(255,255,255,0.10), rgba(255,255,255,0.04))",
-                  color: "#ffffff",
+                  borderRadius: 8,
+                  border: "1px solid #b9ddd6",
+                  background: t.primarySoft,
+                  color: t.text,
                   padding: "10px 11px",
                   display: "flex",
                   alignItems: "center",
@@ -17900,27 +15563,28 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
               >
                 <span>⚠️ {tx.discTitle}</span>
                 <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-                  <span style={{ fontSize: 11, fontWeight: 800, color: "#ffffff" }}>{discNoticeOpen ? tx.discCollapse : tx.discExpand}</span>
+                  <span style={{ fontSize: 11, fontWeight: 800, color: t.text }}>{discNoticeOpen ? tx.discCollapse : tx.discExpand}</span>
                   <span style={{ fontSize: 14, lineHeight: 1 }}>{discNoticeOpen ? "▴" : "▾"}</span>
                 </span>
               </button>
 
               {discNoticeOpen && (
                 <>
-                  <div style={{ fontSize: 12, color: "#ffffff", lineHeight: 1.8, fontFamily: "'Cairo',sans-serif", marginTop: 8, marginBottom: 4 }}>{tx.discBody}</div>
-                  <div style={{ fontSize: 11, color: "rgba(255,255,255,0.92)", lineHeight: 1.8, fontFamily: "'Cairo',sans-serif", marginBottom: 6 }}>{tx.discSub}</div>
-                  <div style={{ fontSize: 10, color: "rgba(255,255,255,0.82)", fontFamily: "sans-serif", lineHeight: 1.6 }}>{tx.discEn}</div>
-                  <div style={{ marginTop: 10, fontSize: 11, fontWeight: 800, color: "#ffffff", fontFamily: "'Cairo',sans-serif" }}>{tx.discSourcesTitle}</div>
+                  <div style={{ fontSize: 12, color: t.text, lineHeight: 1.8, fontFamily: "'Cairo',sans-serif", marginTop: 8, marginBottom: 4 }}>{tx.discBody}</div>
+                  <div style={{ fontSize: 11, color: t.subText, lineHeight: 1.8, fontFamily: "'Cairo',sans-serif", marginBottom: 6 }}>{tx.discSub}</div>
+                  <div style={{ fontSize: 10, color: t.subText, fontFamily: "sans-serif", lineHeight: 1.6 }}>{tx.discEn}</div>
+                  <div style={{ marginTop: 10, fontSize: 11, fontWeight: 800, color: t.text, fontFamily: "'Cairo',sans-serif" }}>{tx.discSourcesTitle}</div>
                   <button
                     type="button"
                     onClick={() => setDiscSourcesOpen((prev) => !prev)}
+                    aria-expanded={discSourcesOpen}
                     style={{
                       width: "100%",
                       marginTop: 6,
-                      borderRadius: 10,
-                      border: `1px solid ${t.gold}33`,
-                      background: dark ? "rgba(255,255,255,0.04)" : "rgba(255,255,255,0.86)",
-                      color: t.gold,
+                      borderRadius: 8,
+                      border: "1px solid #cbd5e1",
+                      background: t.cardBg,
+                      color: t.primary,
                       padding: "9px 10px",
                       display: "flex",
                       alignItems: "center",
@@ -17938,9 +15602,9 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                     <div
                       style={{
                         marginTop: 6,
-                        borderRadius: 12,
-                        border: `1px solid ${t.gold}30`,
-                        background: dark ? "rgba(255,255,255,0.03)" : "rgba(255,255,255,0.75)",
+                        borderRadius: 8,
+                        border: "1px solid #cbd5e1",
+                        background: t.cardBg,
                         padding: "10px 10px 8px",
                       }}
                     >
@@ -17949,7 +15613,7 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                           <div
                             key={source.url}
                             style={{
-                              borderBottom: `1px dashed ${t.gold}22`,
+                              borderBottom: "1px dashed #cbd5e1",
                               paddingBottom: 7,
                             }}
                           >
@@ -17963,7 +15627,7 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                               style={{
                                 fontSize: 10,
                                 fontFamily: "sans-serif",
-                                color: dark ? "#93c5fd" : "#1d4ed8",
+                                color: t.info,
                                 textDecoration: "none",
                                 wordBreak: "break-all",
                               }}
@@ -18018,25 +15682,42 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
         </button>
       )}
 
-      {nationalityConfirmToast && (
-        <div style={{ position: "fixed", inset: 0, zIndex: 9997, display: "flex", alignItems: "center", justifyContent: "center", padding: 24, pointerEvents: "none" }}>
-          <div style={{
-            width: "100%", maxWidth: 340, borderRadius: 24, padding: "20px 22px",
-            background: dark ? "linear-gradient(135deg,rgba(20,83,45,0.97),rgba(21,128,61,0.97))" : "linear-gradient(135deg,#ecfdf5,#dcfce7)",
-            border: dark ? "1px solid rgba(34,197,94,0.45)" : "1px solid rgba(22,163,74,0.3)",
-            boxShadow: dark ? "0 0 28px rgba(34,197,94,0.28), 0 18px 42px rgba(0,0,0,0.3)" : "0 0 22px rgba(34,197,94,0.2), 0 18px 42px rgba(0,0,0,0.14)",
-            textAlign: "center", fontFamily: "'Cairo',sans-serif",
-            animation: "fadeSlideUp 0.22s ease-out both",
-          }}>
-            <div style={{ fontSize: 32, marginBottom: 8 }}>✅</div>
-            <div style={{ fontSize: 14, fontWeight: 900, color: dark ? "#86efac" : "#15803d", marginBottom: 4 }}>
-              {lang === "ar" ? "تم تأكيد الجنسية" : "Nationality Confirmed"}
-            </div>
-            <div style={{ fontSize: 12, fontWeight: 800, color: dark ? "#bbf7d0" : "#166534" }}>
-              {nationalityConfirmToast}
-            </div>
-          </div>
-        </div>
+
+      {isGuestUser && !authPreviewOpen && (
+        <button
+          type="button"
+          className="floating-login-button"
+          onClick={() => {
+            setModal(null);
+            resetAuthPreviewForm();
+            clearAuthPreviewFeedback();
+            setGuestMode(false);
+            setAuthPreviewMode("login");
+            setAuthPreviewOpen(true);
+          }}
+          style={{
+            position: "fixed",
+            bottom: "calc(88px + env(safe-area-inset-bottom, 0px))",
+            left: isNativePlatform ? 20 : 74,
+            minHeight: 44,
+            minWidth: 128,
+            maxWidth: "calc(100vw - 94px)",
+            padding: "10px 14px",
+            borderRadius: 8,
+            border: `1px solid ${t.primaryBorder}`,
+            background: t.primaryGradient,
+            color: t.onPrimary,
+            fontSize: 13,
+            fontWeight: 800,
+            fontFamily: "'Cairo',sans-serif",
+            lineHeight: 1.6,
+            boxShadow: t.shadowCard,
+            zIndex: 199,
+            cursor: "pointer",
+          }}
+        >
+          {lang === "ar" ? "تسجيل الدخول" : "Sign In"}
+        </button>
       )}
 
       {providerPortalGuestNotice && (
@@ -18081,12 +15762,10 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
           left: 0,
           right: 0,
           zIndex: 200,
-          background: dark
-            ? "rgba(4,10,22,0.92)"
-            : "rgba(255,255,255,0.92)",
+          background: t.navBg,
           backdropFilter: "blur(24px) saturate(1.8)",
           WebkitBackdropFilter: "blur(24px) saturate(1.8)",
-          borderTop: `1px solid ${dark ? "rgba(130,160,220,0.1)" : "rgba(30,64,175,0.07)"}`,
+          borderTop: `1px solid ${t.border}`,
           display: "flex",
           alignItems: "stretch",
           paddingBottom: "env(safe-area-inset-bottom, 0px)",
@@ -18099,7 +15778,7 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
           {
             key: "home", label: tx.navHome,
             icon: (active) => (
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={active ? "#ffffff" : (dark ? "rgba(255,255,255,0.45)" : "rgba(30,64,175,0.4)")} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={active ? t.primary : t.subText} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9.5z"/>
                 <path d="M9 21V12h6v9"/>
               </svg>
@@ -18108,7 +15787,7 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
           {
             key: "study", label: tx.navStudy,
             icon: (active) => (
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={active ? "#ffffff" : (dark ? "rgba(255,255,255,0.45)" : "rgba(30,64,175,0.4)")} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={active ? t.primary : t.subText} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 4 3 8.5 12 13l9-4.5L12 4Z"/>
                 <path d="M7 11.2V15.5C7 16.7 9.2 18 12 18s5-1.3 5-2.5v-4.3"/>
                 <path d="M21 9v6"/>
@@ -18119,7 +15798,7 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
           {
             key: "cv", label: tx.navCV,
             icon: (active) => (
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={active ? "#ffffff" : (dark ? "rgba(255,255,255,0.45)" : "rgba(30,64,175,0.4)")} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={active ? t.primary : t.subText} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                 <rect x="4" y="2" width="16" height="20" rx="2"/>
                 <line x1="8" y1="8" x2="16" y2="8"/>
                 <line x1="8" y1="12" x2="16" y2="12"/>
@@ -18130,7 +15809,7 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
           {
             key: "settings", label: tx.navSettings,
             icon: (active) => (
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={active ? "#ffffff" : (dark ? "rgba(255,255,255,0.45)" : "rgba(30,64,175,0.4)")} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={active ? t.primary : t.subText} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                 <circle cx="12" cy="12" r="3"/>
                 <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
               </svg>
@@ -18142,6 +15821,7 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
             <button
               key={tab.key}
               className="nav-tab-item"
+              aria-current={active ? "page" : undefined}
               onClick={() => handleBottomNavPress(tab.key)}
               style={{
                 flex: 1,
@@ -18170,8 +15850,8 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                     width: "56%",
                     height: 3,
                     borderRadius: "0 0 6px 6px",
-                    background: "linear-gradient(90deg, #1e3a8a, #0d1b52)",
-                    boxShadow: "0 0 10px rgba(13,27,82,0.6)",
+                    background: t.primaryGradient,
+                    boxShadow: "none",
                   }}
                 />
               )}
@@ -18180,9 +15860,9 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                 <div style={{
                   position: "absolute",
                   inset: "4px 8px",
-                  borderRadius: 12,
-                  background: "linear-gradient(145deg, #0d1b52, #0a1640)",
-                  boxShadow: "0 4px 16px rgba(10,22,70,0.35)",
+                  borderRadius: 8,
+                  background: t.primaryGradient,
+                  boxShadow: t.shadowCard,
                   pointerEvents: "none",
                 }} />
               )}
@@ -18198,11 +15878,11 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                 {tab.icon(active)}
               </span>
               <span style={{
-                fontSize: 9,
+                fontSize: 11,
                 fontWeight: active ? 800 : 500,
-                color: active ? "#ffffff" : t.subText,
+                color: active ? t.primary : t.subText,
                 transition: "color 0.25s ease, font-weight 0.25s ease",
-                letterSpacing: active ? 0.2 : 0,
+                letterSpacing: 0,
                 position: "relative",
                 zIndex: 1,
               }}>
@@ -18363,64 +16043,6 @@ const InfoRow = ({ label, value, color }) => (
   </div>
 );
 
-const themes = {
-  dark: {
-    bg: "#050d1a",
-    headerBg: "rgba(5,13,26,0.82)",
-    cardBg: "rgba(255,255,255,0.045)",
-    cardGlass: "rgba(255,255,255,0.055)",
-    inputBg: "rgba(255,255,255,0.07)",
-    btnBg: "rgba(212,175,55,0.14)",
-    navBg: "rgba(4,10,22,0.88)",
-    text: "#e8edf5",
-    subText: "rgba(232,237,245,0.5)",
-    border: "rgba(130,160,220,0.14)",
-    borderGold: "rgba(212,175,55,0.22)",
-    gold: "#f0c040",
-    goldDim: "#c8960a",
-    primary: "#3b82f6",
-    primaryDark: "#1d4ed8",
-    emerald: "#10b981",
-    purple: "#8b5cf6",
-    danger: "#f87171",
-    success: "#4ade80",
-    warning: "#fb923c",
-    shadowCard: "0 8px 32px rgba(0,0,0,0.35), 0 2px 8px rgba(0,0,0,0.2)",
-    shadowGold: "0 0 24px rgba(212,175,55,0.25), 0 0 48px rgba(212,175,55,0.1)",
-    glowBlue: "0 0 20px rgba(59,130,246,0.3)",
-    headerGradient: "linear-gradient(180deg, rgba(5,13,26,0.95) 0%, rgba(7,20,40,0.9) 100%)",
-    bgGradient: "linear-gradient(160deg, #050d1a 0%, #071428 50%, #050d1a 100%)",
-    sectionGlow: "0 0 40px rgba(26,86,219,0.08), 0 0 80px rgba(124,58,237,0.06)",
-  },
-  light: {
-    bg: "#f0f4ff",
-    headerBg: "rgba(255,255,255,0.88)",
-    cardBg: "#ffffff",
-    cardGlass: "rgba(255,255,255,0.85)",
-    inputBg: "#f4f7ff",
-    btnBg: "rgba(212,175,55,0.1)",
-    navBg: "rgba(255,255,255,0.92)",
-    text: "#0f1b3a",
-    subText: "#4a6080",
-    border: "rgba(30,64,175,0.1)",
-    borderGold: "rgba(184,134,11,0.25)",
-    gold: "#c8960a",
-    goldDim: "#a07808",
-    primary: "#1a56db",
-    primaryDark: "#1e40af",
-    emerald: "#059669",
-    purple: "#7c3aed",
-    danger: "#dc2626",
-    success: "#16a34a",
-    warning: "#d97706",
-    shadowCard: "0 4px 24px rgba(15,27,58,0.08), 0 1px 4px rgba(15,27,58,0.05)",
-    shadowGold: "0 0 20px rgba(184,134,11,0.2), 0 0 40px rgba(184,134,11,0.08)",
-    glowBlue: "0 0 20px rgba(26,86,219,0.18)",
-    headerGradient: "linear-gradient(180deg, rgba(255,255,255,0.96) 0%, rgba(248,250,255,0.92) 100%)",
-    bgGradient: "linear-gradient(160deg, #eef2ff 0%, #f0f4ff 50%, #e8eeff 100%)",
-    sectionGlow: "0 0 40px rgba(26,86,219,0.05), 0 0 80px rgba(124,58,237,0.03)",
-  },
-};
 
 const styles = {
   root: {
@@ -18506,7 +16128,7 @@ const styles = {
     flexShrink: 0,
   },
   logoTitle: { fontSize: 14, fontWeight: 800, lineHeight: 1.2 },
-  logoSub: { fontSize: 9, letterSpacing: 1.2, fontWeight: 500, opacity: 0.8 },
+  logoSub: { fontSize: 11, letterSpacing: 1.2, fontWeight: 500, opacity: 0.8 },
   countryBar: { display: "flex", alignItems: "center", gap: 12, padding: "8px 16px", maxWidth: 700, margin: "0 auto" },
   countrySelect: { borderRadius: 12, padding: "6px 12px", fontSize: 13, fontFamily: "'Cairo', sans-serif", fontWeight: 600, cursor: "pointer", outline: "none", flex: 1 },
   main: {

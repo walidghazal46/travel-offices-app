@@ -1,0 +1,75 @@
+/* iOS-inspired presentation, without changing routes or native behavior. */
+.ios-interface main {
+  font-family: -apple-system, BlinkMacSystemFont, "Cairo", "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px));
+}
+.ios-interface main :is(button, input, select, textarea) {
+  font-family: inherit !important;
+  -webkit-tap-highlight-color: transparent;
+}
+.ios-interface main :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  border-radius: 12px !important;
+  font-size: 16px !important;
+  border-color: var(--app-border) !important;
+}
+.ios-interface main :is(input:not([type="checkbox"]):not([type="radio"]), select) {
+  min-height: 44px;
+}
+.ios-interface main button {
+  touch-action: manipulation;
+}
+.ios-interface .ios-country-tile,
+.ios-interface .ios-settings-tile,
+.ios-interface .cv-pricing-card {
+  border-radius: 16px !important;
+  border-color: var(--app-border) !important;
+  box-shadow: 0 2px 10px rgba(24, 55, 85, 0.06) !important;
+}
+.ios-interface .ios-country-tile[aria-pressed="true"] {
+  border-color: var(--app-primary) !important;
+}
+.ios-interface .ios-settings-tile {
+  min-height: 100px !important;
+}
+.ios-interface .ios-settings-tile > div:last-child > div {
+  font-weight: 700 !important;
+}
+.ios-interface .cv-pricing-card > div:last-child > div,
+.ios-interface .floating-login-button {
+  border-radius: 12px !important;
+  box-shadow: none !important;
+}
+.ios-interface .premium-nav {
+  border-top: 0.5px solid var(--app-border) !important;
+  box-shadow: 0 -1px 12px rgba(20, 40, 70, 0.04) !important;
+  backdrop-filter: blur(24px) saturate(1.5);
+  -webkit-backdrop-filter: blur(24px) saturate(1.5);
+}
+.ios-interface .premium-nav::before,
+.ios-interface .nav-active-indicator,
+.ios-interface .nav-active-background { display: none; }
+.ios-interface .nav-tab-item > div { display: none; }
+.ios-interface .nav-tab-item {
+  min-height: 58px;
+  padding: 8px 4px !important;
+  transform: none !important;
+}
+.ios-interface .nav-tab-item svg { filter: none; }
+.ios-interface .nav-tab-item:active { opacity: 0.65; }
+.ios-interface .nav-tab-item > span {
+  filter: none !important;
+}
+.ios-interface .floating-back-btn {
+  background: var(--app-card-bg) !important;
+  color: var(--app-primary) !important;
+  box-shadow: 0 2px 12px rgba(20, 40, 70, 0.1) !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ios-interface .ios-country-tile,
+  .ios-interface .ios-settings-tile {
+    transition: opacity 140ms ease !important;
+  }
+  .ios-interface .ios-country-tile:active,
+  .ios-interface .ios-settings-tile:active { opacity: 0.72; }
+}

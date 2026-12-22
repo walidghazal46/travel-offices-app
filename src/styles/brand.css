@@ -1,0 +1,90 @@
+/* Shared interaction styling. Surface colors are supplied by theme.js. */
+:root {
+  --navy-900: var(--app-bg, #f4f7f7);
+  --navy-800: var(--app-card-bg, #ffffff);
+  --navy-700: var(--app-surface-muted, #eef3f3);
+  --navy-600: var(--app-border, #d4dfe1);
+  --blue-600: var(--app-primary-solid, #155e68);
+  --blue-500: var(--app-primary-solid, #155e68);
+  --blue-400: var(--app-primary, #155e68);
+  --purple-600: var(--app-info, #245b91);
+  --purple-500: var(--app-info, #245b91);
+  --emerald-600: var(--app-success-solid, #187047);
+  --emerald-500: var(--app-success, #187047);
+  --gold-600: var(--app-accent-solid, #855d16);
+  --gold-500: var(--app-accent, #855d16);
+  --gold-400: var(--app-accent, #855d16);
+  --glass-white: var(--app-card-bg, #ffffff);
+  --glass-border: var(--app-border, #d4dfe1);
+  --shadow-glow-gold: var(--app-shadow-card);
+  --shadow-glow-blue: var(--app-shadow-card);
+  --shadow-glow-green: var(--app-shadow-card);
+}
+html {
+  background: var(--app-bg, #effbfc);
+  color-scheme: light;
+}
+html[data-theme="dark"] { color-scheme: dark; }
+body { margin: 0; background: var(--app-bg-gradient, #effbfc); }
+.app-root { color: var(--app-text); }
+.app-root, .app-root * { letter-spacing: 0 !important; }
+.app-root :is(button, a, input, select, textarea):focus-visible {
+  outline: 3px solid var(--app-primary);
+  outline-offset: 3px;
+}
+.app-root :is(input, textarea)::placeholder { color: var(--app-sub-text); opacity: 1; }
+.auth-preview input::placeholder,
+.app-root .auth-preview input::placeholder { color: rgba(255,255,255,0.72); opacity: 1; }
+.auth-preview :is(button, input):focus-visible {
+  outline: 2px solid #e7c55b;
+  outline-offset: 3px;
+}
+.app-root :is(input, textarea, select) { caret-color: var(--app-primary); }
+.app-root :is(button, a)[aria-disabled="true"],
+.app-root button:disabled { cursor: not-allowed; }
+.app-root ::selection { background: var(--app-primary-soft); color: var(--app-text); }
+.premium-nav::before { background: var(--app-border); }
+.premium-nav .nav-active-indicator { animation: none; }
+.app-root .cv-pricing-card { border-radius: 8px !important; }
+.app-root .cv-pricing-card::before,
+.app-root .cv-pricing-card::after { display: none; }
+.app-root .cv-pricing-card:hover,
+.app-root .cv-pricing-card:focus-visible {
+  transform: translateY(-2px) !important;
+  box-shadow: var(--app-shadow-card) !important;
+}
+.app-root .cv-pricing-card:active { transform: none !important; }
+.app-root .cv-pricing-card > div:first-child > span {
+  background: var(--app-accent-soft) !important;
+  color: var(--app-accent) !important;
+  border-color: var(--app-accent-border) !important;
+}
+.app-root .cv-pricing-card > div:nth-child(2) > div:first-child {
+  background: var(--app-primary-soft) !important;
+  border-color: var(--app-primary-border) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+}
+.app-root .landing-link-orb { box-shadow: none; background: var(--app-primary-soft); }
+.app-root .landing-link-orb::after { display: none; }
+.app-root .landing-link-orb-core { background: var(--app-card-bg); }
+.app-root :is(.premium-btn-primary, .premium-btn-gold) {
+  background: var(--app-primary-gradient) !important;
+  color: var(--app-on-primary) !important;
+  box-shadow: var(--app-shadow-card) !important;
+}
+.app-root .premium-btn-green {
+  background: var(--app-success-solid) !important;
+  color: var(--app-on-primary) !important;
+}
+.app-root .premium-input:focus {
+  border-color: var(--app-primary) !important;
+  box-shadow: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-root *, .app-root *::before, .app-root *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

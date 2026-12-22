@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import { getAppTheme } from '../../theme';
 import { Filesystem, Directory } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 import { Capacitor } from '@capacitor/core';
@@ -15,6 +16,7 @@ import {
   upsertAuthUserProfileInFirebase,
   grantOfficeReviewCoinsIfEligible,
   getCurrentAuthUser,
+  syncCvPackageStatsInFirebase,
 } from '../../firebase';
 import { EGYPT_BANKS_DATA, INTL_BANKS_DATA } from '../../data/paymentData';
 import { STATUS_STEPS_AR, STATUS_STEPS_EN, STATUS_STEP_KEYS } from '../../data/orderStatus';
@@ -44,6 +46,8 @@ import {
 } from '../../utils/reviewUtils';
 import { T } from '../../i18n/translations';
 import { NATIONALITY_DIAL_CODES } from '../../constants/index';
+import { SUPPORT_EMAIL as ADMIN_EMAIL } from '../../constants/index';
+import { generateCustomerRequestCode } from '../../utils/customerCode';
 
 const WHATSAPP = "201064463650";
 
@@ -160,12 +164,11 @@ export default function PaidServicesFlow({ services, lang, dark, selectedCountry
     [services, isAr]
   );
 
-  const t = dark
-    ? { bg:"#0a1628", cardBg:"rgba(255,255,255,0.04)", inputBg:"rgba(255,255,255,0.07)", border:"rgba(255,255,255,0.1)", text:"#ffffff", subText:"rgba(255,255,255,0.55)", gold:"#d4af37", goldBg:"rgba(212,175,55,0.12)" }
-    : { bg:"#f0f4ff", cardBg:"#ffffff", inputBg:"#f5f7ff", border:"rgba(0,0,0,0.09)", text:"#1a2340", subText:"#556080", gold:"#c8960c", goldBg:"rgba(212,175,55,0.1)" };
+  const t = getAppTheme(dark);
 
   const [screen, setScreen] = useState("list");
   const [selectedService, setSelectedService] = useState(null);
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const [existingOrders, setExistingOrders] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem(storageKey) || "[]").map(hydratePaidOrder);
@@ -226,6 +229,7 @@ export default function PaidServicesFlow({ services, lang, dark, selectedCountry
   const [adminServiceOrdersView, setAdminServiceOrdersView] = useState(null);
   const [adminSelectedServiceOrderId, setAdminSelectedServiceOrderId] = useState("");
   const lastBackRequestRef = useRef(backRequestToken);
+  const quickOrderPendingRef = useRef(false);
 
   const saveOrders = (orders) => {
     const normalized = (orders || []).map(hydratePaidOrder);
@@ -361,7 +365,7 @@ export default function PaidServicesFlow({ services, lang, dark, selectedCountry
   }, [isAdminUser, isAr]);
 
   const card = { borderRadius:16, padding:16, background:t.cardBg, border:`1px solid ${t.border}`, marginBottom:12 };
-  const goldGrad = `linear-gradient(135deg,${t.gold},#b8860b)`;
+  const goldGrad = t.primaryGradient;
   const btnStyle = (bg, color="#fff") => ({ width:"100%", padding:"13px", borderRadius:12, border:"none", background:bg, color, fontSize:14, fontWeight:700, cursor:"pointer", fontFamily:"'Cairo',sans-serif", boxShadow:"0 4px 14px rgba(0,0,0,0.12)", transition:"opacity .2s" });
   const inputStyle = { width:"100%", padding:"10px 12px", borderRadius:10, fontSize:13, border:`1px solid ${t.border}`, background:t.inputBg, color:t.text, fontFamily:"'Cairo',sans-serif", outline:"none", boxSizing:"border-box" };
   const labelStyle = { fontSize:11, fontWeight:700, color:t.subText, fontFamily:"'Cairo',sans-serif", marginBottom:4, display:"block" };
@@ -534,7 +538,7 @@ export default function PaidServicesFlow({ services, lang, dark, selectedCountry
   }, [googlePaySoonModalOpen]);
 
   const showRequestLimitNotice = useCallback((details = null) => {
-    const windowDays = Number(details?.windowDays) || 7;
+    const windowDays = Number(details?.windowDays) || 30;
     setRequestLimitNoticeTitle(isAr ? "تم الوصول إلى حد الطلبات" : "Request limit reached");
     setRequestLimitNotice(getRequestLimitMessage(windowDays, isAr));
   }, [isAr]);
@@ -572,6 +576,8 @@ export default function PaidServicesFlow({ services, lang, dark, selectedCountry
       features: [],
       serviceCategory: isCvPaidFlow ? "cv-quick-order" : "country-service-quick-order",
       quickOrder: true,
+      customerCode: generateCustomerRequestCode(),
+      termsAcceptedAt: now.toISOString(),
       userUid: authUser?.uid || "",
       receiptName: "",
       receiptAttached: false,
@@ -587,9 +593,11 @@ export default function PaidServicesFlow({ services, lang, dark, selectedCountry
       service: orderItem?.service || orderItem?.providedService || "",
       country: orderItem?.country || activeCountry || "",
       city: orderItem?.city || selectedCity || "",
+      customerCode: orderItem?.customerCode || "",
+      termsAccepted: !!orderItem?.termsAcceptedAt,
       isAr,
     });
-    window.open(url, "_blank", "noopener,noreferrer");
+    window.location.assign(url);
   }, [activeCountry, isAr, selectedCity]);
 
   const createQuickOrderForNewRequest = useCallback(async () => {
@@ -627,6 +635,15 @@ export default function PaidServicesFlow({ services, lang, dark, selectedCountry
       return syncedOrder;
     } catch (error) {
       console.error("Quick order Firebase save failed", error);
+      if (error?.code === "device-request-limit-exceeded" || error?.status === 429) {
+        setExistingOrders((prev) => {
+          const remaining = prev.filter((entry) => entry.serial !== serial);
+          try { localStorage.setItem(storageKey, JSON.stringify(remaining)); } catch {}
+          return remaining;
+        });
+        showRequestLimitNotice(error?.details);
+        return null;
+      }
       const failedOrder = hydratePaidOrder({
         ...quickOrder,
         firebaseSyncStatus: "failed",
@@ -640,7 +657,7 @@ export default function PaidServicesFlow({ services, lang, dark, selectedCountry
       setQuickOrderSyncNotice(isAr ? "تم حفظ الطلب محليًا، وتعذر رفعه إلى Firebase الآن." : "Saved locally, but Firebase sync failed for now.");
       return failedOrder;
     }
-  }, [buildQuickOrderRecord, existingOrders, isAr, storageKey]);
+  }, [buildQuickOrderRecord, existingOrders, isAr, showRequestLimitNotice, storageKey]);
 
   const serviceOrderMatches = useCallback((order, serviceItem) => {
     const serviceKey = String(serviceItem?.key || "").trim();
@@ -911,6 +928,7 @@ export default function PaidServicesFlow({ services, lang, dark, selectedCountry
   }, [currentOrder, isAr]);
 
   const openPaidNewRequest = useCallback(() => {
+    if (quickOrderPendingRef.current) return;
     if (isGuestUser) {
       setRequestLimitNoticeTitle(isAr ? "تنبيه" : "Notice");
       setRequestLimitNotice(
@@ -935,8 +953,14 @@ export default function PaidServicesFlow({ services, lang, dark, selectedCountry
       return;
     }
 
+    quickOrderPendingRef.current = true;
     void createQuickOrderForNewRequest().then((quickOrder) => {
-      shareOrderOnWhatsApp(quickOrder);
+      if (quickOrder) shareOrderOnWhatsApp(quickOrder);
+    }).catch((error) => {
+      console.error("Quick order creation failed", error);
+      setQuickOrderSyncNotice(isAr ? "تعذر إنشاء الطلب. حاول مرة أخرى." : "Unable to create the request. Please try again.");
+    }).finally(() => {
+      quickOrderPendingRef.current = false;
     });
 
     setStep(1);
@@ -959,6 +983,12 @@ export default function PaidServicesFlow({ services, lang, dark, selectedCountry
       return true;
     }
 
+    if (screen === "whatsappTerms") {
+      setScreen("list");
+      setSelectedService(null);
+      setTermsAccepted(false);
+      return true;
+    }
     if (screen === "existingOrNew") {
       setSelectedService(null);
       setScreen("list");
@@ -1441,6 +1471,26 @@ export default function PaidServicesFlow({ services, lang, dark, selectedCountry
   };
 
   // ── SCREEN: list ──────────────────────────────────────────────────────────
+  if (screen === "whatsappTerms") return (
+    <section dir={dir} role="dialog" aria-modal="true" aria-labelledby="service-terms-title" style={{ background:t.cardBg, color:t.text, border:`1px solid ${t.border}`, borderRadius:8, padding:20, fontFamily:"'Cairo',sans-serif" }}>
+      <h3 id="service-terms-title">{isAr ? "الموافقة على شروط الخدمة" : "Service terms"}</h3>
+      <p style={{ fontWeight:800 }}>{selectedService?.label}</p>
+      <p style={{ color:t.subText, lineHeight:1.9 }}>{isAr ? "راجع تفاصيل الخدمة وسياسة الاسترداد قبل الموافقة. سيتم إرفاق كود المتابعة ورقم الطلب برسالتك على واتساب." : "Review the service details and refund policy before accepting. Your WhatsApp message will include your customer code and request number."}</p>
+      <p style={{ lineHeight:1.9 }}>{isCvPaidFlow
+        ? (isAr ? "قبل بدء إرسال الوظائف: يُخصم دولار واحد للمصاريف الإدارية وإعداد السيرة الذاتية عند الإلغاء. بعد البدء: تُخصم الوظائف المنفذة بمعدل 1 دولار لكل وظيفة قبل رد المتبقي." : "Before job submissions begin, cancellation deducts $1 for administration and CV preparation. After submissions begin, completed applications are deducted at $1 each before refunding the remainder.")
+        : (isAr ? "المبلغ المدفوع لبدء تنفيذ الطلب وليس الأتعاب النهائية. تُحدد الأتعاب حسب تفاصيل الطلب عند التواصل. في حال عدم تنفيذ الخدمة أو رفض استكمالها يتم استرداد 50٪ من المبلغ المدفوع." : "Payment starts the request and is not the final service fee. Final fees depend on the request. If the service is not executed or you decline to continue, 50% of the paid amount is refunded.")}</p>
+      <a href="https://trustedoffices.org/terms.html" target="_blank" rel="noopener noreferrer" style={{ color:t.gold }}>{isAr ? "الشروط والأحكام" : "Terms and conditions"}</a>
+      <label style={{ display:"flex", alignItems:"center", gap:10, margin:"20px 0", lineHeight:1.8 }}>
+        <input type="checkbox" checked={termsAccepted} onChange={(event) => setTermsAccepted(event.target.checked)} />
+        {isAr ? "قرأت وأوافق على شروط الخدمة وسياسة الاسترداد" : "I have read and accept the service terms and refund policy"}
+      </label>
+      <div style={{ display:"flex", gap:10, flexWrap:"wrap" }}>
+        <button disabled={!termsAccepted} onClick={() => { if (!termsAccepted) return; setScreen("existingOrNew"); openPaidNewRequest(); }} style={{ ...btnStyle(goldGrad), flex:1, opacity:termsAccepted ? 1 : 0.45 }}>{isAr ? "موافق، متابعة على واتساب" : "Agree and continue to WhatsApp"}</button>
+        <button onClick={() => { setTermsAccepted(false); setScreen("list"); }} style={{ ...btnStyle(t.inputBg,t.text), flex:1 }}>{isAr ? "إلغاء" : "Cancel"}</button>
+      </div>
+    </section>
+  );
+
   if (screen === "list") return (
     <div dir={dir} style={{ fontFamily:"'Cairo',sans-serif", color:t.text }}>
       <div style={{ ...card, padding: "12px 14px", background:`linear-gradient(135deg,${t.gold}16,${t.gold}07)`, border:`1px solid ${t.gold}30` }}>
@@ -1486,7 +1536,8 @@ export default function PaidServicesFlow({ services, lang, dark, selectedCountry
             <button onClick={() => {
                 if (srv.soon) return;
                 setSelectedService(srv);
-                setScreen("existingOrNew");
+                setTermsAccepted(false);
+                setScreen("whatsappTerms");
               }}
               style={{ display:"flex", flexDirection:"column", alignItems:isAr?"flex-start":"flex-start", gap:8, width:"100%", minHeight:isSaudi ? 118 : 132, padding:isSaudi ? "11px" : "12px", borderRadius:14, background:srv.soon ? `${t.gold}10` : t.cardBg, border:`1px solid ${srv.soon ? `${t.gold}55` : t.border}`, cursor:srv.soon ? "default" : "pointer", textAlign:isAr?"right":"left", fontFamily:"'Cairo',sans-serif", opacity:srv.soon ? 0.82 : 1 }}>
               <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", width:"100%", gap:8 }}>
@@ -1508,11 +1559,6 @@ export default function PaidServicesFlow({ services, lang, dark, selectedCountry
                 <span style={{ fontSize:9, color:t.subText }}>
                   {serviceStats.count ? `${serviceStats.avg} (${serviceStats.count})` : (isAr ? "بدون تقييمات بعد" : "No ratings yet")}
                 </span>
-              </div>
-              <div style={{ display:"flex", alignItems:"center", gap:6, marginTop:"auto", flexWrap:"wrap" }}>
-                <span style={{ fontSize:13, fontWeight:900, color:t.gold }}>${srv.price}</span>
-                <span style={{ fontSize:9, color:t.subText, textDecoration:"line-through" }}>${srv.originalPrice}</span>
-                <span style={{ fontSize:9, background:"#e53e3e", color:"#fff", borderRadius:999, padding:"2px 7px", fontWeight:700 }}>{isAr?"خصم 50٪":"50% OFF"}</span>
               </div>
             </button>
 
@@ -1875,7 +1921,7 @@ export default function PaidServicesFlow({ services, lang, dark, selectedCountry
           </div>
         </div>
       )}
-      <button onClick={openPaidNewRequest} style={{ ...btnStyle(goldGrad), marginBottom:12 }}>
+      <button onClick={() => { setTermsAccepted(false); setScreen("whatsappTerms"); }} style={{ ...btnStyle(goldGrad), marginBottom:12 }}>
         ➕ {isAr?"طلب جديد":"New Request"}
       </button>
       <div style={{ margin:"-4px 0 12px", textAlign:"center", color:t.subText, fontSize:11, fontWeight:800, lineHeight:1.7 }}>
@@ -2164,11 +2210,6 @@ export default function PaidServicesFlow({ services, lang, dark, selectedCountry
                 <div style={{ textAlign:"center" }}>
                   <div style={{ fontSize:32, fontWeight:900, color:t.gold, lineHeight:1 }}>${currentPrice}</div>
                   <div style={{ fontSize:10, color:"#22c55e", fontWeight:700 }}>{isAr?"السعر الحالي":"Current Price"}</div>
-                </div>
-                <div style={{ width:1, height:40, background:t.border }} />
-                <div style={{ textAlign:"center", opacity:0.6 }}>
-                  <div style={{ fontSize:20, fontWeight:700, color:t.subText, textDecoration:"line-through" }}>${originalPrice}</div>
-                  <div style={{ fontSize:10, background:"#e53e3e", color:"#fff", borderRadius:6, padding:"2px 6px", fontWeight:700 }}>{isAr?"خصم 50٪":"50% OFF"}</div>
                 </div>
               </div>
               <div style={{ fontSize:11, color:t.subText }}>{isAr?"الخدمة: ":"Service: "}<strong style={{ color:t.text }}>{selectedService?.label}</strong></div>

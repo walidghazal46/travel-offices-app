@@ -37,33 +37,6 @@ export const countriesData = [
     cities: ["أبوظبي", "دبي", "الشارقة", "عجمان", "رأس الخيمة", "الفجيرة", "أم القيوين"],
   },
   {
-    name: "الأردن", flag: "🇯🇴", flagImg: "https://flagcdn.com/w80/jo.png", isEgypt: false,
-    officialContacts: {
-      ministry: { name: "وزارة العمل الأردنية", nameEn: "Jordanian Ministry of Labour", phone: "+96265802666", website: "mol.gov.jo", hours: "الأحد - الخميس: 8:30ص - 3:30م", hoursEn: "Sun–Thu: 8:30AM–3:30PM", email: "-" },
-      embassy: { name: "سفارة مصر - عمّان", nameEn: "Egyptian Embassy – Amman", address: "عبدون - شارع محمد علي بدير - مبنى 7 - عمّان", phone: "+96265605175", website: "mfa.gov.eg", email: "emb.egypt.amman@gmail.com" },
-      emergency: [{ name: "الطوارئ الموحد", number: "911" }, { name: "الشرطة", number: "911" }, { name: "الدفاع المدني", number: "911" }],
-    },
-    cities: ["عمّان", "الزرقاء", "إربد", "العقبة", "السلط", "المفرق"],
-  },
-  {
-    name: "قطر", flag: "🇶🇦", flagImg: "https://flagcdn.com/w80/ae.png", isEgypt: false,
-    officialContacts: {
-      ministry: { name: "وزارة العمل القطرية", nameEn: "Qatari Ministry of Labor", phone: "16008", website: "mol.gov.qa", hours: "الأحد - الخميس: 7ص - 2م", hoursEn: "Sun–Thu: 7AM–2PM", email: "-" },
-      embassy: { name: "سفارة مصر - الدوحة", nameEn: "Egyptian Embassy – Doha", address: "المنطقة الدبلوماسية - الدفنة - الدوحة", phone: "+974 4483 2424", website: "mfa.gov.eg", email: "embassy.doha@mfa.gov.eg" },
-      emergency: [{ name: "الشرطة / الإسعاف / الإطفاء", number: "999" }],
-    },
-    cities: ["الدوحة", "الوكرة", "الخور", "الريان", "الشمال", "الشيحانية"],
-  },
-  {
-    name: "الكويت", flag: "🇰🇼", flagImg: "https://flagcdn.com/w80/qa.png", isEgypt: false,
-    officialContacts: {
-      ministry: { name: "وزارة العمل الكويتية", nameEn: "Kuwaiti Ministry of Labor", phone: "1884444", website: "msal.gov.kw", hours: "الأحد - الخميس: 7:30ص - 2م", hoursEn: "Sun–Thu: 7:30AM–2PM", email: "-" },
-      embassy: { name: "سفارة مصر - الكويت", nameEn: "Egyptian Embassy – Kuwait", address: "شارع الاستقلال - منطقة الدسمة - مجمع السفارات", phone: "+965 2519955", website: "kuwaitcity.egyptconsulates.org", email: "-" },
-      emergency: [{ name: "الطوارئ الموحد", number: "112" }, { name: "الشرطة", number: "112" }, { name: "الإسعاف", number: "112" }],
-    },
-    cities: ["مدينة الكويت", "حولي", "الفروانية", "الأحمدي", "الجهراء", "مبارك الكبير"],
-  },
-  {
     name: "البحرين", flag: "🇧🇭", flagImg: "https://flagcdn.com/w80/bh.png", isEgypt: false,
     officialContacts: {
       ministry: { name: "وزارة العمل البحرينية", nameEn: "Bahraini Ministry of Labor", phone: "17506055", website: "mol.gov.bh", hours: "الأحد - الخميس: 7ص - 3م", hoursEn: "Sun–Thu: 7AM–3PM", email: "-" },

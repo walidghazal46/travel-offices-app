@@ -46,11 +46,28 @@ android {
             debuggable true
         }
     }
-    sourceSets {
-        main {
-            assets.srcDirs += ['../../dist']
+}
+
+// Capacitor serves assets/public, not the root of the Android assets folder.
+def webDistDir = rootProject.file('../dist')
+def packagedWebDir = layout.projectDirectory.dir('src/main/assets/public')
+
+tasks.register('verifyWebDist') {
+    doLast {
+        if (!new File(webDistDir, 'index.html').isFile()) {
+            throw new GradleException('Missing dist/index.html. Build the web app before building Android.')
         }
     }
+}
+
+tasks.register('syncWebAssets', Sync) {
+    dependsOn 'verifyWebDist'
+    from webDistDir
+    into packagedWebDir
+}
+
+tasks.named('preBuild').configure {
+    dependsOn 'syncWebAssets'
 }
 
 repositories {

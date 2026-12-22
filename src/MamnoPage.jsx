@@ -1,4 +1,5 @@
 import React, { useState, useRef } from "react";
+import { getAppTheme } from "./theme";
 
 const CATS = [
   {
@@ -91,11 +92,8 @@ export default function MamnoPage({ onClose, dark }) {
 
   const toggle = (id) => setExpanded(p => ({ ...p, [id]: !p[id] }));
 
-  const bg = dark ? "#0a0a0a" : "#fdfcfc";
-  const cardBg = dark ? "#1a1a1a" : "#ffffff";
-  const border = dark ? "rgba(239,68,68,0.15)" : "rgba(220,38,38,0.12)";
-  const textMain = dark ? "#f9fafb" : "#111827";
-  const textSub = dark ? "#9ca3af" : "#4b5563";
+  const theme = getAppTheme(dark);
+  const { bg, cardBg, border, text: textMain, subText: textSub } = theme;
 
   return (
     <div style={{
@@ -107,7 +105,7 @@ export default function MamnoPage({ onClose, dark }) {
     }}>
       {/* ── HERO ── */}
       <div style={{
-        background: "linear-gradient(135deg,#450a0a 0%,#7f1d1d 40%,#991b1b 100%)",
+        background: theme.primaryGradient,
         padding: "20px 16px 24px",
         position: "relative", overflow: "hidden",
       }}>
@@ -183,7 +181,7 @@ export default function MamnoPage({ onClose, dark }) {
             <div key={cat.id} style={{ background: cardBg, borderRadius: 14, marginBottom: 10, overflow: "hidden", border: `1px solid ${border}`, boxShadow: `0 2px 10px rgba(0,0,0,0.06)` }}>
               <button onClick={() => toggle(cat.id)} style={{
                 width: "100%", display: "flex", alignItems: "center", gap: 12,
-                padding: "12px 14px", background: "none", border: "none", cursor: "pointer",
+                padding: "12px 14px", border: "none", cursor: "pointer",
                 background: open ? (dark ? "rgba(220,38,38,0.1)" : cat.bg) : "transparent",
               }}>
                 <div style={{

@@ -8,13 +8,14 @@ import OfficeCard from "./OfficeCard";
 import SearchBar from "./SearchBar";
 import StudyAbroadOfficeDetail from "./StudyAbroadOfficeDetail";
 import styles from "../../styles/studyAbroad.module.css";
+import { getAppTheme } from "../../theme";
 
 const GOVERNORATES = ["القاهرة", "الجيزة", "الإسكندرية", "الدقهلية", "الشرقية", "الغربية"];
 const COUNTRIES = ["بريطانيا", "أمريكا", "كندا", "أستراليا", "ألمانيا", "فرنسا", "روسيا", "أوروبا"];
 const RATINGS = ["ممتاز", "جيد جداً", "جيد"];
 const OFFICES_PER_PAGE = 5;
 const FREE_OFFICES_PREVIEW_LIMIT = 2;
-const STUDY_INLINE_AD_FALLBACK_IMAGE_URL = "https://firebasestorage.googleapis.com/v0/b/travel-offices-90c53.firebasestorage.app/o/studyads%2FChatGPT%20Image%20Apr%2028%2C%202026%2C%2010_52_43%20AM.png?alt=media&token=6e14882b-8807-4c82-9461-41769058ce51";
+const STUDY_INLINE_AD_FALLBACK_IMAGE_URL = "";
 const STUDY_INLINE_AD_FALLBACK_LINK_URL = "https://wa.me/201064463650?text=%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%AD%D8%AC%D8%B2%20%D8%A7%D8%B9%D9%84%D8%A7%D9%86%20%D8%A8%D8%A7%D9%84%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D8%B5%D9%81%D8%AD%D8%A9%20%D9%85%D9%83%D8%A7%D8%AA%D8%A8%20%D8%A7%D9%84%D8%AF%D8%B1%D8%A7%D8%B3%D8%A9";
 
 function loadAdsenseClientScript() {
@@ -228,6 +229,7 @@ export default function StudyAbroadDirectory({
   resetSignal = 0,
 }) {
   const copy = COPY[lang] || COPY.ar;
+  const theme = getAppTheme(dark);
   const authUid = String(authUser?.uid || "").trim();
   const isAuthenticated = Boolean(authUid);
   const [offices, setOffices] = useState([]);
@@ -314,7 +316,12 @@ export default function StudyAbroadDirectory({
 
   useEffect(() => {
     const unsubscribe = subscribeStudyOfficesInlineAdFromFirebase((nextAd) => {
-      const hasRemoteImage = Boolean(String(nextAd?.imageUrl || "").trim());
+      const imageUrl = String(nextAd?.imageUrl || "").trim();
+      let isRemovedImage = false;
+      try {
+        isRemovedImage = decodeURIComponent(new URL(imageUrl).pathname).endsWith("/studyads/ChatGPT Image Apr 28, 2026, 10_52_43 AM.png");
+      } catch {}
+      const hasRemoteImage = Boolean(imageUrl) && !isRemovedImage;
       if (hasRemoteImage) {
         setStudyInlineAd(nextAd);
         return;
@@ -488,17 +495,17 @@ export default function StudyAbroadDirectory({
       className={styles.page}
       dir={lang === "ar" ? "rtl" : "ltr"}
       style={{
-        "--study-primary": dark ? "#3b82f6" : "#1E3A8A",
-        "--study-primary-dark": dark ? "#2563eb" : "#0f2460",
-        "--study-primary-light": dark ? "rgba(59,130,246,0.16)" : "#dbeafe",
-        "--study-accent": dark ? "#93c5fd" : "#1E3A8A",
-        "--study-bg": dark ? "#0b1220" : "#FAFAF7",
-        "--study-card-bg": dark ? "rgba(15,23,42,0.9)" : "#FFFFFF",
-        "--study-text": dark ? "#e5edf9" : "#1F2937",
-        "--study-text-muted": dark ? "rgba(226,232,240,0.72)" : "#6B7280",
-        "--study-border": dark ? "rgba(148,163,184,0.18)" : "#E5E7EB",
-        "--study-warning-bg": dark ? "rgba(245,158,11,0.14)" : "#FEF3C7",
-        "--study-warning-text": dark ? "#fde68a" : "#78350F",
+        "--study-primary": theme.primarySolid,
+        "--study-primary-dark": theme.primaryDark,
+        "--study-primary-light": theme.primarySoft,
+        "--study-accent": theme.primary,
+        "--study-bg": theme.bgGradient,
+        "--study-card-bg": theme.cardBg,
+        "--study-text": theme.text,
+        "--study-text-muted": theme.subText,
+        "--study-border": theme.border,
+        "--study-warning-bg": theme.warningSoft,
+        "--study-warning-text": theme.warning,
       }}
     >
       {selectedOffice ? (
@@ -548,16 +555,7 @@ export default function StudyAbroadDirectory({
           <div className={styles.lockedAccessCard}>
             <h3 className={styles.lockedAccessTitle}>{copy.guestAccessTitle}</h3>
             <p className={styles.lockedAccessMessage}>{copy.guestAccessMessage}</p>
-            <div className={styles.lockedAccessActions}>
-              <button type="button" className={styles.lockedAccessPrimaryBtn} onClick={() => requestStudyAuth("login")}>
-                {copy.login}
-              </button>
-              <button type="button" className={styles.lockedAccessSecondaryBtn} onClick={() => requestStudyAuth("signup")}>
-                {copy.signup}
-              </button>
-            </div>
           </div>
-          {isGuestUser ? renderStudyInlineAdCard(styles.lockedGuestAdCard) : null}
         </section>
       ) : null}
 

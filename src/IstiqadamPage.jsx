@@ -1,4 +1,5 @@
 import React, { useState, useRef } from "react";
+import { getAppTheme } from "./theme";
 
 const CATS = [
   {
@@ -137,11 +138,8 @@ export default function IstiqadamPage({ onClose, dark }) {
 
   const toggle = (id) => setExpanded(p => ({ ...p, [id]: !p[id] }));
 
-  const bg = dark ? "#0f172a" : "#f8fafc";
-  const cardBg = dark ? "#1e293b" : "#ffffff";
-  const border = dark ? "rgba(255,255,255,0.08)" : "rgba(30,64,175,0.10)";
-  const textMain = dark ? "#f1f5f9" : "#0f172a";
-  const textSub = dark ? "#94a3b8" : "#475569";
+  const theme = getAppTheme(dark);
+  const { bg, cardBg, border, text: textMain, subText: textSub } = theme;
 
   return (
     <div style={{
@@ -153,7 +151,7 @@ export default function IstiqadamPage({ onClose, dark }) {
     }}>
       {/* ── HERO ── */}
       <div style={{
-        background:"linear-gradient(135deg,#0d1f13 0%,#162a1d 40%,#1a4028 100%)",
+        background:theme.primaryGradient,
         padding:"20px 16px 24px",
         position:"relative", overflow:"hidden",
       }}>
@@ -244,7 +242,7 @@ export default function IstiqadamPage({ onClose, dark }) {
               {/* header */}
               <button onClick={()=>toggle(cat.id)} style={{
                 width:"100%", display:"flex", alignItems:"center", gap:12,
-                padding:"12px 14px", background:"none", border:"none", cursor:"pointer",
+                padding:"12px 14px", border:"none", cursor:"pointer",
                 borderBottom: open ? `2px solid ${cat.bg}` : "none",
                 background: open ? (dark ? "rgba(255,255,255,0.04)" : cat.bg) : "transparent",
               }}>

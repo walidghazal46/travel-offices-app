@@ -71,7 +71,6 @@ export const T = {
     settingsLangAr: "العربية",
     settingsLangEn: "English",
     egServices: [
-      { icon: "🥇", key: "travel-work-eg", label: "السفر والعمل بالخارج", subtitle: "عقود عمل – توثيق – فرص عمل – مراجعة أوراق – أخرى", subServices: ["عقود عمل", "توثيق", "فرص عمل", "مراجعة أوراق", "أخرى"] },
       { icon: "🥈", key: "visas-eg", label: "التأشيرات", subtitle: "سياحة – عمل – زيارة – متابعة – أخرى", subServices: ["سياحة", "عمل", "زيارة", "متابعة", "أخرى"] },
       { icon: "🥉", key: "docs-translation-eg", label: "التوثيق والترجمة", subtitle: "توثيق – ترجمة – مراجعة مستندات – أخرى", subServices: ["توثيق", "ترجمة", "مراجعة مستندات", "أخرى"] },
       { icon: "🏅", key: "work-problems-eg", label: "مشاكل العمل", subtitle: "رواتب – فصل – نزاعات – عقود – أخرى", subServices: ["رواتب", "فصل", "نزاعات", "عقود", "أخرى"] },
@@ -80,17 +79,14 @@ export const T = {
     ],
     countryServices: [
       { icon: "💼", key: "work-issues-sa", label: "مشاكل العمل", subtitle: "رواتب – فصل تعسفي – نقل كفالة – نزاعات", subServices: ["رواتب", "فصل تعسفي", "نقل كفالة", "نزاعات", "أخرى"] },
-      { icon: "🛂", key: "visas-residency-sa", label: "التأشيرات والإقامة", subtitle: "إصدار تأشيرة – تجديد إقامة – خروج وعودة – نقل كفالة", subServices: ["إصدار تأشيرة", "تجديد إقامة", "خروج وعودة", "نقل كفالة", "أخرى"] },
       { icon: "👨‍👩‍👧‍👦", key: "recruitment-sa", label: "الاستقدام", subtitle: "طلب عمالة – إصدار تأشيرات عمل – متابعة الطلب – استقدام أسرة", subServices: ["طلب عمالة", "إصدار تأشيرات عمل", "متابعة الطلب", "استقدام أسرة", "أخرى"] },
       { icon: "🏠", key: "family-visit-sa", label: "الزيارة العائلية", subtitle: "طلب زيارة – تمديد زيارة – تحويل إلى إقامة", subServices: ["طلب زيارة", "تمديد زيارة", "تحويل إلى إقامة", "أخرى"] },
-      { icon: "🧾", key: "insurance-sa", label: "التأمينات", subtitle: "تسجيل – مشاكل اشتراك – مستحقات", subServices: ["تسجيل", "مشاكل اشتراك", "مستحقات", "أخرى"] },
       { icon: "⚖️", key: "legal-consulting-sa", label: "الاستشارات القانونية", subtitle: "طلب محامي – استشارة قانونية – رفع قضية", subServices: ["طلب محامي", "استشارة قانونية", "رفع قضية", "أخرى"] },
     ],
     otherCountryServices: [
       { icon: "🏖️", label: "طلب تأشيرة سياحة" },
       { icon: "✈️", label: "طلب تأشيرة عمل" },
-      { icon: "📋", label: "طلب تأشيرة نظامية" },
-      { icon: "⚖️", label: "مطلوب محامي عمال" },
+      { icon: "⚖️", label: "استشارة قانونية" },
     ],
   },
   en: {
@@ -165,7 +161,6 @@ export const T = {
     settingsLangAr: "العربية",
     settingsLangEn: "English",
     egServices: [
-      { icon: "🥇", key: "travel-work-eg", label: "Travel & Work Abroad", subtitle: "Work contracts – Documentation – Job opportunities – Paper review – Other", subServices: ["Work contracts", "Documentation", "Job opportunities", "Paper review", "Other"] },
       { icon: "🥈", key: "visas-eg", label: "Visas", subtitle: "Tourism – Work – Visit – Follow-up – Other", subServices: ["Tourism", "Work", "Visit", "Follow-up", "Other"] },
       { icon: "🥉", key: "docs-translation-eg", label: "Documentation & Translation", subtitle: "Documentation – Translation – Document review – Other", subServices: ["Documentation", "Translation", "Document review", "Other"] },
       { icon: "🏅", key: "work-problems-eg", label: "Work Problems", subtitle: "Salaries – Dismissal – Disputes – Contracts – Other", subServices: ["Salaries", "Dismissal", "Disputes", "Contracts", "Other"] },
@@ -174,17 +169,14 @@ export const T = {
     ],
     countryServices: [
       { icon: "💼", key: "work-issues-sa", label: "Work Issues", subtitle: "Salaries – Unfair dismissal – Transfer sponsorship – Disputes", subServices: ["Salaries", "Unfair dismissal", "Transfer sponsorship", "Disputes", "Other"] },
-      { icon: "🛂", key: "visas-residency-sa", label: "Visas & Residency", subtitle: "Issue visa – Renew residency – Exit & return – Transfer sponsorship", subServices: ["Issue visa", "Renew residency", "Exit & return", "Transfer sponsorship", "Other"] },
       { icon: "👨‍👩‍👧‍👦", key: "recruitment-sa", label: "Recruitment", subtitle: "Labor request – Work visas – Follow-up – Family recruitment", subServices: ["Labor request", "Work visas", "Follow-up", "Family recruitment", "Other"] },
       { icon: "🏠", key: "family-visit-sa", label: "Family Visit", subtitle: "Visit request – Extend visit – Convert to residency", subServices: ["Visit request", "Extend visit", "Convert to residency", "Other"] },
-      { icon: "🧾", key: "insurance-sa", label: "Insurance", subtitle: "Registration – Subscription issues – Dues", subServices: ["Registration", "Subscription issues", "Dues", "Other"] },
       { icon: "⚖️", key: "legal-consulting-sa", label: "Legal Consultations", subtitle: "Lawyer request – Legal consultation – File a case", subServices: ["Lawyer request", "Legal consultation", "File a case", "Other"] },
     ],
     otherCountryServices: [
       { icon: "🏖️", label: "Tourist Visa Request" },
       { icon: "✈️", label: "Work Visa Request" },
-      { icon: "🆓", label: "Free Visa Request" },
-      { icon: "⚖️", label: "Labor Attorney Needed" },
+      { icon: "⚖️", label: "Legal Consultation" },
     ],
   },
 };

@@ -1,3 +1,5 @@
+const CV_PDF_SECTION_COLOR = "#1f4e8f";
+
 export function escapeHtml(value = "") {
   return String(value)
     .replace(/&/g, "&amp;")

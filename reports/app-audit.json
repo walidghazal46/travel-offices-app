@@ -1,0 +1,1087 @@
+{
+  "scope": "Static import graph from src/main.jsx, including literal dynamic imports. Not device or Firebase integration testing.",
+  "activeModules": 36,
+  "activeIssues": [],
+  "inactiveIssues": [
+    {
+      "file": "src\\components\\admin\\AdminAddOfficeModal.jsx",
+      "messages": [
+        {
+          "line": 38,
+          "rule": "no-undef",
+          "message": "'adminAddOfficeDraft' is not defined."
+        },
+        {
+          "line": 39,
+          "rule": "no-undef",
+          "message": "'setAdminAddOfficeDraft' is not defined."
+        },
+        {
+          "line": 44,
+          "rule": "no-undef",
+          "message": "'adminAddOfficeDraft' is not defined."
+        },
+        {
+          "line": 45,
+          "rule": "no-undef",
+          "message": "'setAdminAddOfficeDraft' is not defined."
+        },
+        {
+          "line": 52,
+          "rule": "no-undef",
+          "message": "'adminAddOfficeDraft' is not defined."
+        },
+        {
+          "line": 53,
+          "rule": "no-undef",
+          "message": "'setAdminAddOfficeDraft' is not defined."
+        },
+        {
+          "line": 58,
+          "rule": "no-undef",
+          "message": "'adminAddOfficeDraft' is not defined."
+        },
+        {
+          "line": 59,
+          "rule": "no-undef",
+          "message": "'setAdminAddOfficeDraft' is not defined."
+        },
+        {
+          "line": 62,
+          "rule": "no-undef",
+          "message": "'egyptGovernorates' is not defined."
+        },
+        {
+          "line": 77,
+          "rule": "no-undef",
+          "message": "'setAdminAddOfficeOpen' is not defined."
+        },
+        {
+          "line": 85,
+          "rule": "no-undef",
+          "message": "'saveAdminAddedOffice' is not defined."
+        }
+      ]
+    },
+    {
+      "file": "src\\components\\admin\\AdminPanel.jsx",
+      "messages": [
+        {
+          "line": 103,
+          "rule": "no-undef",
+          "message": "'handleAdminConfirmProceed' is not defined."
+        },
+        {
+          "line": 177,
+          "rule": "no-undef",
+          "message": "'setAdminSelectedProviderRequestId' is not defined."
+        },
+        {
+          "line": 192,
+          "rule": "no-undef",
+          "message": "'providerRequestsVisible' is not defined."
+        },
+        {
+          "line": 193,
+          "rule": "no-undef",
+          "message": "'providerRequestsVisible' is not defined."
+        },
+        {
+          "line": 197,
+          "rule": "no-undef",
+          "message": "'loadAdminUsers' is not defined."
+        },
+        {
+          "line": 198,
+          "rule": "no-undef",
+          "message": "'loadAdminOrders' is not defined."
+        },
+        {
+          "line": 199,
+          "rule": "no-undef",
+          "message": "'loadAdminProviderRequests' is not defined."
+        },
+        {
+          "line": 243,
+          "rule": "no-undef",
+          "message": "'providerRequestsVisible' is not defined."
+        },
+        {
+          "line": 292,
+          "rule": "no-undef",
+          "message": "'filteredAdminUsers' is not defined."
+        },
+        {
+          "line": 293,
+          "rule": "no-undef",
+          "message": "'filteredAdminUsers' is not defined."
+        },
+        {
+          "line": 314,
+          "rule": "no-undef",
+          "message": "'filteredAdminUsers' is not defined."
+        },
+        {
+          "line": 319,
+          "rule": "no-undef",
+          "message": "'PRIMARY_ADMIN_EMAIL' is not defined."
+        },
+        {
+          "line": 321,
+          "rule": "no-undef",
+          "message": "'authPreviewUser' is not defined."
+        },
+        {
+          "line": 383,
+          "rule": "no-undef",
+          "message": "'executeAdminToggleRole' is not defined."
+        },
+        {
+          "line": 407,
+          "rule": "no-undef",
+          "message": "'handleAdminStatusToggle' is not defined."
+        },
+        {
+          "line": 431,
+          "rule": "no-undef",
+          "message": "'handleAdminDeleteUser' is not defined."
+        },
+        {
+          "line": 457,
+          "rule": "no-undef",
+          "message": "'filteredAdminUsers' is not defined."
+        },
+        {
+          "line": 577,
+          "rule": "no-undef",
+          "message": "'filteredAdminOrdersForView' is not defined."
+        },
+        {
+          "line": 583,
+          "rule": "no-undef",
+          "message": "'STATUS_STEP_KEYS' is not defined."
+        },
+        {
+          "line": 618,
+          "rule": "no-undef",
+          "message": "'handleAdminDeleteOrder' is not defined."
+        },
+        {
+          "line": 638,
+          "rule": "no-undef",
+          "message": "'setAdminOrdersError' is not defined."
+        },
+        {
+          "line": 673,
+          "rule": "no-undef",
+          "message": "'filteredAdminOrdersForView' is not defined."
+        },
+        {
+          "line": 686,
+          "rule": "no-undef",
+          "message": "'filteredAdminOrdersForView' is not defined."
+        },
+        {
+          "line": 695,
+          "rule": "no-undef",
+          "message": "'STATUS_STEP_KEYS' is not defined."
+        },
+        {
+          "line": 735,
+          "rule": "no-undef",
+          "message": "'handleAdminOrderSetStage' is not defined."
+        },
+        {
+          "line": 735,
+          "rule": "no-undef",
+          "message": "'STATUS_STEP_KEYS' is not defined."
+        },
+        {
+          "line": 742,
+          "rule": "no-undef",
+          "message": "'handleAdminOrderSetStage' is not defined."
+        },
+        {
+          "line": 749,
+          "rule": "no-undef",
+          "message": "'handleAdminOrderEditDetails' is not defined."
+        },
+        {
+          "line": 756,
+          "rule": "no-undef",
+          "message": "'handleAdminOrderClearReview' is not defined."
+        },
+        {
+          "line": 768,
+          "rule": "no-undef",
+          "message": "'setAdminOrdersError' is not defined."
+        },
+        {
+          "line": 781,
+          "rule": "no-undef",
+          "message": "'handleAdminDeleteOrder' is not defined."
+        },
+        {
+          "line": 795,
+          "rule": "no-undef",
+          "message": "'filteredAdminProviderRequestsForView' is not defined."
+        },
+        {
+          "line": 795,
+          "rule": "no-undef",
+          "message": "'providerRequestsVisible' is not defined."
+        },
+        {
+          "line": 812,
+          "rule": "no-undef",
+          "message": "'selectedAdminProviderRequest' is not defined."
+        },
+        {
+          "line": 820,
+          "rule": "no-undef",
+          "message": "'selectedAdminProviderRequest' is not defined."
+        },
+        {
+          "line": 820,
+          "rule": "no-undef",
+          "message": "'selectedAdminProviderRequest' is not defined."
+        },
+        {
+          "line": 820,
+          "rule": "no-undef",
+          "message": "'selectedAdminProviderRequest' is not defined."
+        },
+        {
+          "line": 821,
+          "rule": "no-undef",
+          "message": "'selectedAdminProviderRequest' is not defined."
+        },
+        {
+          "line": 821,
+          "rule": "no-undef",
+          "message": "'selectedAdminProviderRequest' is not defined."
+        },
+        {
+          "line": 822,
+          "rule": "no-undef",
+          "message": "'selectedAdminProviderRequest' is not defined."
+        },
+        {
+          "line": 822,
+          "rule": "no-undef",
+          "message": "'selectedAdminProviderRequest' is not defined."
+        },
+        {
+          "line": 823,
+          "rule": "no-undef",
+          "message": "'selectedAdminProviderRequest' is not defined."
+        },
+        {
+          "line": 824,
+          "rule": "no-undef",
+          "message": "'selectedAdminProviderRequest' is not defined."
+        },
+        {
+          "line": 825,
+          "rule": "no-undef",
+          "message": "'selectedAdminProviderRequest' is not defined."
+        },
+        {
+          "line": 825,
+          "rule": "no-undef",
+          "message": "'selectedAdminProviderRequest' is not defined."
+        },
+        {
+          "line": 826,
+          "rule": "no-undef",
+          "message": "'selectedAdminProviderRequest' is not defined."
+        },
+        {
+          "line": 827,
+          "rule": "no-undef",
+          "message": "'selectedAdminProviderRequest' is not defined."
+        },
+        {
+          "line": 827,
+          "rule": "no-undef",
+          "message": "'selectedAdminProviderRequest' is not defined."
+        },
+        {
+          "line": 828,
+          "rule": "no-undef",
+          "message": "'selectedAdminProviderRequest' is not defined."
+        },
+        {
+          "line": 829,
+          "rule": "no-undef",
+          "message": "'selectedAdminProviderRequest' is not defined."
+        },
+        {
+          "line": 830,
+          "rule": "no-undef",
+          "message": "'selectedAdminProviderRequest' is not defined."
+        },
+        {
+          "line": 831,
+          "rule": "no-undef",
+          "message": "'selectedAdminProviderRequest' is not defined."
+        },
+        {
+          "line": 843,
+          "rule": "no-undef",
+          "message": "'selectedAdminProviderRequest' is not defined."
+        },
+        {
+          "line": 843,
+          "rule": "no-undef",
+          "message": "'selectedAdminProviderRequest' is not defined."
+        },
+        {
+          "line": 850,
+          "rule": "no-undef",
+          "message": "'selectedAdminProviderRequest' is not defined."
+        },
+        {
+          "line": 856,
+          "rule": "no-undef",
+          "message": "'selectedAdminProviderRequest' is not defined."
+        },
+        {
+          "line": 856,
+          "rule": "no-undef",
+          "message": "'selectedAdminProviderRequest' is not defined."
+        },
+        {
+          "line": 857,
+          "rule": "no-undef",
+          "message": "'selectedAdminProviderRequest' is not defined."
+        },
+        {
+          "line": 863,
+          "rule": "no-undef",
+          "message": "'handleAdminProviderDecision' is not defined."
+        },
+        {
+          "line": 863,
+          "rule": "no-undef",
+          "message": "'selectedAdminProviderRequest' is not defined."
+        },
+        {
+          "line": 866,
+          "rule": "no-undef",
+          "message": "'handleAdminProviderDecision' is not defined."
+        },
+        {
+          "line": 866,
+          "rule": "no-undef",
+          "message": "'selectedAdminProviderRequest' is not defined."
+        },
+        {
+          "line": 876,
+          "rule": "no-undef",
+          "message": "'handleAdminProviderBlock' is not defined."
+        },
+        {
+          "line": 876,
+          "rule": "no-undef",
+          "message": "'selectedAdminProviderRequest' is not defined."
+        },
+        {
+          "line": 879,
+          "rule": "no-undef",
+          "message": "'handleAdminProviderDelete' is not defined."
+        },
+        {
+          "line": 879,
+          "rule": "no-undef",
+          "message": "'selectedAdminProviderRequest' is not defined."
+        },
+        {
+          "line": 887,
+          "rule": "no-undef",
+          "message": "'handleAdminProviderDelete' is not defined."
+        },
+        {
+          "line": 887,
+          "rule": "no-undef",
+          "message": "'selectedAdminProviderRequest' is not defined."
+        },
+        {
+          "line": 897,
+          "rule": "no-undef",
+          "message": "'filteredAdminProviderRequestsForView' is not defined."
+        },
+        {
+          "line": 913,
+          "rule": "no-undef",
+          "message": "'setAdminSelectedProviderRequestId' is not defined."
+        },
+        {
+          "line": 936,
+          "rule": "no-undef",
+          "message": "'filteredAdminProviderRequestsForView' is not defined."
+        }
+      ]
+    },
+    {
+      "file": "src\\components\\admin\\AdminSecurityModal.jsx",
+      "messages": [
+        {
+          "line": 42,
+          "rule": "no-undef",
+          "message": "'adminSecurityCode' is not defined."
+        },
+        {
+          "line": 44,
+          "rule": "no-undef",
+          "message": "'setAdminSecurityCode' is not defined."
+        },
+        {
+          "line": 48,
+          "rule": "no-undef",
+          "message": "'handleAdminSecuritySubmit' is not defined."
+        },
+        {
+          "line": 75,
+          "rule": "no-undef",
+          "message": "'adminSecurityAttempts' is not defined."
+        },
+        {
+          "line": 75,
+          "rule": "no-undef",
+          "message": "'adminSecurityAttempts' is not defined."
+        },
+        {
+          "line": 80,
+          "rule": "no-undef",
+          "message": "'closeAdminSecurityModal' is not defined."
+        },
+        {
+          "line": 81,
+          "rule": "no-undef",
+          "message": "'adminSecurityBusy' is not defined."
+        },
+        {
+          "line": 93,
+          "rule": "no-undef",
+          "message": "'adminSecurityBusy' is not defined."
+        },
+        {
+          "line": 99,
+          "rule": "no-undef",
+          "message": "'handleAdminSecuritySubmit' is not defined."
+        },
+        {
+          "line": 100,
+          "rule": "no-undef",
+          "message": "'adminSecurityBusy' is not defined."
+        },
+        {
+          "line": 112,
+          "rule": "no-undef",
+          "message": "'adminSecurityBusy' is not defined."
+        },
+        {
+          "line": 115,
+          "rule": "no-undef",
+          "message": "'adminSecurityBusy' is not defined."
+        }
+      ]
+    },
+    {
+      "file": "src\\components\\auth\\AccountPanel.jsx",
+      "messages": [
+        {
+          "line": 84,
+          "rule": "no-undef",
+          "message": "'logo' is not defined."
+        },
+        {
+          "line": 115,
+          "rule": "no-undef",
+          "message": "'accountCoins' is not defined."
+        },
+        {
+          "line": 123,
+          "rule": "no-undef",
+          "message": "'accountProfileName' is not defined."
+        },
+        {
+          "line": 124,
+          "rule": "no-undef",
+          "message": "'setAccountProfileName' is not defined."
+        },
+        {
+          "line": 129,
+          "rule": "no-undef",
+          "message": "'accountProfileEmail' is not defined."
+        },
+        {
+          "line": 130,
+          "rule": "no-undef",
+          "message": "'setAccountProfileEmail' is not defined."
+        },
+        {
+          "line": 135,
+          "rule": "no-undef",
+          "message": "'accountProfilePhone' is not defined."
+        },
+        {
+          "line": 136,
+          "rule": "no-undef",
+          "message": "'setAccountProfilePhone' is not defined."
+        },
+        {
+          "line": 156,
+          "rule": "no-undef",
+          "message": "'ensurePhoneInputWithPlus' is not defined."
+        },
+        {
+          "line": 160,
+          "rule": "no-undef",
+          "message": "'ensurePhoneInputWithPlus' is not defined."
+        },
+        {
+          "line": 163,
+          "rule": "no-undef",
+          "message": "'accountPhonePlaceholder' is not defined."
+        },
+        {
+          "line": 188,
+          "rule": "no-undef",
+          "message": "'accountPhoneVerificationId' is not defined."
+        },
+        {
+          "line": 192,
+          "rule": "no-undef",
+          "message": "'accountPhonePendingNumber' is not defined."
+        },
+        {
+          "line": 192,
+          "rule": "no-undef",
+          "message": "'accountProfilePhone' is not defined."
+        },
+        {
+          "line": 193,
+          "rule": "no-undef",
+          "message": "'accountPhonePendingNumber' is not defined."
+        },
+        {
+          "line": 193,
+          "rule": "no-undef",
+          "message": "'accountProfilePhone' is not defined."
+        },
+        {
+          "line": 196,
+          "rule": "no-undef",
+          "message": "'accountPhoneOtp' is not defined."
+        },
+        {
+          "line": 204,
+          "rule": "no-undef",
+          "message": "'setAccountPhoneOtp' is not defined."
+        },
+        {
+          "line": 214,
+          "rule": "no-undef",
+          "message": "'accountPhoneOtp' is not defined."
+        },
+        {
+          "line": 239,
+          "rule": "no-undef",
+          "message": "'handleAccountPhoneVerify' is not defined."
+        },
+        {
+          "line": 240,
+          "rule": "no-undef",
+          "message": "'accountPhoneBusy' is not defined."
+        },
+        {
+          "line": 252,
+          "rule": "no-undef",
+          "message": "'accountPhoneBusy' is not defined."
+        },
+        {
+          "line": 255,
+          "rule": "no-undef",
+          "message": "'accountPhoneBusy' is not defined."
+        },
+        {
+          "line": 263,
+          "rule": "no-undef",
+          "message": "'accountProfileError' is not defined."
+        },
+        {
+          "line": 265,
+          "rule": "no-undef",
+          "message": "'accountProfileError' is not defined."
+        },
+        {
+          "line": 269,
+          "rule": "no-undef",
+          "message": "'accountProfileSuccess' is not defined."
+        },
+        {
+          "line": 271,
+          "rule": "no-undef",
+          "message": "'accountProfileSuccess' is not defined."
+        },
+        {
+          "line": 277,
+          "rule": "no-undef",
+          "message": "'handleAccountPhoneSendCode' is not defined."
+        },
+        {
+          "line": 278,
+          "rule": "no-undef",
+          "message": "'accountPhoneBusy' is not defined."
+        },
+        {
+          "line": 290,
+          "rule": "no-undef",
+          "message": "'accountPhoneBusy' is not defined."
+        },
+        {
+          "line": 293,
+          "rule": "no-undef",
+          "message": "'accountPhoneBusy' is not defined."
+        },
+        {
+          "line": 295,
+          "rule": "no-undef",
+          "message": "'accountPhoneVerificationId' is not defined."
+        },
+        {
+          "line": 303,
+          "rule": "no-undef",
+          "message": "'handleAccountProfileSave' is not defined."
+        },
+        {
+          "line": 304,
+          "rule": "no-undef",
+          "message": "'accountProfileBusy' is not defined."
+        },
+        {
+          "line": 316,
+          "rule": "no-undef",
+          "message": "'accountProfileBusy' is not defined."
+        },
+        {
+          "line": 320,
+          "rule": "no-undef",
+          "message": "'accountProfileBusy' is not defined."
+        },
+        {
+          "line": 326,
+          "rule": "no-undef",
+          "message": "'handleAccountPasswordReset' is not defined."
+        },
+        {
+          "line": 327,
+          "rule": "no-undef",
+          "message": "'accountProfileBusy' is not defined."
+        },
+        {
+          "line": 339,
+          "rule": "no-undef",
+          "message": "'accountProfileBusy' is not defined."
+        },
+        {
+          "line": 346,
+          "rule": "no-undef",
+          "message": "'setAccountDeleteConfirm' is not defined."
+        },
+        {
+          "line": 347,
+          "rule": "no-undef",
+          "message": "'accountProfileBusy' is not defined."
+        },
+        {
+          "line": 359,
+          "rule": "no-undef",
+          "message": "'accountProfileBusy' is not defined."
+        },
+        {
+          "line": 366,
+          "rule": "no-undef",
+          "message": "'accountDeleteConfirm' is not defined."
+        },
+        {
+          "line": 368,
+          "rule": "no-undef",
+          "message": "'accountProfileBusy' is not defined."
+        },
+        {
+          "line": 368,
+          "rule": "no-undef",
+          "message": "'setAccountDeleteConfirm' is not defined."
+        },
+        {
+          "line": 406,
+          "rule": "no-undef",
+          "message": "'setAccountDeleteConfirm' is not defined."
+        },
+        {
+          "line": 407,
+          "rule": "no-undef",
+          "message": "'accountProfileBusy' is not defined."
+        },
+        {
+          "line": 419,
+          "rule": "no-undef",
+          "message": "'accountProfileBusy' is not defined."
+        },
+        {
+          "line": 425,
+          "rule": "no-undef",
+          "message": "'handleAccountDelete' is not defined."
+        },
+        {
+          "line": 426,
+          "rule": "no-undef",
+          "message": "'accountProfileBusy' is not defined."
+        },
+        {
+          "line": 439,
+          "rule": "no-undef",
+          "message": "'accountProfileBusy' is not defined."
+        },
+        {
+          "line": 442,
+          "rule": "no-undef",
+          "message": "'accountProfileBusy' is not defined."
+        }
+      ]
+    },
+    {
+      "file": "src\\components\\auth\\AuthPreview.jsx",
+      "messages": [
+        {
+          "line": 91,
+          "rule": "no-undef",
+          "message": "'clearAuthPreviewFeedback' is not defined."
+        },
+        {
+          "line": 116,
+          "rule": "no-undef",
+          "message": "'logo' is not defined."
+        },
+        {
+          "line": 159,
+          "rule": "no-undef",
+          "message": "'authFieldShellStyle' is not defined."
+        },
+        {
+          "line": 165,
+          "rule": "no-undef",
+          "message": "'authFieldInputStyle' is not defined."
+        },
+        {
+          "line": 171,
+          "rule": "no-undef",
+          "message": "'authFieldShellStyle' is not defined."
+        },
+        {
+          "line": 179,
+          "rule": "no-undef",
+          "message": "'authFieldInputStyle' is not defined."
+        },
+        {
+          "line": 185,
+          "rule": "no-undef",
+          "message": "'authFieldShellStyle' is not defined."
+        },
+        {
+          "line": 192,
+          "rule": "no-undef",
+          "message": "'authFieldInputStyle' is not defined."
+        },
+        {
+          "line": 200,
+          "rule": "no-undef",
+          "message": "'authFieldShellStyle' is not defined."
+        },
+        {
+          "line": 204,
+          "rule": "no-undef",
+          "message": "'authPreviewConfirmPassword' is not defined."
+        },
+        {
+          "line": 205,
+          "rule": "no-undef",
+          "message": "'setAuthPreviewConfirmPassword' is not defined."
+        },
+        {
+          "line": 207,
+          "rule": "no-undef",
+          "message": "'authFieldInputStyle' is not defined."
+        },
+        {
+          "line": 223,
+          "rule": "no-undef",
+          "message": "'authPreviewOtpRefs' is not defined."
+        },
+        {
+          "line": 234,
+          "rule": "no-undef",
+          "message": "'authPreviewOtpRefs' is not defined."
+        },
+        {
+          "line": 239,
+          "rule": "no-undef",
+          "message": "'authPreviewOtpRefs' is not defined."
+        },
+        {
+          "line": 264,
+          "rule": "no-undef",
+          "message": "'authPreviewOtpResendTimer' is not defined."
+        },
+        {
+          "line": 265,
+          "rule": "no-undef",
+          "message": "'authPreviewPhoneFlow' is not defined."
+        },
+        {
+          "line": 268,
+          "rule": "no-undef",
+          "message": "'setAuthPreviewSuccess' is not defined."
+        },
+        {
+          "line": 269,
+          "rule": "no-undef",
+          "message": "'setAuthPreviewOtpResendTimer' is not defined."
+        },
+        {
+          "line": 270,
+          "rule": "no-undef",
+          "message": "'authPreviewOtpResendIntervalRef' is not defined."
+        },
+        {
+          "line": 271,
+          "rule": "no-undef",
+          "message": "'authPreviewOtpResendIntervalRef' is not defined."
+        },
+        {
+          "line": 272,
+          "rule": "no-undef",
+          "message": "'setAuthPreviewOtpResendTimer' is not defined."
+        },
+        {
+          "line": 273,
+          "rule": "no-undef",
+          "message": "'authPreviewOtpResendIntervalRef' is not defined."
+        },
+        {
+          "line": 278,
+          "rule": "no-undef",
+          "message": "'authPreviewPhoneFlow' is not defined."
+        },
+        {
+          "line": 281,
+          "rule": "no-undef",
+          "message": "'getAuthPreviewRecaptcha' is not defined."
+        },
+        {
+          "line": 282,
+          "rule": "no-undef",
+          "message": "'sendPhoneVerificationCode' is not defined."
+        },
+        {
+          "line": 288,
+          "rule": "no-undef",
+          "message": "'setAuthPreviewPhoneFlow' is not defined."
+        },
+        {
+          "line": 291,
+          "rule": "no-undef",
+          "message": "'authPhoneConfirmationRef' is not defined."
+        },
+        {
+          "line": 294,
+          "rule": "no-undef",
+          "message": "'authPreviewOtpRefs' is not defined."
+        },
+        {
+          "line": 295,
+          "rule": "no-undef",
+          "message": "'setAuthPreviewSuccess' is not defined."
+        },
+        {
+          "line": 328,
+          "rule": "no-undef",
+          "message": "'authPreviewOtpResendTimer' is not defined."
+        },
+        {
+          "line": 328,
+          "rule": "no-undef",
+          "message": "'authPreviewOtpResendTimer' is not defined."
+        },
+        {
+          "line": 330,
+          "rule": "no-undef",
+          "message": "'authPreviewOtpResendTimer' is not defined."
+        },
+        {
+          "line": 331,
+          "rule": "no-undef",
+          "message": "'authPreviewOtpResendTimer' is not defined."
+        },
+        {
+          "line": 331,
+          "rule": "no-undef",
+          "message": "'authPreviewOtpResendTimer' is not defined."
+        },
+        {
+          "line": 344,
+          "rule": "no-undef",
+          "message": "'authPreviewSuccess' is not defined."
+        },
+        {
+          "line": 346,
+          "rule": "no-undef",
+          "message": "'authPreviewSuccess' is not defined."
+        },
+        {
+          "line": 353,
+          "rule": "no-undef",
+          "message": "'clearAuthPreviewFeedback' is not defined."
+        },
+        {
+          "line": 366,
+          "rule": "no-undef",
+          "message": "'handleAuthPreviewPrimaryAction' is not defined."
+        },
+        {
+          "line": 379,
+          "rule": "no-undef",
+          "message": "'authPreviewBusy' is not defined."
+        },
+        {
+          "line": 381,
+          "rule": "no-undef",
+          "message": "'authPreviewBusy' is not defined."
+        },
+        {
+          "line": 383,
+          "rule": "no-undef",
+          "message": "'authPreviewBusy' is not defined."
+        },
+        {
+          "line": 388,
+          "rule": "no-undef",
+          "message": "'handleAuthPreviewGuestMode' is not defined."
+        },
+        {
+          "line": 401,
+          "rule": "no-undef",
+          "message": "'authPreviewBusy' is not defined."
+        },
+        {
+          "line": 403,
+          "rule": "no-undef",
+          "message": "'authPreviewBusy' is not defined."
+        },
+        {
+          "line": 411,
+          "rule": "no-undef",
+          "message": "'handleAuthPreviewPrimaryAction' is not defined."
+        },
+        {
+          "line": 425,
+          "rule": "no-undef",
+          "message": "'authPreviewBusy' is not defined."
+        },
+        {
+          "line": 427,
+          "rule": "no-undef",
+          "message": "'authPreviewBusy' is not defined."
+        },
+        {
+          "line": 429,
+          "rule": "no-undef",
+          "message": "'authPreviewBusy' is not defined."
+        },
+        {
+          "line": 450,
+          "rule": "no-undef",
+          "message": "'handleAuthPreviewGoogle' is not defined."
+        },
+        {
+          "line": 459,
+          "rule": "no-undef",
+          "message": "'authPreviewBusy' is not defined."
+        },
+        {
+          "line": 464,
+          "rule": "no-undef",
+          "message": "'authPreviewBusy' is not defined."
+        },
+        {
+          "line": 482,
+          "rule": "no-undef",
+          "message": "'clearAuthPreviewFeedback' is not defined."
+        },
+        {
+          "line": 522,
+          "rule": "no-undef",
+          "message": "'setLang' is not defined."
+        },
+        {
+          "line": 550,
+          "rule": "no-undef",
+          "message": "'WHATSAPP' is not defined."
+        },
+        {
+          "line": 582,
+          "rule": "no-undef",
+          "message": "'setShowExitConfirm' is not defined."
+        }
+      ]
+    },
+    {
+      "file": "src\\components\\auth\\SignOutConfirmPanel.jsx",
+      "messages": [
+        {
+          "line": 33,
+          "rule": "no-undef",
+          "message": "'closeSignOutConfirm' is not defined."
+        },
+        {
+          "line": 51,
+          "rule": "no-undef",
+          "message": "'setSignOutConfirmOpen' is not defined."
+        },
+        {
+          "line": 52,
+          "rule": "no-undef",
+          "message": "'handleAuthSignOut' is not defined."
+        }
+      ]
+    },
+    {
+      "file": "src\\components\\cv\\CvBuilder.jsx",
+      "messages": [
+        {
+          "line": 668,
+          "rule": "no-undef",
+          "message": "'cvBuilderReviewSaved' is not defined."
+        },
+        {
+          "line": 669,
+          "rule": "no-undef",
+          "message": "'setSelectedCvBuilderOrder' is not defined."
+        },
+        {
+          "line": 686,
+          "rule": "no-undef",
+          "message": "'cvBuilderReviewSaved' is not defined."
+        },
+        {
+          "line": 707,
+          "rule": "no-undef",
+          "message": "'setCvStepValidationError' is not defined."
+        }
+      ]
+    }
+  ]
+}

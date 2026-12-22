@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "check:app": "node scripts/audit-app.mjs",
+    "test": "node --test --test-isolation=none tests/*.test.mjs",
     "sync:offices": "node scripts/sync-offices-from-excel.cjs --excel companies_data0.xlsx",
     "sync:offices:file": "node scripts/sync-offices-from-excel.cjs",
     "sync:offices:report": "node scripts/sync-offices-from-excel.cjs --excel companies_data0.xlsx --report office-data/office-rebuild-report.json",

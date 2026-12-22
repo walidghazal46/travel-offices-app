@@ -1,6 +1,8 @@
 // ─── App Constants ─────────────────────────────────────────────────────────
 
 export const APP_NAME = 'مكاتب السفريات الموثوقة';
+export const SUPPORT_EMAIL = 'walidghazal46@gmail.com';
+export const SUPPORT_WHATSAPP = '201064463650';
 
 export const NATIONALITY_DIAL_CODES = {
   "مصر": "+20",

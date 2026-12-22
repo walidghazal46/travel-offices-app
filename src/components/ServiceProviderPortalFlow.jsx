@@ -7,6 +7,7 @@ import {
 } from '../firebase';
 import { generateServiceProviderSerial } from '../utils/reviewUtils';
 import { T } from '../i18n/translations';
+import { SUPPORT_WHATSAPP as WHATSAPP } from '../constants/index';
 
 export default function ServiceProviderPortalFlow({
   lang,
@@ -21,6 +22,7 @@ export default function ServiceProviderPortalFlow({
   portalMode = "office",
   initialRequest = null,
   submitMode = "create",
+  sendServiceProviderEmails = async () => ({ ok: false }),
 }) {
   const isAr = lang === "ar";
   const dir = isAr ? "rtl" : "ltr";
