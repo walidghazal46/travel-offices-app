@@ -91,11 +91,14 @@ import CvExportPreview from "./components/cv/CvExportPreview";
 import { buildCvPdfDocument, buildCvWordDocument } from "./components/cv/cvExportDocument";
 import { buildCvSubmissionEmail } from "./utils/cvExportUtils";
 import ServiceProviderPortalFlow from "./components/ServiceProviderPortalFlow";
+import SettingsSocialRow, { SettingsSplitTile, pairSettingsTiles } from "./components/SettingsSocialRow";
 import StudyAbroadDirectory from "./components/studyAbroad/StudyAbroadDirectory";
 import { setAndroidSecureScreen } from "./services/screenSecurity";
 import { registerPushNotificationsForUser } from "./services/pushNotifications";
 import PaidServicesFlow from "./components/order/PaidServicesFlow";
-import logo from './assets/splash.png';
+import logo from './assets/trustoffices-brand.png';
+import { getPrivacyPolicySections, PRIVACY_POLICY_REVISION, PRIVACY_POLICY_URL, ACCOUNT_DELETION_URL } from './data/privacyPolicy.js';
+import brandIcon from './assets/trustoffices-icon-source.png';
 const PRIMARY_ADMIN_EMAIL = "walidghazal46@gmail.com";
 const ADMIN_EMAILS = [PRIMARY_ADMIN_EMAIL];
 const DISABLED_ADMIN_EMAILS = ["walidghazal51@yahoo.com"];
@@ -104,7 +107,7 @@ const DISABLED_ADMIN_EMAILS = ["walidghazal51@yahoo.com"];
 
 const WHATSAPP = "201064463650";
 const LINKEDIN = "https://www.linkedin.com/in/walid-ghazal-pmi-pmp%C2%AE-85208678/";
-const YOUTUBE = "http://www.youtube.com/@WalidGhazal";
+const YOUTUBE = "https://www.youtube.com/@WalidGhazal";
 const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.travel.offices";
 const TRAVEL_AD_DEFAULT_CLICK_URL = "https://wa.me/201064463650?text=%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%AD%D8%AC%D8%B2%20%D8%A7%D8%B9%D9%84%D8%A7%D9%86%20%D8%A8%D8%A7%D9%84%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D8%B5%D9%81%D8%AD%D8%A9%20%D9%85%D9%83%D8%A7%D8%AA%D8%A8%20%D8%A7%D9%84%D8%B3%D9%81%D8%B1%D9%8A%D8%A7%D8%AA";
 const JOBS_AD_DEFAULT_CLICK_URL = "https://wa.me/201064463650?text=%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%AD%D8%AC%D8%B2%20%D8%A7%D8%B9%D9%84%D8%A7%D9%86%20%D8%A8%D8%A7%D9%84%D8%AA%D8%B7%D8%A8%D9%8A%D9%82%20%D9%82%D8%B3%D9%85%20%D8%A7%D9%84%D8%AA%D9%88%D8%B8%D9%8A%D9%81";
@@ -143,12 +146,12 @@ function isMainBannerAdActive(adConfig) {
 
 const T = {
   ar: {
-    appTitle: "دليل مكاتب السفريات",
-    appSub: "Travel Offices Directory",
+    appTitle: "TrustedOffices",
+    appSub: "قبل ما تسافر، اعرف هتسافر مع مين.",
     countryLabel: "الدولة",
     chooseGov: "اختر محافظتك",
-    heroSub: "ابحث عن مكتب سفريات موثوق ومرخص قريب منك",
-    licensedTag: "🇪🇬 شركات إلحاق العمالة المرخصة",
+    heroSub: "استعرض بيانات المكاتب وأرقام تراخيصها، وتحقق منها لدى مصدرها قبل التعامل",
+    licensedTag: "دليل مستقل لمكاتب إلحاق العمالة",
     searchPlaceholder: "ابحث باسم المكتب أو العنوان...",
     officesAvail: "مكتب متاح",
     noResults: "لا توجد نتائج مطابقة",
@@ -182,8 +185,8 @@ const T = {
     forbiddenDesc: "تأكد أن المكتب ليس ضمن الشركات المحظورة من قِبل وزارة العمل المصرية قبل دفع أي مبالغ.",
     forbiddenLink: "🔍 اعرض قائمة الشركات المحظورة الرسمية",
     discTitle: "إشعار إخلاء مسؤولية",
-    discBody: "هذا التطبيق هو دليل معلومات مستقل ولا يمثل أي جهة حكومية.",
-    discSub: "تعتمد البيانات الحكومية داخل التطبيق على مصادر رسمية معلنة: الموقع الرسمي لوزارة العمل المصرية (manpower.gov.eg)، وزارة الموارد البشرية السعودية (hrsd.gov.sa)، منصات مساند وقوى (musaned.com.sa, qiwa.sa)، وهيئة الخبراء (laws.boe.gov.sa)، بالإضافة إلى بوابات السفارات ووزارات الخارجية الرسمية.",
+    discBody: "TrustedOffices دليل مستقل، غير تابع لأي جهة حكومية ولا يمثلها. لا يصدر تأشيرات أو تراخيص ولا يضمن وظيفة. عرض ترخيص أو رابط رسمي لا يعني اعتماد التطبيق أو ضمان المكتب؛ تحقق من المصدر قبل التعامل.",
+    discSub: "أرقام التراخيص والروابط الرسمية معلومات مرجعية وليست اعتمادًا حكوميًا للتطبيق أو ضمانًا لصحة بيانات المكتب الحالية. راجع مصدر الترخيص وشروط الخدمة قبل التعاقد أو الدفع.",
     discEn: "This app is independently developed and is not affiliated with, endorsed by, or representing any government entity.",
     discExpand: "عرض الإشعار",
     discCollapse: "إخفاء الإشعار",
@@ -240,12 +243,12 @@ const T = {
     ],
   },
   en: {
-    appTitle: "Travel Offices Directory",
-    appSub: "دليل مكاتب السفريات",
+    appTitle: "TrustedOffices",
+    appSub: "Know who you travel with.",
     countryLabel: "Country",
     chooseGov: "Choose Your Governorate",
-    heroSub: "Find a trusted licensed travel office near you",
-    licensedTag: "🇪🇬 Licensed Labor Recruitment Companies",
+    heroSub: "Browse office details and license numbers; verify them with their source before making a decision",
+    licensedTag: "Independent recruitment-office directory",
     searchPlaceholder: "Search by office name or address...",
     officesAvail: "offices available",
     noResults: "No matching results",
@@ -278,9 +281,9 @@ const T = {
     forbiddenTitle: "⚠️ Check Before You Deal",
     forbiddenDesc: "Verify the office is not on the Ministry of Labor's prohibited companies list before paying any fees.",
     forbiddenLink: "🔍 View Official Prohibited Companies List",
-    discTitle: "Important Notice",
-    discBody: "This is an independent guide app. It does not represent any government entity and does not provide government services on its behalf.",
-    discSub: "Government-related data in the app is based on official public sources: Egyptian Ministry of Labor (manpower.gov.eg), Saudi Ministry of Human Resources (hrsd.gov.sa), Musaned and Qiwa platforms (musaned.com.sa, qiwa.sa), Saudi Bureau of Experts (laws.boe.gov.sa), and official Embassy/MOFA portals.",
+    discTitle: "Disclaimer",
+    discBody: "TrustedOffices is an independent directory, not affiliated with or representing any government. It does not issue visas or licenses or guarantee employment. License details and official links do not imply endorsement of the app or a guarantee of an office; verify with the source before acting.",
+    discSub: "License numbers and official links are references, not government endorsement of this app or a guarantee that an office's details are current. Check the issuing source and service terms before contracting or paying.",
     discEn: "This app is independently developed and is not affiliated with, endorsed by, or representing any government entity.",
     discExpand: "Show Notice",
     discCollapse: "Hide Notice",
@@ -2134,8 +2137,8 @@ export default function App() {
 
   const referralShareMessage = useMemo(() => {
     return lang === "ar"
-      ? `جرّب تطبيق مكاتب السفريات الموثوقة! 🌍 استخدم كود الدعوة الخاص بي ${myReferralCode} عند التسجيل واحصل على مكافأة كوينز ترحيبية. حمّل التطبيق وابدأ الآن.`
-      : `Try the Trusted Travel Offices app! 🌍 Use my invite code ${myReferralCode} when you sign up to get a welcome coin bonus. Download the app and get started now.`;
+      ? `جرّب تطبيق TrustedOffices! 🌍 استخدم كود الدعوة الخاص بي ${myReferralCode} عند التسجيل واحصل على مكافأة كوينز ترحيبية. حمّل التطبيق وابدأ الآن.`
+      : `Try the TrustedOffices app! 🌍 Use my invite code ${myReferralCode} when you sign up to get a welcome coin bonus. Download the app and get started now.`;
   }, [lang, myReferralCode]);
 
   const handleRedeemReferralCode = useCallback(async () => {
@@ -7591,8 +7594,8 @@ const mobileOfficeCardWidth = "100%";
 
         <div style={{ textAlign: "center", paddingTop: 8 }}>
           <img
-            src={logo}
-            alt="Trusted Offices"
+            src={brandIcon}
+            alt="TrustedOffices"
             style={{
               width: isCompactPhone ? 58 : 68,
               height: isCompactPhone ? 58 : 68,
@@ -8208,7 +8211,7 @@ const mobileOfficeCardWidth = "100%";
 
         {/* Footer */}
         <div style={{ marginTop: 16, textAlign: "center", color: "rgba(148,163,184,0.7)", fontSize: 11, fontWeight: 700 }}>
-          {lang === "ar" ? "مكاتب السفريات الموثوقة · جميع الحقوق محفوظة" : "Trusted Travel Offices · All rights reserved"}
+          {lang === "ar" ? "TrustedOffices · جميع الحقوق محفوظة" : "TrustedOffices · All rights reserved"}
         </div>
       </div>
     </div>
@@ -8671,7 +8674,7 @@ const mobileOfficeCardWidth = "100%";
           })}
 
           <a
-            href="mailto:walidghazal46@gmail.com?subject=دعم فني - تطبيق مكاتب السفريات الموثوقة"
+            href="mailto:walidghazal46@gmail.com?subject=دعم فني - تطبيق TrustedOffices"
             style={{
               display: "flex",
               alignItems: "center",
@@ -10890,7 +10893,7 @@ const mobileOfficeCardWidth = "100%";
   ) : null;
 
   const AuthPreview = () => (authPreviewOpen || (!authPreviewUser && !guestMode)) ? (
-    <div className="auth-preview" style={{ ...styles.overlay, background: "rgba(2, 6, 23, 0.84)", backdropFilter: "blur(8px)", alignItems: "center", overflow: "hidden", padding: 12 }}>
+    <div className="auth-preview" style={{ ...styles.overlay, background: loginTheme.pageBg, alignItems: "center", overflow: "hidden", padding: 12 }}>
       <div
         style={{
           width: "100%",
@@ -10915,9 +10918,10 @@ const mobileOfficeCardWidth = "100%";
             : (isCompactPhone ? "10px 14px 8px" : "14px 20px 10px"),
           background: loginTheme.cardBg,
           border: `1px solid ${loginTheme.border}`,
-          boxShadow: "0 24px 80px rgba(7, 15, 35, 0.6), 0 0 0 1px rgba(212,175,55,0.12), inset 0 1px 0 rgba(255,255,255,0.06)",
+          boxShadow: loginTheme.shadowCard,
           position: "relative",
-          overflow: "hidden",
+          overflowY: "auto",
+          maxHeight: "calc(100dvh - 24px)",
           boxSizing: "border-box",
         }}
       >
@@ -10974,16 +10978,16 @@ const mobileOfficeCardWidth = "100%";
         <div style={{ textAlign: "center", paddingTop: 0, paddingBottom: authPreviewMode === "signup" ? 1 : 2 }}>
           <img
             src={logo}
-            alt="Trusted Offices"
+            alt="TrustedOffices"
             style={{
               width: authPreviewMode === "login"
-                ? (isCompactPhone ? 124 : 152)
-                : (isCompactPhone ? 86 : 106),
+                ? (isCompactPhone ? 204 : 240)
+                : (isCompactPhone ? 150 : 180),
               height: authPreviewMode === "login"
-                ? (isCompactPhone ? 124 : 152)
-                : (isCompactPhone ? 86 : 106),
+                ? (isCompactPhone ? 136 : 160)
+                : (isCompactPhone ? 100 : 120),
               objectFit: "contain",
-              filter: "drop-shadow(0 10px 18px rgba(0,0,0,0.38))",
+              filter: "none",
               marginBottom: 2,
             }}
           />
@@ -10996,9 +11000,9 @@ const mobileOfficeCardWidth = "100%";
                   ? (lang === "ar" ? "رمز التحقق" : "Verification Code")
                   : (lang === "ar" ? "استعادة الحساب" : "Recover Account")}
           </div>
-          <div style={{ color: loginTheme.primary, fontSize: 13, fontWeight: 700, marginTop: 1, letterSpacing: 0.2 }}>
+          <div style={{ color: loginTheme.subText, fontSize: 13, lineHeight: 1.8, fontWeight: 700, marginTop: 6 }}>
             {authPreviewMode === "login"
-              ? (lang === "ar" ? "مرحبًا" : "Welcome")
+              ? (lang === "ar" ? "قبل ما تسافر، اعرف هتسافر مع مين." : "Before you travel, know who you travel with.")
               : authPreviewMode === "signup"
                 ? (lang === "ar" ? "انضم إلينا" : "Join Us")
                 : authPreviewMode === "otp"
@@ -11391,7 +11395,7 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                     fontFamily: "'Cairo',sans-serif",
                     cursor: "pointer",
                     boxShadow: active
-                      ? "0 0 18px rgba(231,197,91,0.18), inset 0 1px 0 rgba(255,255,255,0.08)"
+                      ? "0 0 0 2px rgba(8,120,62,0.12)"
                       : "inset 0 1px 0 rgba(255,255,255,0.04)",
                   }}
                 >
@@ -11411,14 +11415,14 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                 height: isCompactPhone ? 36 : 37,
                 borderRadius: 12,
                 border: "1px solid rgba(248,113,113,0.55)",
-                background: "linear-gradient(135deg, rgba(239,68,68,0.32), rgba(127,29,29,0.34))",
-                color: "#fee2e2",
+                background: loginTheme.dangerSoft,
+                color: loginTheme.danger,
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 gap: 7,
                 cursor: "pointer",
-                boxShadow: "0 0 12px rgba(239,68,68,0.28)",
+                boxShadow: "none",
                 fontSize: 13,
                 fontWeight: 900,
                 fontFamily: "'Cairo',sans-serif",
@@ -11426,7 +11430,7 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
               }}
               aria-label={lang === "ar" ? "خروج من التطبيق" : "Exit app"}
             >
-              <span style={{ display: "inline-block", lineHeight: 1, color: "#fee2e2" }}>{lang === "ar" ? "خروج" : "Exit"}</span>
+              <span style={{ display: "inline-block", lineHeight: 1, color: loginTheme.danger }}>{lang === "ar" ? "خروج" : "Exit"}</span>
               <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
                 <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="2.2" />
                 <line x1="12" y1="3" x2="12" y2="12" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
@@ -11507,17 +11511,17 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
     <aside style={{
       position: "fixed", top: 0, right: 0, width: 240, height: "100vh", zIndex: 150,
       display: "flex", flexDirection: "column", direction: "rtl",
-      background: dark ? "linear-gradient(180deg,rgba(4,10,22,0.97),rgba(2,6,18,0.98))" : "linear-gradient(180deg,rgba(255,255,255,0.97),rgba(248,250,255,0.98))",
-      borderLeft: `1px solid ${dark ? "rgba(212,175,55,0.18)" : "rgba(26,86,219,0.12)"}`,
-      boxShadow: dark ? "-6px 0 32px rgba(0,0,0,0.4)" : "-6px 0 32px rgba(15,27,58,0.08)",
+      background: t.cardBg,
+      borderLeft: `1px solid ${t.border}`,
+      boxShadow: t.shadowCard,
       backdropFilter: "blur(20px)", WebkitBackdropFilter: "blur(20px)",
     }}>
       {/* Logo */}
-      <div style={{ padding: "24px 20px 18px", borderBottom: `1px solid ${dark ? "rgba(212,175,55,0.12)" : "rgba(26,86,219,0.08)"}`, display: "flex", alignItems: "center", gap: 12 }}>
-        <div style={{ width: 44, height: 44, borderRadius: 14, background: "linear-gradient(145deg,#0a2060,#0f3080)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, flexShrink: 0, boxShadow: "0 4px 18px rgba(212,175,55,0.4)" }}>🏢</div>
+      <div style={{ padding:"24px 20px 18px", borderBottom:`1px solid ${t.border}`, display:"flex", alignItems:"center", gap:12 }}>
+        <img src={brandIcon} alt="" style={{ width:44, height:44, borderRadius:8, objectFit:"contain", background:"#fff", flexShrink:0 }} />
         <div>
-          <div style={{ fontSize: 13, fontWeight: 900, color: dark ? "#f5d77b" : "#0a2060", fontFamily: "'Cairo',sans-serif", lineHeight: 1.3 }}>{lang === "ar" ? "مكاتب السفريات" : "Travel Offices"}</div>
-          <div style={{ fontSize: 10, color: dark ? "rgba(212,175,55,0.6)" : "rgba(10,32,96,0.5)", fontFamily: "'Cairo',sans-serif" }}>{lang === "ar" ? "الموثوقة" : "Trusted"}</div>
+          <div style={{ fontSize: 13, fontWeight: 900, color: t.text, fontFamily: "'Cairo',sans-serif", lineHeight: 1.3 }}>TrustedOffices</div>
+          <div style={{ fontSize: 10, color: t.subText, fontFamily: "'Cairo',sans-serif" }}>{lang === "ar" ? "دليل المكاتب الموثوقة" : "Trusted offices directory"}</div>
         </div>
       </div>
       {/* Nav */}
@@ -11530,7 +11534,7 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
         ].map(tab => {
           const active = mainTab === tab.key;
           return (
-            <button key={tab.key} onClick={tab.action} style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "11px 14px", borderRadius: 13, marginBottom: 5, border: active ? `1px solid ${dark ? "rgba(212,175,55,0.38)" : "rgba(26,86,219,0.22)"}` : "1px solid transparent", background: active ? (dark ? "rgba(212,175,55,0.10)" : "rgba(26,86,219,0.07)") : "transparent", color: active ? (dark ? "#f5d77b" : "#1a56db") : (dark ? "rgba(226,232,240,0.6)" : "rgba(15,27,58,0.5)"), cursor: "pointer", textAlign: "right", fontFamily: "'Cairo',sans-serif", transition: "all 0.18s" }}>
+            <button key={tab.key} onClick={tab.action} style={{ width:"100%", display:"flex", alignItems:"center", gap:10, padding:"11px 14px", borderRadius:8, marginBottom:5, border:`1px solid ${active ? t.primaryBorder : "transparent"}`, background:active ? t.primarySoft : "transparent", color:active ? t.primary : t.subText, cursor:"pointer", textAlign:"right", fontFamily:"\'Cairo\',sans-serif" }}>
               <span style={{ fontSize: 18 }}>{tab.icon}</span>
               <span style={{ fontSize: 13, fontWeight: active ? 900 : 700 }}>{tab.label}</span>
             </button>
@@ -11558,7 +11562,7 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
             </div>
           </div>
         ) : (
-          <button onClick={() => { setAuthPreviewMode("login"); setAuthPreviewOpen(true); setAuthPreviewError(""); setAuthPreviewSuccess(""); }} style={{ width: "100%", padding: "10px 14px", borderRadius: 11, border: "1px solid rgba(212,175,55,0.38)", background: dark ? "rgba(212,175,55,0.09)" : "rgba(212,175,55,0.07)", color: dark ? "#f5d77b" : "#7c5100", fontSize: 12, fontWeight: 900, fontFamily: "'Cairo',sans-serif", cursor: "pointer" }}>
+          <button onClick={() => { setAuthPreviewMode("login"); setAuthPreviewOpen(true); setAuthPreviewError(""); setAuthPreviewSuccess(""); }} style={{ width:"100%", padding:"10px 14px", borderRadius:8, border:`1px solid ${t.primaryBorder}`, background:t.primarySoft, color:t.primary, fontSize:12, fontWeight:900, fontFamily:"\'Cairo\',sans-serif", cursor:"pointer" }}>
             {lang === "ar" ? "🔐 تسجيل الدخول" : "🔐 Sign In"}
           </button>
         )}
@@ -12472,8 +12476,8 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                       const officeLabel = getOfficeLabel(off.name);
                       const appLink = "https://play.google.com/store/apps/details?id=com.travel.offices";
                       const shareMessage = lang === "ar"
-                        ? `أنصحك بمكتب "${officeLabel}" 👌 اكتشف هذا المكتب وغيره عبر تطبيق مكاتب السفريات الموثوقة:\n${appLink}`
-                        : `I recommend the "${officeLabel}" office 👌 Discover it and more on the Trusted Travel Offices app:\n${appLink}`;
+                        ? `أنصحك بمكتب "${officeLabel}" 👌 اكتشف هذا المكتب وغيره عبر تطبيق TrustedOffices:\n${appLink}`
+                        : `I recommend the "${officeLabel}" office 👌 Discover it and more on the TrustedOffices app:\n${appLink}`;
                       try {
                         if (isNativePlatform) {
                           await Share.share({
@@ -12781,6 +12785,13 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
       })()}
 
       <main style={styles.main}>
+        <header aria-label="TrustedOffices" style={{ display:"flex", alignItems:"center", gap:10, marginBottom:16, color:t.text, fontFamily:"'Cairo',sans-serif" }}>
+          <img src={brandIcon} alt="" style={{ width:48, height:48, objectFit:"contain", borderRadius:8, background:"#fff", flexShrink:0 }} />
+          <div style={{ minWidth:0 }}>
+            <div dir="ltr" style={{ fontSize:18, fontWeight:900, lineHeight:1.4 }}>TrustedOffices</div>
+            <div style={{ fontSize:11, color:t.subText, lineHeight:1.8 }}>{lang === "ar" ? "دليل المكاتب الموثوقة" : "Trusted offices directory"}</div>
+          </div>
+        </header>
 
         {/* ══ HOME TAB ══════════════════════════════════════════════════════ */}
         {mainTab === "home" && (
@@ -12798,14 +12809,14 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
 
                 <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
 
-                  {/* ── HERO CARD: مكاتب السفريات الموثوقة ── */}
+                  {/* ── HERO CARD: TrustedOffices ── */}
                   <button
                     onClick={() => { setView("home"); setSelectedGov(null); setSearch(""); }}
                     className="crystal-card"
                     style={{
                       width: "100%", border: "none", cursor: "pointer", padding: 0,
                       borderRadius: 26,
-                      background: "linear-gradient(135deg, #1e3a8a 0%, #3730a3 50%, #5b21b6 100%)",
+                      background: t.primaryGradient,
                       boxShadow: "0 20px 50px rgba(30,58,138,0.40), 0 6px 16px rgba(91,33,182,0.25)",
                       overflow: "hidden",
                       position: "relative",
@@ -12817,17 +12828,16 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                       boxSizing: "border-box",
                     }}
                   >
-                    <div style={{ position: "absolute", top: -30, [lang === "ar" ? "left" : "right"]: -30, width: 130, height: 130, borderRadius: "50%", background: "rgba(139,92,246,0.35)", filter: "blur(30px)", pointerEvents: "none" }} />
                     <div style={{ position: "absolute", top: 6, [lang === "ar" ? "left" : "right"]: 8, fontSize: 66, lineHeight: 1, filter: "drop-shadow(0 8px 18px rgba(0,0,0,0.35))", userSelect: "none", pointerEvents: "none" }}>✈️</div>
                     <div style={{ position: "absolute", top: 30, [lang === "ar" ? "left" : "right"]: 62, fontSize: 42, lineHeight: 1, filter: "drop-shadow(0 6px 12px rgba(0,0,0,0.3))", userSelect: "none", pointerEvents: "none" }}>🌍</div>
                     <div style={{ position: "absolute", top: 72, [lang === "ar" ? "left" : "right"]: 10, fontSize: 36, lineHeight: 1, filter: "drop-shadow(0 4px 8px rgba(0,0,0,0.28))", userSelect: "none", pointerEvents: "none" }}>🧳</div>
                     <div style={{ padding: "16px 16px 18px", flex: 1, position: "relative", zIndex: 1, maxWidth: lang === "ar" ? "70%" : "68%" }}>
                       <div style={{ display: "inline-flex", alignItems: "center", gap: 5, background: "rgba(34,197,94,0.20)", border: "1px solid rgba(34,197,94,0.45)", borderRadius: 999, padding: "3px 10px", marginBottom: 9 }}>
                         <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#4ade80", display: "inline-block", flexShrink: 0 }} />
-                        <span style={{ fontSize: 12.5, fontWeight: 800, color: "#4ade80", fontFamily: "'Cairo',sans-serif" }}>{lang === "ar" ? "موثوق" : "Verified"}</span>
+                        <span style={{ fontSize: 12.5, fontWeight: 800, color: "#4ade80", fontFamily: "'Cairo',sans-serif" }}>{lang === "ar" ? "دليل مستقل" : "Independent directory"}</span>
                       </div>
                       <div style={{ fontSize: 20, fontWeight: 900, color: "#ffffff", marginBottom: 6, lineHeight: 1.35 }}>{lang === "ar" ? "المكاتب الموثوقة" : "Trusted Offices"}</div>
-                      <div style={{ fontSize: 13, color: "rgba(255,255,255,0.68)", lineHeight: 1.65, marginBottom: 14 }}>{lang === "ar" ? "استعرض مكاتب السفريات الموثوقة في مصر" : "Browse trusted travel offices in Egypt."}</div>
+                      <div style={{ fontSize: 13, color: "#ffffff", lineHeight: 1.65, marginBottom: 14 }}>{lang === "ar" ? "استعرض مكاتب إلحاق العمالة في مصر ومعلومات تراخيصها" : "Browse recruitment offices in Egypt and their license information."}</div>
                       <div style={{ display: "inline-flex", alignItems: "center", gap: 7, background: "rgba(255,255,255,0.14)", border: "1px solid rgba(255,255,255,0.22)", backdropFilter: "blur(8px)", borderRadius: 999, padding: "7px 15px" }}>
                         <span style={{ fontSize: 14.5, fontWeight: 800, color: "#ffffff", fontFamily: "'Cairo',sans-serif" }}>{lang === "ar" ? "استكشف الآن" : "Explore Now"}</span>
                         <span style={{ fontSize: 15, color: "rgba(255,255,255,0.85)" }}>{lang === "ar" ? "←" : "→"}</span>
@@ -13239,9 +13249,9 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                     }}
                   >
                     <p style={{ margin: 0, fontSize: 11, color: dark ? "#94a3b8" : "#64748b", lineHeight: 1.7 }}>
-                      منصة لمكاتب السفريات الموثوقة وخدمات السفر والعمل.
+                      TrustedOffices: دليل للمكاتب وخدمات السفر والعمل.
                       {" "}
-                      <a href="/privacy-policy.html" style={{ color: dark ? "#7dd3fc" : "#0369a1", fontSize: 11 }}>سياسة الخصوصية</a>
+                      <a href={PRIVACY_POLICY_URL} target="_blank" rel="noreferrer" style={{ color: dark ? "#7dd3fc" : "#0369a1", fontSize: 11 }}>سياسة الخصوصية</a>
                       {" · "}
                       <a href="/terms.html" style={{ color: dark ? "#7dd3fc" : "#0369a1", fontSize: 11 }}>الشروط</a>
                       {" · "}
@@ -14814,11 +14824,11 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
               {!cvMode && (
               <div style={{ ...cardStyle, padding:isCompactPhone ? "11px" : "16px", margin:"6px auto 0", width:"100%", background: t.bg, border:`1px solid ${t.gold}3f`, boxShadow: "none", borderRadius:8 }}>
                 <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", gap:8, marginBottom:isCompactPhone ? 5 : 6, flexWrap:"wrap" }}>
-                  <span style={{ ...tagStyle, background:"#e53e3e18", color:"#e53e3e" }}>🔥 {lang==="ar" ? "خصومات لفترة محدودة" : "Limited-time discounts"}</span>
-                  <span style={{ fontSize:cvScaleFont(13.75), color:t.subText, fontFamily:"'Cairo',sans-serif" }}>{lang==="ar" ? "عرض لمدة أسبوع واحد فقط" : "Offer valid for one week only"}</span>
+                  <span style={{ ...tagStyle, background:t.primarySoft, color:t.primary }}>{lang==="ar" ? "باقات الخدمات" : "Service packages"}</span>
+                  <span style={{ fontSize:cvScaleFont(13.75), color:t.subText, fontFamily:"'Cairo',sans-serif" }}>{lang==="ar" ? "راجع السعر والشروط قبل الطلب" : "Review prices and terms before ordering"}</span>
                 </div>
                 <div style={{ fontSize:cvScaleFont(isCompactPhone ? 21.9 : 27.5), fontWeight:900, color:t.text, lineHeight:isCompactPhone ? 1.16 : 1.24, marginBottom:isCompactPhone ? 3 : 4, fontFamily:"'Cairo',sans-serif" }}>
-                  {lang==="ar" ? "امتلك السيرة الذاتية التي تضمن لك المقابلات وتحقق لك الوظيفة التي تستحقها" : "Own the CV that gets interviews and lands your ideal role"}
+                  {lang==="ar" ? "خدمات السيرة الذاتية والبحث عن فرص العمل دون ضمان التوظيف أو المقابلات" : "CV and job-search services, without a guarantee of employment or interviews"}
                 </div>
                 <div style={{ fontSize:cvScaleFont(isCompactPhone ? 13.1 : 15), color:t.subText, lineHeight:isCompactPhone ? 1.52 : 1.62, marginBottom:isCompactPhone ? 6 : 8, fontFamily:"'Cairo',sans-serif" }}>
                   {lang==="ar" ? "اختر مسارك المهني من بين خياراتنا المتكاملة للنجاح." : "Choose your career path from our complete success options."}
@@ -14962,10 +14972,10 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                       </div>
                       <div style={{ display:"grid", gridTemplateColumns:"repeat(2, minmax(0, 1fr))", gap:8 }}>
                         {[
-                          { icon:"🛡️", title:lang==="ar" ? "جودة مضمونة" : "Guaranteed Quality", sub:lang==="ar" ? "سير ذاتية احترافية مصممة من خبراء" : "Professional CVs by experts" },
+                          { icon:"🛡️", title:lang==="ar" ? "إعداد السيرة الذاتية" : "CV Preparation", sub:lang==="ar" ? "بحسب بياناتك والخدمة المطلوبة" : "Based on your details and requested service" },
                           { icon:"🔒", title:lang==="ar" ? "خصوصية آمنة" : "Secure Privacy", sub:lang==="ar" ? "نحافظ على بياناتك بمعايير أمان" : "Your data is protected" },
-                          { icon:"⚡", title:lang==="ar" ? "نتائج سريعة" : "Fast Results", sub:lang==="ar" ? "تحسين السيرة خلال وقت قصير" : "Quick optimization turnaround" },
-                          { icon:"🎧", title:lang==="ar" ? "دعم متواصل" : "Continuous Support", sub:lang==="ar" ? "فريق جاهز للإجابة عند الحاجة" : "Team ready when needed" },
+                          { icon:"⚡", title:lang==="ar" ? "نطاق خدمة واضح" : "Defined Service", sub:lang==="ar" ? "راجع التفاصيل قبل الطلب" : "Review the details before ordering" },
+                          { icon:"🎧", title:lang==="ar" ? "التواصل مع الدعم" : "Contact Support", sub:lang==="ar" ? "وفق تفاصيل الباقة المختارة" : "As described in your chosen package" },
                         ].map((card) => (
                           <div key={card.title} style={{ borderRadius:14, padding:"10px 9px", border:`1px solid ${t.border}`, background:dark ? "rgba(255,255,255,0.05)" : "#ffffff", textAlign:"center" }}>
                             <div style={{ fontSize:20, marginBottom:4 }}>{card.icon}</div>
@@ -15187,6 +15197,8 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                 flexShrink: 0,
                 boxShadow: "none",
               });
+              const technicalSupportTile = { icon: "📧", iconBg: t.infoSoft, label: tx.settingsSupport, desc: "", href: "mailto:walidghazal46@gmail.com?subject=دعم فني - تطبيق TrustedOffices" };
+              const privacyPolicyTile = { icon: "🔒", iconBg: t.infoSoft, label: tx.settingsPrivacy, desc: "", action: () => setPrivacyPolicyOpen(true) };
               const settingsActionTiles = [
                 { icon: "❤️", iconBg: t.infoSoft, label: lang === "ar" ? "المفضلة" : "Favorites", desc: "", action: () => setFavoritesPanelOpen(true) },
                 { icon: "📦", iconBg: t.infoSoft, label: lang === "ar" ? "تتبع الطلبات" : "Track Orders", desc: "", action: () => setOrderTrackingPanelOpen(true) },
@@ -15195,10 +15207,6 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                 { icon: "🔔", iconBg: t.warningSoft, label: lang === "ar" ? "الإشعارات" : "Notifications", desc: "", badge: unseenNotificationsCount, action: () => { setNotificationsPanelOpen(true); markAllNotificationsSeen(); } },
                 { icon: "⭐", iconBg: t.infoSoft, label: tx.settingsRate, desc: "", href: PLAY_STORE_URL },
                 { icon: "🔄", iconBg: t.infoSoft, label: tx.settingsUpdate, desc: "", href: PLAY_STORE_URL },
-                { icon: "🔒", iconBg: t.infoSoft, label: tx.settingsPrivacy, desc: "", action: () => setPrivacyPolicyOpen(true) },
-                { icon: "📧", iconBg: t.infoSoft, label: tx.settingsSupport, desc: "", href: "mailto:walidghazal46@gmail.com?subject=دعم فني - تطبيق مكاتب السفريات الموثوقة" },
-                { icon: "in", iconBg: t.infoSoft, label: "LinkedIn", desc: "", href: LINKEDIN, iconStyle: { fontFamily: "sans-serif", fontWeight: 900, fontSize: 16 } },
-                { icon: "▶", iconBg: t.dangerSoft, label: "YouTube", desc: "", href: YOUTUBE, iconStyle: { fontSize: 16 } },
               ];
               const accountTiles = !!authPreviewUser
                 ? [
@@ -15230,27 +15238,21 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                       },
                     }] : []),
                   ];
-              const settingsTailTiles = !!authPreviewUser
-                ? [
-                    ...(isAdminUser ? [{
+              const settingsTailTiles = [
+                    ...(authPreviewUser && isAdminUser ? [
+                    {
                       icon: "👑",
-                      iconBg: t.infoSoft,
+                      iconBg: t.successSoft,
                       label: lang === "ar" ? "حساب الأدمن" : "Admin Account",
                       desc: "",
+                      emphasis: true,
                       action: openAdminSecurityModal,
-                    }] : []),
-                    {
-                      icon: "↪",
-                      iconBg: t.infoSoft,
-                      label: lang === "ar" ? "تسجيل الخروج" : "Sign Out",
-                      desc: "",
-                      action: () => setSignOutConfirmOpen(true),
                     },
-                  ]
-                : [];
+                    ] : []),
+                  ];
               const renderBigTile = (item, idx) => {
                 const content = (
-                  <div className="ios-settings-tile" style={tileStyle}>
+                  <div className={`ios-settings-tile${item.emphasis ? " settings-admin-tile" : ""}`} style={{ ...tileStyle, boxSizing:"border-box", minWidth:0, ...(item.emphasis ? { background:t.successSoft } : {}) }}>
                     <div style={{ position: "absolute", inset: 0, borderRadius: 8, background: "linear-gradient(135deg, rgba(255,255,255,0.06), transparent 44%, transparent 66%, rgba(255,255,255,0.025))", pointerEvents: "none" }} />
                     <div style={{ ...tileIconWrap(item.iconBg), position: "relative", zIndex: 1 }}>
                       <span style={{ color: t.text, ...((item.iconStyle) || { fontSize: 16 }) }}>{item.icon}</span>
@@ -15278,7 +15280,7 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                       )}
                     </div>
                     <div style={{ minWidth: 0, position: "relative", zIndex: 1 }}>
-                      <div style={{ fontSize: isCompactPhone ? 13 : 14, fontWeight: 900, color: t.text, fontFamily: "'Cairo',sans-serif", lineHeight: 1.6 }}>
+                      <div style={{ fontSize: isCompactPhone ? 13 : 14, fontWeight: 900, color: t.text, fontFamily: "'Cairo',sans-serif", lineHeight: 1.6, overflowWrap:"anywhere" }}>
                         {item.label}
                       </div>
                     </div>
@@ -15289,79 +15291,7 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                 }
                 return <button key={idx} onClick={item.action} style={{ background: "transparent", border: "none", padding: 0 }}>{content}</button>;
               };
-              const privacyPolicySections = lang === "ar"
-                ? [
-                    {
-                      icon: "🗂️",
-                      title: "البيانات التي قد نجمعها",
-                      points: [
-                        "بيانات تدخلها بنفسك مثل الاسم ووسائل التواصل عند طلب خدمة.",
-                        "بيانات تقنية أساسية لتحسين الخدمة مثل نوع الجهاز ومعلومات التصفح.",
-                      ],
-                    },
-                    {
-                      icon: "⚙️",
-                      title: "استخدام البيانات",
-                      points: [
-                        "تقديم الخدمة المطلوبة ومتابعة الطلبات.",
-                        "تحسين جودة المحتوى وتجربة الاستخدام.",
-                        "الحماية من إساءة الاستخدام والطلبات المخالفة.",
-                      ],
-                    },
-                    {
-                      icon: "📢",
-                      title: "الإعلانات",
-                      points: [
-                        "قد يستخدم التطبيق خدمات Google AdMob وGoogle AdSense لعرض الإعلانات.",
-                        "قد تعتمد هذه الخدمات على معرّفات الجهاز الإعلانية أو تقنيات مشابهة لقياس الأداء وتخصيص الإعلانات.",
-                        "لا نقوم ببيع بياناتك الشخصية لطرف ثالث.",
-                      ],
-                    },
-                    {
-                      icon: "🤝",
-                      title: "مشاركة البيانات وحقوقك",
-                      points: [
-                        "لا يتم بيع بياناتك الشخصية، وقد تتم مشاركة الحد الأدنى اللازم فقط مع مزودي الخدمات التقنية.",
-                        "يمكنك طلب الوصول إلى بياناتك أو تصحيحها أو حذفها ضمن الحدود المسموح بها تقنيًا وقانونيًا.",
-                      ],
-                    },
-                  ]
-                : [
-                    {
-                      icon: "🗂️",
-                      title: "Data We May Collect",
-                      points: [
-                        "Information you provide such as your name and contact details when requesting a service.",
-                        "Basic technical information to improve the service, such as device type and browsing data.",
-                      ],
-                    },
-                    {
-                      icon: "⚙️",
-                      title: "How We Use Data",
-                      points: [
-                        "To deliver requested services and follow up on requests.",
-                        "To improve content quality and user experience.",
-                        "To prevent misuse and non-compliant requests.",
-                      ],
-                    },
-                    {
-                      icon: "📢",
-                      title: "Advertising",
-                      points: [
-                        "The app may use Google AdMob and Google AdSense to display ads.",
-                        "These services may rely on advertising identifiers or similar technologies to measure performance and personalize ads when available.",
-                        "We do not sell your personal data to third parties.",
-                      ],
-                    },
-                    {
-                      icon: "🤝",
-                      title: "Sharing And Your Rights",
-                      points: [
-                        "Your personal data is not sold, and only the minimum necessary may be shared with technical service providers.",
-                        "You may request access, correction, or deletion of your data within legal and technical limits.",
-                      ],
-                    },
-                  ];
+              const privacyPolicySections = getPrivacyPolicySections(lang);
 
               return (
                 <>
@@ -15394,22 +15324,27 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                       <div style={{ ...settingsShell, minHeight: "auto", padding: "18px 16px" }}>
                         <div style={settingsShellAfter} />
                         <div style={{ position: "relative", zIndex: 1 }}>
-                          <div style={{ display: "inline-flex", alignItems: "center", gap: 8, borderRadius: 999, padding: "5px 11px", marginBottom: 10, background: "rgba(255,255,255,0.10)", border: "1px solid rgba(255,255,255,0.12)", color: "#bfdbfe", fontSize: 11, fontWeight: 800, fontFamily: "'Cairo',sans-serif" }}>
+                          <div style={{ display: "inline-flex", alignItems: "center", gap: 8, borderRadius: 999, padding: "5px 11px", marginBottom: 10, background: t.primarySoft, border: `1px solid ${t.primaryBorder}`, color: t.primary, fontSize: 11, fontWeight: 800, fontFamily: "'Cairo',sans-serif" }}>
                             <span>🔒</span>
                             <span>{tx.settingsPrivacy}</span>
                           </div>
-                          <div style={{ fontSize: 22, fontWeight: 900, color: "#ffffff", lineHeight: 1.4, marginBottom: 8, fontFamily: "'Cairo',sans-serif" }}>
+                          <div style={{ fontSize: 22, fontWeight: 900, color: t.text, lineHeight: 1.4, marginBottom: 8, fontFamily: "'Cairo',sans-serif" }}>
                             {lang === "ar" ? "سياسة الخصوصية داخل التطبيق" : "In-App Privacy Policy"}
                           </div>
-                          <div style={{ fontSize: 12, color: "rgba(255,255,255,0.82)", lineHeight: 1.8, fontFamily: "'Cairo',sans-serif", marginBottom: 10 }}>
+                          <div style={{ fontSize: 12, color: t.subText, lineHeight: 1.8, fontFamily: "'Cairo',sans-serif", marginBottom: 10 }}>
                             {lang === "ar"
-                              ? "نعرض لك هنا نسخة مرتبة ومبسطة من سياسة الخصوصية الخاصة بتطبيق مكاتب السفريات الموثوقة."
-                              : "Here is a polished in-app version of the Trusted Travel Offices privacy policy."}
+                              ? "توضح سياسة TrustedOffices بيانات الحساب والطلبات والملفات والإعلانات، وأغراض المعالجة والمشاركة وطلب الحذف."
+                              : "TrustedOffices privacy policy covers account data, requests, files, advertising, processing purposes, sharing and deletion requests."}
                           </div>
-                          <div style={{ display: "inline-flex", alignItems: "center", gap: 7, borderRadius: 999, padding: "4px 10px", background: "rgba(34,197,94,0.16)", border: "1px solid rgba(74,222,128,0.28)", color: "#bbf7d0", fontSize: 10.5, fontWeight: 800, fontFamily: "'Cairo',sans-serif" }}>
+                          <div style={{ display: "inline-flex", alignItems: "center", gap: 7, borderRadius: 999, padding: "4px 10px", background: t.successSoft, border: `1px solid ${t.successBorder}`, color: t.success, fontSize: 10.5, fontWeight: 800, fontFamily: "'Cairo',sans-serif" }}>
                             <span>🕒</span>
-                            <span>{lang === "ar" ? "آخر تحديث: 2026-04-17" : "Last updated: 2026-04-17"}</span>
+                            <span>{lang === "ar" ? `آخر تحديث: ${PRIVACY_POLICY_REVISION}` : `Last updated: ${PRIVACY_POLICY_REVISION}`}</span>
                           </div>
+                          <p style={{ margin:'10px 0 0', fontSize:12 }}>
+                            <a href={PRIVACY_POLICY_URL} target="_blank" rel="noreferrer" style={{ color:t.primary }}>{lang === 'ar' ? 'سياسة الخصوصية الكاملة' : 'Full privacy policy'}</a>
+                            {' · '}
+                            <a href={ACCOUNT_DELETION_URL} target="_blank" rel="noreferrer" style={{ color:t.primary }}>{lang === 'ar' ? 'طلب حذف الحساب والبيانات' : 'Request account and data deletion'}</a>
+                          </p>
                         </div>
                       </div>
 
@@ -15448,17 +15383,17 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                       <div style={{ ...settingsShell, minHeight: "auto", padding: "14px 16px" }}>
                         <div style={settingsShellAfter} />
                         <div style={{ position: "relative", zIndex: 1, display: "grid", gap: 10 }}>
-                          <div style={{ fontSize: 14, fontWeight: 900, color: "#ffffff", fontFamily: "'Cairo',sans-serif" }}>
+                          <div style={{ fontSize: 14, fontWeight: 900, color: t.text, fontFamily: "'Cairo',sans-serif" }}>
                             {lang === "ar" ? "التواصل والنسخة الكاملة" : "Contact And Full Version"}
                           </div>
-                          <div style={{ fontSize: 11.5, color: "rgba(255,255,255,0.82)", lineHeight: 1.8, fontFamily: "'Cairo',sans-serif" }}>
+                          <div style={{ fontSize: 11.5, color: t.subText, lineHeight: 1.8, fontFamily: "'Cairo',sans-serif" }}>
                             {lang === "ar"
                               ? "إذا كان لديك أي استفسار بخصوص الخصوصية يمكنك التواصل مباشرة عبر الدعم."
                               : "If you have any privacy-related questions, you can contact support directly."}
                           </div>
                           <div style={{ display: "grid", gridTemplateColumns: "1fr", gap: 8 }}>
                             <a href="mailto:walidghazal46@gmail.com" style={{ textDecoration: "none" }}>
-                              <div style={{ borderRadius: 14, padding: "10px 12px", textAlign: "center", border: "1px solid rgba(255,255,255,0.14)", background: "rgba(255,255,255,0.08)", color: "#ffffff", fontSize: 11, fontWeight: 800, fontFamily: "'Cairo',sans-serif" }}>
+                              <div style={{ borderRadius: 14, padding: "10px 12px", textAlign: "center", border: `1px solid ${t.primaryBorder}`, background: t.primarySoft, color: t.primary, fontSize: 11, fontWeight: 800, fontFamily: "'Cairo',sans-serif" }}>
                                 {lang === "ar" ? "مراسلة الدعم" : "Email Support"}
                               </div>
                             </a>
@@ -15468,10 +15403,9 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                     </div>
                   ) : (
                   <>
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 10, marginBottom: 10 }}>
-                    <div style={settingsShell}>
-                      <div style={settingsShellAfter} />
-                      <div style={sectionTitle}>
+                  <div className="ios-settings-tile" data-testid="settings-preferences-tile" style={{ ...tileStyle, boxSizing:"border-box", flexDirection:"row", alignItems:"stretch", gap:0, marginTop:10, marginBottom:10, cursor:"default" }}>
+                    <div role="group" aria-label={tx.settingsTheme} style={{ flex:1, minWidth:0, padding:"2px 8px" }}>
+                      <div style={{ ...sectionTitle, justifyContent:"center", gap:8 }}>
                         <span>{tx.settingsTheme}</span>
                         <span style={{ fontSize: 14 }}>🎨</span>
                       </div>
@@ -15479,7 +15413,7 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                         {[true, false].map((isDark) => {
                           const active = dark === isDark;
                           return (
-                            <button key={String(isDark)} onClick={() => setDark(isDark)} style={toggleButton(active)}>
+                            <button key={String(isDark)} type="button" aria-pressed={active} onClick={() => setDark(isDark)} style={toggleButton(active)}>
                               <span style={{ fontSize: 10 }}>{isDark ? `🌙 ${tx.settingsThemeDark}` : `☀️ ${tx.settingsThemeLight}`}</span>
                             </button>
                           );
@@ -15487,9 +15421,8 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                       </div>
                     </div>
 
-                    <div style={settingsShell}>
-                      <div style={settingsShellAfter} />
-                      <div style={sectionTitle}>
+                    <div role="group" aria-label={tx.settingsLang} style={{ flex:1, minWidth:0, padding:"2px 8px", borderInlineStart:`1px solid ${t.border}` }}>
+                      <div style={{ ...sectionTitle, justifyContent:"center", gap:8 }}>
                         <span>{tx.settingsLang}</span>
                         <span style={{ fontSize: 14 }}>🌐</span>
                       </div>
@@ -15497,7 +15430,7 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                         {["ar", "en"].map((l) => {
                           const active = lang === l;
                           return (
-                            <button key={l} onClick={() => setLang(l)} style={toggleButton(active)}>
+                            <button key={l} type="button" aria-pressed={active} onClick={() => setLang(l)} style={toggleButton(active)}>
                               <span style={{ fontSize: 10 }}>{l === "ar" ? tx.settingsLangAr : tx.settingsLangEn}</span>
                             </button>
                           );
@@ -15506,25 +15439,39 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                     </div>
                   </div>
 
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 10, marginBottom: 10 }}>
-                    {accountTiles.map(renderBigTile)}
-                    {settingsActionTiles.map(renderBigTile)}
-                    {settingsTailTiles.map(renderBigTile)}
+                  <div data-testid="settings-paired-tiles" style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 10, marginBottom: 10 }}>
+                    {pairSettingsTiles([...accountTiles, ...settingsActionTiles]).map((items) => (
+                      <SettingsSplitTile key={items.map((item) => item.label).join("-")} theme={t} tileStyle={tileStyle} label={items.map((item) => item.label).join(" / ")} items={items} />
+                    ))}
+                      <div data-testid="settings-admin-support-row" style={{ gridColumn:"1 / -1", display:"grid", gridTemplateColumns:settingsTailTiles.length ? "repeat(2, minmax(0, 1fr))" : "minmax(0, 1fr)", gap:10 }}>
+                        <SettingsSplitTile theme={t} tileStyle={tileStyle} label={lang === "ar" ? "الخصوصية والدعم الفني" : "Privacy and support"} items={[privacyPolicyTile, technicalSupportTile]} />
+                        {settingsTailTiles.map(renderBigTile)}
+                      </div>
                   </div>
+                  <SettingsSocialRow
+                    theme={t}
+                    tileStyle={tileStyle}
+                    isAr={lang === "ar"}
+                    linkedinUrl={LINKEDIN}
+                    youtubeUrl={YOUTUBE}
+                    isSignedIn={!!authPreviewUser}
+                    onSignOut={() => setSignOutConfirmOpen(true)}
+                  />
                   </>
                   )}
                 </>
               );
             })()}
 
-        <div style={{ textAlign: "center", marginTop: 16, color: t.subText, fontSize: 14.3, fontFamily: "'Cairo',sans-serif" }}>v1.0.0.27 — مكاتب السفريات الموثوقة</div>
+        <div style={{ textAlign: "center", marginTop: 16, color: t.subText, fontSize: 14.3, fontFamily: "'Cairo',sans-serif" }}>v1.0.0.48 — TrustedOffices</div>
 
         {/* ── روابط الموقع (footer nav) ── */}
         <div style={{ marginTop: 10, marginBottom: 4, padding: "10px 12px", borderRadius: 14, border: `1px solid ${t.border}`, background: dark ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.02)", display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "center", fontFamily: "'Cairo',sans-serif" }}>
           {[
             { label: lang === "ar" ? "من نحن" : "About", href: "https://trustedoffices.org/about.html" },
             { label: lang === "ar" ? "اتصل بنا" : "Contact", href: "https://trustedoffices.org/contact.html" },
-            { label: lang === "ar" ? "سياسة الخصوصية" : "Privacy Policy", href: "https://trustedoffices.org/privacy-policy.html" },
+            { label: lang === "ar" ? "سياسة الخصوصية" : "Privacy Policy", href: PRIVACY_POLICY_URL },
+            { label: lang === "ar" ? "حذف الحساب والبيانات" : "Account and data deletion", href: ACCOUNT_DELETION_URL },
             { label: lang === "ar" ? "الشروط والأحكام" : "Terms", href: "https://trustedoffices.org/terms.html" },
           ].map((link) => (
             <a
@@ -15540,11 +15487,12 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
         </div>
 
             {/* ── إشعار هام ── */}
-            <div style={{ marginTop: 16, borderRadius: 8, border: "1px solid #cbd5e1", background: t.cardBg, boxShadow: "0 4px 14px rgba(15,23,42,0.06)", padding: "14px 16px" }}>
+            <div data-testid="settings-disclaimer" style={{ marginTop: 16, borderRadius: 8, border: "1px solid #cbd5e1", background: t.cardBg, boxShadow: "0 4px 14px rgba(15,23,42,0.06)", padding: "14px 16px" }}>
               <button
                 type="button"
                 onClick={() => setDiscNoticeOpen((prev) => !prev)}
                 aria-expanded={discNoticeOpen}
+                aria-controls="settings-disclaimer-content"
                 style={{
                   width: "100%",
                   borderRadius: 8,
@@ -15570,7 +15518,7 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
 
               {discNoticeOpen && (
                 <>
-                  <div style={{ fontSize: 12, color: t.text, lineHeight: 1.8, fontFamily: "'Cairo',sans-serif", marginTop: 8, marginBottom: 4 }}>{tx.discBody}</div>
+                  <div id="settings-disclaimer-content" data-testid="settings-disclaimer-content" style={{ fontSize: 12, color: t.text, lineHeight: 1.8, fontFamily: "'Cairo',sans-serif", marginTop: 8, marginBottom: 4 }}>{tx.discBody}</div>
                   <div style={{ fontSize: 11, color: t.subText, lineHeight: 1.8, fontFamily: "'Cairo',sans-serif", marginBottom: 6 }}>{tx.discSub}</div>
                   <div style={{ fontSize: 10, color: t.subText, fontFamily: "sans-serif", lineHeight: 1.6 }}>{tx.discEn}</div>
                   <div style={{ marginTop: 10, fontSize: 11, fontWeight: 800, color: t.text, fontFamily: "'Cairo',sans-serif" }}>{tx.discSourcesTitle}</div>

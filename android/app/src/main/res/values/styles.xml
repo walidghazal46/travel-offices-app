@@ -15,15 +15,15 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:background">@null</item>
-        <item name="android:statusBarColor">#0b1f4a</item>
-        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:statusBarColor">#f4f8f6</item>
+        <item name="android:windowLightStatusBar">true</item>
     </style>
 
 
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">#122b63</item>
+        <item name="windowSplashScreenBackground">#ffffff</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/splash_logo_inset</item>
-        <item name="windowSplashScreenIconBackgroundColor">#122b63</item>
+        <item name="windowSplashScreenIconBackgroundColor">#ffffff</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
         <item name="android:background">@drawable/launch_splash</item>
         <item name="windowActionBar">false</item>

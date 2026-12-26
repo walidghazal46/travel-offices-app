@@ -3,12 +3,12 @@
     <item android:drawable="@android:color/transparent" />
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="#122b63" />
+            <solid android:color="#ffffff" />
         </shape>
     </item>
     <item
         android:width="220dp"
         android:height="220dp"
         android:gravity="center"
-        android:drawable="@drawable/splash_logo" />
+        android:drawable="@drawable/trustoffices_icon" />
 </layer-list>

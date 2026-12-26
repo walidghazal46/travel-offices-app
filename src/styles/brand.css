@@ -34,9 +34,9 @@ body { margin: 0; background: var(--app-bg-gradient, #effbfc); }
 }
 .app-root :is(input, textarea)::placeholder { color: var(--app-sub-text); opacity: 1; }
 .auth-preview input::placeholder,
-.app-root .auth-preview input::placeholder { color: rgba(255,255,255,0.72); opacity: 1; }
+.app-root .auth-preview input::placeholder { color: #50665f; opacity: 1; }
 .auth-preview :is(button, input):focus-visible {
-  outline: 2px solid #e7c55b;
+  outline: 2px solid #08783e;
   outline-offset: 3px;
 }
 .app-root :is(input, textarea, select) { caret-color: var(--app-primary); }
@@ -82,6 +82,10 @@ body { margin: 0; background: var(--app-bg-gradient, #effbfc); }
   box-shadow: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
+  .auth-preview, .auth-preview * {
+    animation: none !important;
+    transition: none !important;
+  }
   .app-root *, .app-root *::before, .app-root *::after {
     animation: none !important;
     transition: none !important;

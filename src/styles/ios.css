@@ -32,6 +32,10 @@
 .ios-interface .ios-settings-tile {
   min-height: 100px !important;
 }
+.ios-interface .ios-settings-tile.settings-admin-tile {
+  border-color: var(--app-success-border) !important;
+  box-shadow: 0 0 16px rgba(24, 112, 71, 0.16), 0 2px 8px rgba(24, 112, 71, 0.08) !important;
+}
 .ios-interface .ios-settings-tile > div:last-child > div {
   font-weight: 700 !important;
 }

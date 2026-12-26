@@ -57,10 +57,15 @@ for (const [mode, theme] of Object.entries(themes)) {
   });
 }
 
-test("sign-in retains the original navy and gold colors", () => {
-  assert.equal(loginTheme.cardBg, "linear-gradient(180deg, #122b63 0%, #0b1f4a 100%)");
-  assert.equal(loginTheme.primary, "#e7c55b");
-  assert.equal(loginTheme.primarySolid, "linear-gradient(135deg, #e7c55b, #c99a23)");
+test("TrustedOffices sign-in uses readable green/navy branding on white", () => {
+  assert.equal(loginTheme.cardBg, "#ffffff");
+  assert.equal(loginTheme.primary, "#08723b");
+  for (const key of ["text", "subText", "primary", "danger", "success"]) {
+    assert.ok(contrast(loginTheme[key], loginTheme.cardBg) >= 4.5, key);
+  }
+  for (const stop of loginTheme.primarySolid.match(/#[0-9a-f]{6}/g)) {
+    assert.ok(contrast(loginTheme.onPrimary, stop) >= 4.5);
+  }
 });
 
 test("mode selection is explicit and independent of system appearance", () => {

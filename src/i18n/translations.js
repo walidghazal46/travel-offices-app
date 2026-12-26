@@ -1,11 +1,11 @@
 export const T = {
   ar: {
-    appTitle: "مكاتب السفريات الموثوقة",
-    appSub: "Trusted Travel Offices",
+    appTitle: "TrustedOffices",
+    appSub: "قبل ما تسافر، اعرف هتسافر مع مين.",
     countryLabel: "الدولة",
     chooseGov: "اختر محافظتك",
-    heroSub: "ابحث عن مكتب سفريات موثوق ومرخص قريب منك",
-    licensedTag: "🇪🇬 شركات إلحاق العمالة المرخصة",
+    heroSub: "استعرض بيانات المكاتب وأرقام تراخيصها، وتحقق منها لدى مصدرها قبل التعامل",
+    licensedTag: "دليل مستقل لمكاتب إلحاق العمالة",
     searchPlaceholder: "ابحث باسم المكتب أو العنوان...",
     officesAvail: "مكتب متاح",
     noResults: "لا توجد نتائج مطابقة",
@@ -90,8 +90,8 @@ export const T = {
     ],
   },
   en: {
-    appTitle: "Trusted Travel Offices",
-    appSub: "مكاتب السفريات الموثوقة",
+    appTitle: "TrustedOffices",
+    appSub: "Before you travel, know who you travel with.",
     countryLabel: "Country",
     chooseGov: "Choose Your Governorate",
     heroSub: "Find a trusted licensed travel office near you",

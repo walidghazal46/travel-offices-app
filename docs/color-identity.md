@@ -1,17 +1,17 @@
-# Application Color Identity
+# TrustedOffices Color Identity
 
 The source of truth is `src/theme.js`. Use `getAppTheme(dark)` in React
 and `--app-*` custom properties in CSS. Do not introduce new per-screen palettes.
 
 | Role | Light | Use |
 | --- | --- | --- |
-| Background | #effbfc | Soft aqua page canvas |
+| Background | #f4f8f6 | Neutral green-tinted page canvas |
 | Surface | #ffffff | Forms and repeated items |
-| Main text | #1c2f50 | Headings and body |
-| Secondary text | #4b637c | Supporting labels |
-| Primary action | #006b8c | Main actions and active navigation |
-| Primary soft | #dff4f8 | Selection backgrounds |
-| Accent | #313e80 | Small premium and offer markers |
+| Main text | #102f46 | Navy headings and body |
+| Secondary text | #50665f | Supporting labels |
+| Primary action | #08783e | Main actions and active navigation |
+| Primary soft | #e5f3e9 | Selection backgrounds |
+| Accent | #173f60 | Navy secondary emphasis |
 | Success | #187047 | Completed and allowed states |
 | Danger | #b42336 | Errors and destructive actions |
 | Warning | #855600 | Caution and pending states |
@@ -27,9 +27,9 @@ and `--app-*` custom properties in CSS. Do not introduce new per-screen palettes
 - Use labels and icons as well as color to communicate status.
 - Use `primarySolid` for buttons and `primary` for text in either mode.
 - Dark mode has its own surfaces and readable text; do not invert images.
-- Use the shared static aqua-to-blue-to-indigo gradients for backgrounds and primary actions.
+- Use the shared green-to-navy gradients for primary actions; keep page gradients subtle.
 - Keep content surfaces near-white with subtle tinting; avoid decorative glow or animated color washes.
-- The sign-in screen is an intentional exception, retaining its original navy-and-gold palette.
+- Sign-in uses a white surface, navy text and green actions from `loginTheme`.
 - Retain existing business behavior, prices, and stored user data during styling.
 
 ## Verification

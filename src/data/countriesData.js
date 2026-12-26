@@ -28,7 +28,7 @@ export const countriesData = [
     cities: ["الرياض", "جدة", "مكة المكرمة", "المدينة المنورة", "الدمام", "الخبر", "تبوك", "أبها", "نجران", "جازان", "حائل", "القصيم"],
   },
   {
-    name: "الإمارات العربية المتحدة", flag: "🇦🇪", flagImg: "https://flagcdn.com/w80/kw.png", isEgypt: false,
+    name: "الإمارات العربية المتحدة", flag: "🇦🇪", flagImg: "https://flagcdn.com/w80/ae.png", isEgypt: false,
     officialContacts: {
       ministry: { name: "وزارة الموارد البشرية والتوطين", nameEn: "Ministry of Human Resources & Emiratisation", phone: "600590000", website: "mohre.gov.ae", hours: "الاثنين - الجمعة: 7:30ص - 3:30م", hoursEn: "Mon–Fri: 7:30AM–3:30PM", email: "-" },
       embassy: { name: "سفارة مصر - أبوظبي / قنصلية دبي", nameEn: "Egyptian Embassy – Abu Dhabi / Dubai Consulate", address: "أبوظبي - المنطقة الدبلوماسية", phone: "+971 2 444 0880", website: "dubai.egyptconsulates.org", note: "قنصلية دبي تخدم دبي والإمارات الشمالية", noteEn: "Dubai consulate serves Dubai & Northern Emirates" },

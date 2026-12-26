@@ -1,5 +1,32 @@
 # Application Audit
 
+## Latest Verification
+
+- 43 automated regression tests passed with no failures.
+- Static import graph: 37 reachable JavaScript/JSX modules, zero findings under configured checks.
+- Actual Chrome guest UI suite: 25 checks passed, zero failures and zero uncaught JavaScript errors. See `reports/functional-audit/results.json`.
+- Supplemental office search, keyboard details, locked-office login and offline settings: 4 passed, zero failures and zero uncaught JavaScript errors. Recorded separately in `reports/functional-audit/results-office-.json`. Total interactive checks: 29 passed. Earlier attempts had ambiguous selectors and short timeouts, corrected before the successful rerun.
+- Production Vite build and Capacitor asset synchronization passed.
+- Android debug build passed: `android/app/build/outputs/apk/debug/app-debug.apk`, version `1.0.0.46` (46), application ID `com.travel.offices`. This is not a signed store release.
+
+### Latest Fixes
+
+- Correct UAE flag, privacy text contrast, HTTPS YouTube URL and Vite watcher exclusions for generated Android/report files.
+- Backend and rule admin allowlists aligned with the disabled-admin policy. Disabled accounts cannot use stale stored admin roles; email-based admin authorization requires verified email.
+- Firestore profile rules prevent non-admin users from creating privileged roles or changing their own role. These are source changes with static regression checks, not deployed or emulator-verified rules.
+
+### Current Limitations
+
+- IMPORTANT: updated Cloud Functions, Firestore rules and Storage rules still require deployment and controlled integration tests. Local source changes do not fix production authorization. Existing privileged profiles should be reviewed.
+- No Android phone/emulator was attached. Installation, native navigation, hardware back, OAuth, push, WhatsApp handoff and file sharing remain unverified on-device.
+- A supplemental guest run logged Firebase `Missing or insufficient permissions` while fetching CV orders, without a UI crash. Authenticated order queries and deployed rules require integration testing.
+- The advertising script failed DNS resolution in this environment; ad delivery is unverified. Intentional offline tests also produced expected network errors.
+- No real orders, messages, payments, password resets, notification broadcasts or production deletions were performed.
+- Main bundle remains large: about 1.79 MB before gzip, 431 KB gzip. Seven unused prototype components still have static findings. Request quota remains device-based over a rolling 30-day window.
+- Passing results are not a 100% coverage or production-readiness guarantee.
+
+The older audit below is retained as historical context; the latest results above supersede its build/browser availability statements.
+
 ## Verified Scope
 
 - Static import graph from `src/main.jsx`: 35 reachable JavaScript/JSX modules.

@@ -1,6 +1,6 @@
 // ─── App Constants ─────────────────────────────────────────────────────────
 
-export const APP_NAME = 'مكاتب السفريات الموثوقة';
+export const APP_NAME = 'TrustedOffices';
 export const SUPPORT_EMAIL = 'walidghazal46@gmail.com';
 export const SUPPORT_WHATSAPP = '201064463650';
 
@@ -16,7 +16,7 @@ export const NATIONALITY_DIAL_CODES = {
   "ليبيا": "+218",
   "المغرب": "+212",
 };
-export const APP_VERSION = '1.0.0.7.26';
+export const APP_VERSION = '1.0.0.48';
 
 // Navigation views
 export const VIEWS = {

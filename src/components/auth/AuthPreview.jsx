@@ -549,8 +549,8 @@ export default function AuthPreview({
             <a
               href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(
                 lang === "ar"
-                  ? "مرحبًا، أواجه مشكلة في تسجيل الدخول داخل تطبيق مكاتب السفريات الموثوقة."
-                  : "Hello, I am facing a login issue in the Trusted Travel Offices app."
+                  ? "مرحبًا، أواجه مشكلة في تسجيل الدخول داخل تطبيق TrustedOffices."
+                  : "Hello, I am facing a login issue in the TrustedOffices app."
               )}`}
               target="_blank"
               rel="noreferrer"

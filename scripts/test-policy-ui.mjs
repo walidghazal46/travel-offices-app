@@ -1,0 +1,65 @@
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { mkdirSync, writeFileSync } from 'node:fs';
+const require = createRequire(import.meta.url);
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+const browser = await chromium.launch({ channel:'chrome', headless:true, timeout:60000 });
+const context = await browser.newContext({ viewport:{ width:437, height:815 }, reducedMotion:'reduce' });
+const page = await context.newPage();
+page.setDefaultTimeout(30000);
+const base = process.env.APP_URL || 'http://127.0.0.1:5173/';
+const results = [], errors = [];
+page.on('pageerror', error => errors.push(error.message));
+mkdirSync('reports/policy-audit', { recursive:true });
+try {
+  await page.goto(base);
+  await page.getByRole('button', { name:'دخول كضيف', exact:true }).click();
+  await page.locator('button.ios-country-tile').first().waitFor();
+  for (const width of [320, 437, 1280]) {
+    await page.setViewportSize({ width, height:815 });
+    assert.equal(await page.getByTestId('independent-service-notice').count(), 0);
+    assert.equal(await page.getByTestId('settings-disclaimer').count(), 0);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
+    await page.screenshot({ path:`reports/policy-audit/landing-${width}.png`, timeout:10000 });
+    results.push(`landing has no disclaimer banner or overflow at ${width}px`);
+  }
+  await page.setViewportSize({ width:437, height:815 });
+  await page.locator('nav').getByRole('button', { name:'التوظيف', exact:true }).click();
+  await page.getByText('خدمات السيرة الذاتية والبحث عن فرص العمل دون ضمان التوظيف أو المقابلات', { exact:true }).waitFor();
+  await page.screenshot({ path:'reports/policy-audit/cv-437.png', timeout:10000 });
+  results.push('CV disclaimer rendered');
+  await page.locator('nav').getByRole('button', { name:'الإعدادات', exact:true }).click();
+  const disclosure = page.getByTestId('settings-disclaimer');
+  const toggle = disclosure.getByRole('button', { name:/إشعار إخلاء مسؤولية/ });
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+  assert.equal(await page.getByTestId('settings-disclaimer-content').count(), 0);
+  await toggle.click();
+  assert.ok((await page.getByTestId('settings-disclaimer-content').innerText()).includes('غير تابع لأي جهة حكومية'));
+  await disclosure.screenshot({ path:'reports/policy-audit/settings-disclaimer.png', timeout:10000 });
+  await toggle.click();
+  assert.equal(await page.getByTestId('settings-disclaimer-content').count(), 0);
+  results.push('settings disclaimer is collapsed by default, opens and closes');
+  await page.locator('main button').filter({ hasText:'سياسة الخصوصية' }).first().click();
+  await page.getByText('البيانات التي نعالجها', { exact:true }).waitFor();
+  assert.ok((await page.locator('main').innerText()).includes('إيصال التحويل'));
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
+  await page.screenshot({ path:'reports/policy-audit/privacy-437.png', timeout:10000 });
+  results.push('expanded in-app privacy rendered');
+  await page.goto(`${base}privacy-policy.html`);
+  assert.match(await page.title(), /TrustedOffices/);
+  await page.getByRole('heading', { name:'الاحتفاظ وطلب الحذف', exact:true }).waitFor();
+  const policyBody = await page.locator('main').innerText();
+  assert.ok(policyBody.includes('WhatsApp'));
+  assert.equal(await page.locator('#root').count(), 0);
+  await page.goto(`${base}privacy-policy/index.html`);
+  assert.equal(await page.locator('main').innerText(), policyBody);
+  results.push('public privacy aliases match without login');
+  await page.goto(`${base}delete-account.html`);
+  assert.ok((await page.getByRole('link', { name:'Email a deletion request', exact:true }).getAttribute('href')).startsWith('mailto:walidghazal46@gmail.com'));
+  results.push('public deletion contact works without login');
+  assert.deepEqual(errors, []);
+} finally {
+  writeFileSync('reports/policy-audit/results.json', JSON.stringify({ results, runtimeErrors:errors }, null, 2));
+  console.log(JSON.stringify({ passed:results.length, runtimeErrors:errors }));
+  await browser.close();
+}

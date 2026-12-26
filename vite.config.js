@@ -3,5 +3,10 @@ import react from '@vitejs/plugin-react'
 
 export default defineConfig({
   plugins: [react()],
-  base: './'
+  base: './',
+  server: {
+    watch: {
+      ignored: ['**/android/**', '**/reports/**', '**/.claude/**', '**/.tmpdeps/**', '**/functions/node_modules/**'],
+    },
+  },
 })

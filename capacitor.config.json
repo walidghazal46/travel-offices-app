@@ -1,6 +1,6 @@
 {
   "appId": "com.travel.offices",
-  "appName": "دليل مكاتب السفريات",
+  "appName": "TrustedOffices",
   "webDir": "dist",
   "server": {
     "androidScheme": "https"

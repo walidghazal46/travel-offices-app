@@ -4,6 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "prebuild": "node scripts/build-policy-pages.mjs",
     "dev": "vite",
     "build": "vite build",
     "check:app": "node scripts/audit-app.mjs",

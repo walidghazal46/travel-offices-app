@@ -1,6 +1,6 @@
 {
   "scope": "Static import graph from src/main.jsx, including literal dynamic imports. Not device or Firebase integration testing.",
-  "activeModules": 36,
+  "activeModules": 38,
   "activeIssues": [],
   "inactiveIssues": [
     {

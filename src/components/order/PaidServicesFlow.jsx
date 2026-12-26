@@ -1475,6 +1475,9 @@ export default function PaidServicesFlow({ services, lang, dark, selectedCountry
     <section dir={dir} role="dialog" aria-modal="true" aria-labelledby="service-terms-title" style={{ background:t.cardBg, color:t.text, border:`1px solid ${t.border}`, borderRadius:8, padding:20, fontFamily:"'Cairo',sans-serif" }}>
       <h3 id="service-terms-title">{isAr ? "الموافقة على شروط الخدمة" : "Service terms"}</h3>
       <p style={{ fontWeight:800 }}>{selectedService?.label}</p>
+      <p data-testid="service-independence-notice" style={{ color:t.subText, lineHeight:1.9 }}>
+        {isAr ? 'هذه خدمة مستقلة وليست خدمة حكومية أو رسمًا حكوميًا. لا يصدر التطبيق تأشيرات أو تراخيص ولا يضمن وظيفة أو مقابلة أو موافقة رسمية. القرار لصاحب العمل أو الجهة المختصة.' : 'This is an independent service, not a government service or government fee. The app does not issue visas or licenses or guarantee a job, interview or official approval. Decisions belong to employers or the relevant authority.'}
+      </p>
       <p style={{ color:t.subText, lineHeight:1.9 }}>{isAr ? "راجع تفاصيل الخدمة وسياسة الاسترداد قبل الموافقة. سيتم إرفاق كود المتابعة ورقم الطلب برسالتك على واتساب." : "Review the service details and refund policy before accepting. Your WhatsApp message will include your customer code and request number."}</p>
       <p style={{ lineHeight:1.9 }}>{isCvPaidFlow
         ? (isAr ? "قبل بدء إرسال الوظائف: يُخصم دولار واحد للمصاريف الإدارية وإعداد السيرة الذاتية عند الإلغاء. بعد البدء: تُخصم الوظائف المنفذة بمعدل 1 دولار لكل وظيفة قبل رد المتبقي." : "Before job submissions begin, cancellation deducts $1 for administration and CV preparation. After submissions begin, completed applications are deducted at $1 each before refunding the remainder.")

@@ -9,6 +9,7 @@ const {getMessaging} = require("firebase-admin/messaging");
 const {getStorage} = require("firebase-admin/storage");
 const {Resend} = require("resend");
 const {randomUUID} = require("node:crypto");
+const {isAllowedAdminAccount} = require("./adminAccess");
 
 initializeApp();
 const firestoreDb = getFirestore();
@@ -17,10 +18,6 @@ setGlobalOptions({maxInstances: 10});
 
 const RESEND_API_KEY = defineSecret("RESEND_API_KEY");
 const ADMIN_EMAIL = "walidghazal46@gmail.com";
-const ADMIN_EMAILS = [
-  "walidghazal46@gmail.com",
-  "walidghazal51@yahoo.com",
-];
 const FROM_EMAIL = "noreply@mail.trustedoffices.org";
 const DEFAULT_STORAGE_BUCKET = "travel-offices-90c53.appspot.com";
 const COUNTRY_PAID_DEVICE_REQUEST_LIMIT = 5;
@@ -76,14 +73,11 @@ async function requireAdminFromRequest(req, res) {
   const decoded = await getAuth().verifyIdToken(idToken);
   const requesterUid = String(decoded?.uid || "").trim();
   const requesterEmail = String(decoded?.email || "").trim().toLowerCase();
-  const isEmailAdmin = ADMIN_EMAILS.includes(requesterEmail);
   const requesterProfileSnapshot = requesterUid
     ? await firestoreDb.collection("users").doc(requesterUid).get()
     : null;
   const requesterRole = String(requesterProfileSnapshot?.data()?.role || "").trim().toLowerCase();
-  const isRoleAdmin = requesterRole === "admin";
-
-  if (!isEmailAdmin && !isRoleAdmin) {
+  if (!isAllowedAdminAccount({email: requesterEmail, emailVerified: decoded.email_verified, role: requesterRole})) {
     res.status(403).json({ok: false, error: "admin-only"});
     return null;
   }
@@ -414,7 +408,7 @@ exports.sendOrderEmails = onRequest(
     const customerEmail = String(order.email || "").trim();
 
     const adminPayload = {
-      from: `Trusted Travel Offices <${FROM_EMAIL}>`,
+      from: `TrustedOffices <${FROM_EMAIL}>`,
       to: [ADMIN_EMAIL],
       subject: `طلب جديد - ${orderId}`,
       html: buildAdminHtml(order, orderId, customerEmail),
@@ -425,7 +419,7 @@ exports.sendOrderEmails = onRequest(
 
       if (customerEmail) {
         const customerPayload = {
-          from: `Trusted Travel Offices <${FROM_EMAIL}>`,
+          from: `TrustedOffices <${FROM_EMAIL}>`,
           to: [customerEmail],
           subject: `تم استلام طلبك - ${orderId}`,
           html: buildCustomerHtml(order, orderId),
@@ -477,21 +471,21 @@ exports.sendServiceProviderEmails = onRequest(
     try {
       if (eventType === "submission") {
         await resend.emails.send({
-          from: `Trusted Travel Offices <${FROM_EMAIL}>`,
+          from: `TrustedOffices <${FROM_EMAIL}>`,
           to: [ADMIN_EMAIL],
           subject: `طلب إضافة مكتب جديد - ${requestId}`,
           html: buildProviderSubmissionAdminHtml(requestPayload),
         });
 
         await resend.emails.send({
-          from: `Trusted Travel Offices <${FROM_EMAIL}>`,
+          from: `TrustedOffices <${FROM_EMAIL}>`,
           to: [customerEmail],
           subject: `تم استلام طلب إضافة مكتبك - ${requestId}`,
           html: buildProviderSubmissionCustomerHtml(requestPayload),
         });
       } else {
         await resend.emails.send({
-          from: `Trusted Travel Offices <${FROM_EMAIL}>`,
+          from: `TrustedOffices <${FROM_EMAIL}>`,
           to: [customerEmail],
           subject: `تحديث حالة طلب مزود الخدمات - ${requestId}`,
           html: buildProviderDecisionCustomerHtml(requestPayload),
@@ -661,12 +655,9 @@ exports.deleteAuthUserByAdmin = onRequest(
         return;
       }
 
-      const isEmailAdmin = ADMIN_EMAILS.includes(requesterEmail);
       const requesterProfileSnapshot = await firestoreDb.collection("users").doc(requesterUid).get();
       const requesterRole = String(requesterProfileSnapshot.data()?.role || "").trim().toLowerCase();
-      const isRoleAdmin = requesterRole === "admin";
-
-      if (!isEmailAdmin && !isRoleAdmin) {
+      if (!isAllowedAdminAccount({email: requesterEmail, emailVerified: decoded.email_verified, role: requesterRole})) {
         res.status(403).json({ok: false, error: "admin-only"});
         return;
       }
