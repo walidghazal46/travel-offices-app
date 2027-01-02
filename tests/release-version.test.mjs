@@ -7,8 +7,8 @@ test('release version and visible app version agree while preserving application
   const app = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
   const version = gradle.match(/versionName "([^"]+)"/)[1];
   const code = Number(gradle.match(/versionCode (\d+)/)[1]);
-  assert.equal(code, 48);
-  assert.equal(version, '1.0.0.48');
+  assert.equal(code, 50);
+  assert.equal(version, '1.0.0.50');
   assert.equal(Number(version.split('.').at(-1)), code);
   assert.ok(app.includes(`v${version} — TrustedOffices`));
   assert.ok(gradle.includes('applicationId "com.travel.offices"'));

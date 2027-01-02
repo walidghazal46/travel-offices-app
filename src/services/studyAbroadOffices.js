@@ -5,7 +5,8 @@ import { studyAbroadOfficesSeed } from "../data/studyAbroadOfficesSeed";
 const STUDY_ABROAD_COLLECTION = "studyAbroadOffices";
 
 function sortOffices(list = []) {
-  return [...list].sort((a, b) => {
+  const allowed = new Set(studyAbroadOfficesSeed.flatMap(office => office.countries));
+  return list.map(office => ({ ...office, countries: Array.isArray(office.countries) ? office.countries.filter(c => allowed.has(c)) : [] })).filter(office => office.countries.length).sort((a, b) => {
     const ratingDiff = Number(b?.rating || 0) - Number(a?.rating || 0);
     if (ratingDiff !== 0) return ratingDiff;
     return String(a?.name || "").localeCompare(String(b?.name || ""), "ar");

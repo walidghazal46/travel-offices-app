@@ -76,8 +76,8 @@ const PENALTIES = [
 
 const SOURCES = [
   { icon: "🏛", title: "وزارة الموارد البشرية والتنمية الاجتماعية", url: "https://www.hrsd.gov.sa", label: "hrsd.gov.sa" },
-  { icon: "🌐", title: "منصة قوى — لوائح التوطين", url: "https://qiwa.sa", label: "qiwa.sa" },
-  { icon: "⚖️", title: "نظام العمل السعودي والمخالفات", url: "https://laws.boe.gov.sa", label: "laws.boe.gov.sa" },
+  { icon: "🌐", title: "وزارة الموارد البشرية — لوائح وإجراءات العمل", url: "https://www.hrsd.gov.sa/knowledge-centre/labour-education-regulation-and-procedures", label: "www.hrsd.gov.sa" },
+  { icon: "⚖️", title: "نظام العمل السعودي والمخالفات", url: "https://www.hrsd.gov.sa/sites/default/files/2025-11/labor-law.pdf", label: "www.hrsd.gov.sa" },
 ];
 
 export default function MamnoPage({ onClose, dark }) {

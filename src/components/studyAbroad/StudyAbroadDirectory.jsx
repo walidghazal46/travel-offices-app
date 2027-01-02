@@ -11,7 +11,7 @@ import styles from "../../styles/studyAbroad.module.css";
 import { getAppTheme } from "../../theme";
 
 const GOVERNORATES = ["القاهرة", "الجيزة", "الإسكندرية", "الدقهلية", "الشرقية", "الغربية"];
-const COUNTRIES = ["بريطانيا", "أمريكا", "كندا", "أستراليا", "ألمانيا", "فرنسا", "روسيا", "أوروبا"];
+const COUNTRIES = ["أستراليا","كندا","نيوزيلندا","ماليزيا","دول الخليج","دول متعددة"];
 const RATINGS = ["ممتاز", "جيد جداً", "جيد"];
 const OFFICES_PER_PAGE = 5;
 const FREE_OFFICES_PREVIEW_LIMIT = 2;

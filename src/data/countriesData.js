@@ -12,7 +12,7 @@ export const countriesData = [
   {
     name: "مصر", flag: "🇪🇬", flagImg: "https://flagcdn.com/w80/eg.png", isEgypt: true,
     officialContacts: {
-      ministry: { name: "وزارة العمل المصرية", nameEn: "Egyptian Ministry of Labor", phone: "08008880", website: "manpower.gov.eg", hours: "الأحد - الخميس: 9ص - 3م", hoursEn: "Sun–Thu: 9AM–3PM", email: "19468" },
+      ministry: { name: "وزارة العمل المصرية", nameEn: "Egyptian Ministry of Labor", phone: "08008880", website: "www.labour.gov.eg", hours: "الأحد - الخميس: 9ص - 3م", hoursEn: "Sun–Thu: 9AM–3PM", email: "19468" },
       embassy: { name: "وزارة الداخلية المصرية", nameEn: "Egyptian Ministry of Interior", note: "للتواصل مع الجهة المعنية بشؤون المواطنين", noteEn: "For citizen affairs", phone: "08008880", website: "moi.gov.eg", whatsapp: "خدمة الاستفسارات الإلكترونية", facebook: "MoiEgy" },
       emergency: [{ name: "الشرطة", number: "122" }, { name: "الإسعاف", number: "123" }, { name: "الإطفاء", number: "180" }, { name: "الطوارئ الموحد", number: "112" }],
     },
@@ -21,7 +21,7 @@ export const countriesData = [
   {
     name: "المملكة العربية السعودية", flag: "🇸🇦", flagImg: "https://flagcdn.com/w80/sa.png", isEgypt: false,
     officialContacts: {
-      ministry: { name: "وزارة الموارد البشرية والتنمية الاجتماعية", nameEn: "Ministry of Human Resources", phone: "19911", website: "hrsd.gov.sa", hours: "السبت - الخميس: 8ص - 8م", hoursEn: "Sat–Thu: 8AM–8PM", email: "-" },
+      ministry: { name: "وزارة الموارد البشرية والتنمية الاجتماعية", nameEn: "Ministry of Human Resources", phone: "19911", website: "www.hrsd.gov.sa", hours: "السبت - الخميس: 8ص - 8م", hoursEn: "Sat–Thu: 8AM–8PM", email: "-" },
       embassy: { name: "سفارة مصر - الرياض", nameEn: "Egyptian Embassy – Riyadh", address: "ش عبدالله بن حذافة الصحمي - حي السفارات - الرياض", phone: "+966 11 481 0159", website: "riyadh.egyptconsulates.org", jeddah: "jeddah.egyptconsulates.org" },
       emergency: [{ name: "موحد (الرياض/مكة/الشرقية)", number: "911" }, { name: "الشرطة", number: "999" }, { name: "الإسعاف", number: "997" }, { name: "الدفاع المدني", number: "998" }, { name: "طوارئ بدون شريحة", number: "112" }],
     },
@@ -71,24 +71,6 @@ export const countriesData = [
       emergency: [{ name: "الشرطة", number: "19" }, { name: "الإسعاف", number: "15" }, { name: "الدرك الملكي", number: "177" }],
     },
     cities: ["الرباط", "الدار البيضاء", "فاس", "مراكش", "طنجة", "أكادير", "مكناس"],
-  },
-  {
-    name: "أمريكا", flag: "🇺🇸", flagImg: "https://flagcdn.com/w80/us.png", isEgypt: false,
-    officialContacts: {
-      ministry: { name: "وزارة العمل الأمريكية", nameEn: "U.S. Department of Labor", phone: "+1 866 487 2365", website: "dol.gov", hours: "الاثنين - الجمعة: 8ص - 5م", hoursEn: "Mon–Fri: 8AM–5PM", email: "-" },
-      embassy: { name: "سفارة مصر - واشنطن العاصمة", nameEn: "Egyptian Embassy – Washington DC", address: "3521 International Ct NW, Washington, DC 20008", phone: "+1 202 895 5400", website: "egyptembassy.net", email: "egyptembassy@egyptembassy.net" },
-      emergency: [{ name: "الطوارئ الموحد", number: "911" }, { name: "مكتب الهجرة USCIS", number: "1-800-375-5283" }, { name: "خط مساعدة العمال", number: "1-866-487-2365" }],
-    },
-    cities: ["واشنطن العاصمة", "نيويورك", "لوس أنجلوس", "شيكاغو", "هيوستن"],
-  },
-  {
-    name: "الاتحاد الأوروبي", flag: "🇪🇺", flagImg: "https://flagcdn.com/w80/eu.png", isEgypt: false,
-    officialContacts: {
-      ministry: { name: "الوكالة الأوروبية للعمل - ELA", nameEn: "European Labour Authority", phone: "+421 2 20928 174", website: "ela.europa.eu", hours: "الاثنين - الجمعة: 9ص - 5م", hoursEn: "Mon–Fri: 9AM–5PM", email: "info@ela.europa.eu" },
-      embassy: { name: "سفارة مصر - برلين", nameEn: "Egyptian Embassy – Berlin", address: "Stauffenbergstraße 6-7, 10785 Berlin, Germany", phone: "+49 30 477 5470", website: "egyptembassy.de", email: "-" },
-      emergency: [{ name: "الطوارئ الأوروبي الموحد", number: "112" }, { name: "خط المساعدة القنصلية", number: "+49 30 477 5470" }],
-    },
-    cities: ["برلين", "باريس", "أمستردام", "روما", "مدريد"],
   },
 ];
 

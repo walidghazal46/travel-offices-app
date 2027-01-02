@@ -1,19 +1,15 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { publicSources } from '../src/data/publicSources.js';
 
-test('landing keeps only a full-width traffic book link with login protection', () => {
+test('Saudi driving advice opens the cited government page without a login', () => {
   const source = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
   const start = source.lastIndexOf('<a', source.indexOf('data-testid="traffic-book-tile"'));
   const tile = source.slice(start, source.indexOf('</a>', start));
-  assert.ok(tile.includes('1Ed-vYy2NWPwg373eTMtuFszl5UigUY-L'));
-  assert.ok(tile.includes('كتاب المرور'));
-  assert.ok(tile.includes('width: "100%"'));
-  assert.ok(tile.includes('minHeight: 158'));
-  assert.ok(tile.includes('event.preventDefault()'));
-  assert.ok(tile.includes('guestLinksAlert'));
-  assert.ok(!source.includes('Important links for Saudi residents'));
-  for (const key of ['qiwa', 'gosi', 'absher', 'labor-law', 'end-service']) {
-    assert.ok(!source.includes(`key: "${key}"`));
-  }
+  assert.ok(tile.includes('href={publicSources.road.url}'));
+  assert.equal(new URL(publicSources.road.url).hostname,'www.gov.uk');
+  assert.ok(tile.includes('القيادة في السعودية'));
+  assert.ok(!tile.includes('event.preventDefault()'));
+  assert.ok(!tile.includes('guestLinksAlert'));
 });

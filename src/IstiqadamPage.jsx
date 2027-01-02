@@ -13,7 +13,7 @@ const CATS = [
       "راعية أطفال ذوي احتياجات خاصة","ممرضة منزلية",
       "عامل مزرعة خاصة","سائق خاص لأفراد الأسرة",
     ],
-    note: { icon:"📌", color:"#92400e", bg:"#fffbeb", border:"#d97706", text:"منصة مساند (musaned.com.sa) — منصة حكومية متخصصة في استقدام العمالة المنزلية، يمكن من خلالها الاطلاع على الجنسيات والمهن المتاحة لكل دولة." },
+    note: { icon:"📌", color:"#92400e", bg:"#fffbeb", border:"#d97706", text:"منصة مساند (musaned.gov.sa) — منصة حكومية متخصصة في استقدام العمالة المنزلية، يمكن من خلالها الاطلاع على الجنسيات والمهن المتاحة لكل دولة." },
   },
   {
     id: "health", icon: "🏥", color: "#0369a1", bg: "#f0f9ff",
@@ -118,9 +118,9 @@ const STEPS = [
 
 const SOURCES = [
   { icon:"🏛", title:"وزارة الموارد البشرية والتنمية الاجتماعية", url:"https://www.hrsd.gov.sa", label:"www.hrsd.gov.sa" },
-  { icon:"💻", title:"منصة مساند — الاستقدام المنزلي الرسمي", url:"https://musaned.com.sa", label:"musaned.com.sa" },
-  { icon:"🌐", title:"منصة قوى — بيئة العمل المهنية", url:"https://qiwa.sa", label:"qiwa.sa" },
-  { icon:"📜", title:"نظام العمل السعودي (المرسوم الملكي م/51)", url:"https://laws.boe.gov.sa", label:"laws.boe.gov.sa" },
+  { icon:"💻", title:"منصة مساند — الاستقدام المنزلي الرسمي", url:"https://musaned.gov.sa/ar/home", label:"musaned.gov.sa" },
+  { icon:"🌐", title:"وزارة الموارد البشرية — لوائح وإجراءات العمل", url:"https://www.hrsd.gov.sa/knowledge-centre/labour-education-regulation-and-procedures", label:"www.hrsd.gov.sa" },
+  { icon:"📜", title:"نظام العمل السعودي (المرسوم الملكي م/51)", url:"https://www.hrsd.gov.sa/sites/default/files/2025-11/labor-law.pdf", label:"www.hrsd.gov.sa" },
   { icon:"🔗", title:"بوابة الخدمات الحكومية — أبشر", url:"https://www.absher.sa", label:"www.absher.sa" },
   { icon:"🏥", title:"الهيئة السعودية للتخصصات الصحية", url:"https://www.scfhs.org.sa", label:"www.scfhs.org.sa" },
   { icon:"📊", title:"منصة مدد — حماية الأجور ونظام نطاقات", url:"https://www.mdd.com.sa", label:"www.mdd.com.sa" },
@@ -376,7 +376,7 @@ export default function IstiqadamPage({ onClose, dark }) {
                   ["🌏 آسيا", "الفلبين، إندونيسيا، الهند، باكستان، بنغلاديش، سريلانكا، نيبال، ميانمار، كمبوديا، فيتنام"],
                   ["🌍 أفريقيا", "إثيوبيا، غانا، أوغندا، كينيا، تنزانيا، نيجيريا، بنين"],
                   ["🌎 العالم العربي", "مصر، الأردن، اليمن، السودان (مع بعض القيود)"],
-                  ["🌐 أوروبا وأمريكا", "متاحة للمهن التخصصية والخبراء دون قيود الجنسية"],
+
                 ].map(([k,v],i)=>(
                   <div key={i} style={{ fontSize:11, color:dark?textSub:"#14532d", lineHeight:1.7, marginBottom:2 }}>
                     <strong>{k}: </strong>{v}
@@ -393,7 +393,7 @@ export default function IstiqadamPage({ onClose, dark }) {
           </div>
           <div style={{ display:"flex", flexDirection:"column", gap:8, marginBottom:20 }}>
             {[
-              { icon:"💻", title:"المنصات الرقمية", items:["مساند (musaned.com.sa) — استقدام العمالة المنزلية","قوى (qiwa.sa) — العمالة المهنية والتجارية","أبشر (absher.sa) — إصدار التأشيرات والإقامات","مدد (mdd.com.sa) — رواتب ونطاقات السعودة"] },
+              { icon:"💻", title:"المنصات الرقمية", items:["مساند (musaned.gov.sa) — استقدام العمالة المنزلية","قوى (qiwa.sa) — العمالة المهنية والتجارية","أبشر (absher.sa) — إصدار التأشيرات والإقامات","مدد (mdd.com.sa) — رواتب ونطاقات السعودة"] },
               { icon:"🏛", title:"الجهات الحكومية المختصة", items:["وزارة الموارد البشرية والتنمية الاجتماعية","الجوازات (الهيئة العامة للجوازات)","الهيئة السعودية للتخصصات الصحية","وزارة التعليم (للكوادر التعليمية)","هيئة السوق المالية (للمهن المالية)"] },
               { icon:"📱", title:"التطبيقات الرسمية", items:["تطبيق أبشر (خدمات الجوازات والإقامة)","تطبيق مساند (تتبع طلب الاستقدام)","تطبيق قوى (بيئة العمل)","تطبيق وطني (خدمات المواطن والمقيم)"] },
             ].map(c=>(

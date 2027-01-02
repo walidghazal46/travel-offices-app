@@ -16,7 +16,7 @@ export const NATIONALITY_DIAL_CODES = {
   "ليبيا": "+218",
   "المغرب": "+212",
 };
-export const APP_VERSION = '1.0.0.48';
+export const APP_VERSION = '1.0.0.50';
 
 // Navigation views
 export const VIEWS = {

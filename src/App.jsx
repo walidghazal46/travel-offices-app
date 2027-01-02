@@ -1,6 +1,5 @@
-import MamnoPage from "./MamnoPage";
-import IstiqadamPage from "./IstiqadamPage";
-import RecruitmentMenu from "./RecruitmentMenu";
+import { publicSources, sourcesFor } from "./data/publicSources";
+import SourcePanel from "./SourcePanel";
 import { themes, getThemeVariables, loginTheme } from "./theme";
 import { App as CapApp } from "@capacitor/app";
 import { Filesystem, Directory } from "@capacitor/filesystem";
@@ -82,11 +81,11 @@ import {
 } from "./firebase";
 import { officesData } from "./data/offices";
 import { officeIdAliases, egyptGovernorates, cityIcons, cityNamesEn, countryNamesEn } from "./data/egyptData";
-import { saudiOfficesData, saudiCityIcons } from "./data/saudiOfficesData";
-import { americaOfficesData, americaCityIcons } from "./data/americaOfficesData";
-import { euOfficesData, euCityIcons } from "./data/euOfficesData";
+// Saudi directory paused pending verification. Keep the original data outside the bundle.
+const saudiOfficesData = {};
+const saudiCityIcons = {};
 import { NATIONALITY_DIAL_CODES } from "./constants/index";
-import { countriesData, egyptEmergency } from "./data/countriesData";
+import { countriesData } from "./data/countriesData";
 import CvExportPreview from "./components/cv/CvExportPreview";
 import { buildCvPdfDocument, buildCvWordDocument } from "./components/cv/cvExportDocument";
 import { buildCvSubmissionEmail } from "./utils/cvExportUtils";
@@ -160,7 +159,7 @@ const T = {
     callBtn: "📞 اتصل",
     phoneComingSoon: "— (يضاف قريباً)",
     mapHint: "💡 للبحث على الخريطة ابحث باسم المكتب والمحافظة",
-    tabMinistry: "🏛️ وزارة العمل", tabEmbassy: "🏢 السفارات",
+    tabMinistry: "مصادر رسمية", tabEmbassy: "🏢 السفارات",
     tabEmergency: "🚨 طوارئ", tabPaid: "💳 خدمات",
     callMinistry: "📞 اتصل بوزارة العمل", callEmbassy: "📞 اتصل بالسفارة",
     emergencyIn: "أرقام الطوارئ في",
@@ -183,7 +182,7 @@ const T = {
     forbiddenBtn: "شركات محظورة",
     forbiddenTitle: "⚠️ تحقق قبل التعامل",
     forbiddenDesc: "تأكد أن المكتب ليس ضمن الشركات المحظورة من قِبل وزارة العمل المصرية قبل دفع أي مبالغ.",
-    forbiddenLink: "🔍 اعرض قائمة الشركات المحظورة الرسمية",
+    forbiddenLink: "🔍 راجع إرشادات الوزارة للاستعلام عن الترخيص",
     discTitle: "إشعار إخلاء مسؤولية",
     discBody: "TrustedOffices دليل مستقل، غير تابع لأي جهة حكومية ولا يمثلها. لا يصدر تأشيرات أو تراخيص ولا يضمن وظيفة. عرض ترخيص أو رابط رسمي لا يعني اعتماد التطبيق أو ضمان المكتب؛ تحقق من المصدر قبل التعامل.",
     discSub: "أرقام التراخيص والروابط الرسمية معلومات مرجعية وليست اعتمادًا حكوميًا للتطبيق أو ضمانًا لصحة بيانات المكتب الحالية. راجع مصدر الترخيص وشروط الخدمة قبل التعاقد أو الدفع.",
@@ -191,11 +190,11 @@ const T = {
     discExpand: "عرض الإشعار",
     discCollapse: "إخفاء الإشعار",
     discSourcesTitle: "المصادر الرسمية المعروضة",
-    discSourcesNote: "كل بطاقة جهة حكومية أو سفارة داخل التطبيق تعرض موقعها الرسمي عند توفره. يُنصح دائمًا بمراجعة المصدر الرسمي قبل اتخاذ أي إجراء.",
+    discSourcesNote: "تطبيق مستقل لا يمثل أي حكومة. بيانات المكاتب محفوظة في دليل التطبيق وليست استعلامًا مباشرًا عن صلاحية الترخيص.",
     discSourcesExpand: "عرض المصادر الرسمية",
     discSourcesCollapse: "إخفاء المصادر الرسمية",
     discBtn: "فهمت — أكمل للتطبيق",
-    footerEgypt: "تطبيق مستقل — البيانات من وزارة العمل المصرية — غير تابع لأي جهة حكومية",
+    footerEgypt: "دليل مستقل لا يمثل أي جهة حكومية",
     footerOther: (countryName) => `تطبيق مستقل — لا يتبع الجهة الحكومية لـ ${countryName}`,
     // Bottom Nav
     navHome: "مكاتب السفريات",
@@ -232,7 +231,7 @@ const T = {
     ],
     countryServices: [
       { icon: "💼", key: "work-issues-sa", label: "مشاكل العمل", subtitle: "رواتب – فصل تعسفي – نقل كفالة – نزاعات", subServices: ["رواتب", "فصل تعسفي", "نقل كفالة", "نزاعات", "أخرى"] },
-      { icon: "👨‍👩‍👧‍👦", key: "recruitment-sa", label: "الاستقدام", subtitle: "طلب عمالة – إصدار تأشيرات عمل – متابعة الطلب – استقدام أسرة", subServices: ["طلب عمالة", "إصدار تأشيرات عمل", "متابعة الطلب", "استقدام أسرة", "أخرى"] },
+      { icon: "👨‍👩‍👧‍👦", key: "recruitment-sa", label: "الاستقدام", subtitle: "استفسارات خاصة عن العمل والاستقدام", subServices: ["طلب عمالة", "استفسار عن تأشيرات العمل", "متابعة الطلب", "استقدام أسرة", "أخرى"] },
       { icon: "🏠", key: "family-visit-sa", label: "الزيارة العائلية", subtitle: "طلب زيارة – تمديد زيارة – تحويل إلى إقامة", subServices: ["طلب زيارة", "تمديد زيارة", "تحويل إلى إقامة", "أخرى"] },
       { icon: "⚖️", key: "legal-consulting-sa", label: "الاستشارات القانونية", subtitle: "طلب محامي – استشارة قانونية – رفع قضية", subServices: ["طلب محامي", "استشارة قانونية", "رفع قضية", "أخرى"] },
     ],
@@ -257,7 +256,7 @@ const T = {
     callBtn: "📞 Call",
     phoneComingSoon: "— (coming soon)",
     mapHint: "💡 Search on map by office name and governorate",
-    tabMinistry: "🏛️ Ministry", tabEmbassy: "🏢 Embassies",
+    tabMinistry: "Official sources", tabEmbassy: "🏢 Embassies",
     tabEmergency: "🚨 Emergency", tabPaid: "💳 Services",
     callMinistry: "📞 Call Ministry", callEmbassy: "📞 Call Embassy",
     emergencyIn: "Emergency numbers in",
@@ -280,7 +279,7 @@ const T = {
     forbiddenBtn: "Prohibited Companies",
     forbiddenTitle: "⚠️ Check Before You Deal",
     forbiddenDesc: "Verify the office is not on the Ministry of Labor's prohibited companies list before paying any fees.",
-    forbiddenLink: "🔍 View Official Prohibited Companies List",
+    forbiddenLink: "🔍 View ministry guidance on license checks",
     discTitle: "Disclaimer",
     discBody: "TrustedOffices is an independent directory, not affiliated with or representing any government. It does not issue visas or licenses or guarantee employment. License details and official links do not imply endorsement of the app or a guarantee of an office; verify with the source before acting.",
     discSub: "License numbers and official links are references, not government endorsement of this app or a guarantee that an office's details are current. Check the issuing source and service terms before contracting or paying.",
@@ -288,11 +287,11 @@ const T = {
     discExpand: "Show Notice",
     discCollapse: "Hide Notice",
     discSourcesTitle: "Official Sources Shown",
-    discSourcesNote: "Each government office or embassy card in the app shows its official website when available. Always verify details from the official source before taking action.",
+    discSourcesNote: "Independent of all governments. Directory entries are stored records, not live license checks.",
     discSourcesExpand: "Show Official Sources",
     discSourcesCollapse: "Hide Official Sources",
     discBtn: "I Understand — Continue",
-    footerEgypt: "Independent app — Data from Egyptian Ministry of Labor — Not affiliated with any government entity",
+    footerEgypt: "Independent directory with no government affiliation",
     footerOther: (countryName) => `Independent app — Not affiliated with the government of ${countryName}`,
     // Bottom Nav
     navHome: "Travel Offices",
@@ -329,7 +328,7 @@ const T = {
     ],
     countryServices: [
       { icon: "💼", key: "work-issues-sa", label: "Work Issues", subtitle: "Salaries – Unfair dismissal – Transfer sponsorship – Disputes", subServices: ["Salaries", "Unfair dismissal", "Transfer sponsorship", "Disputes", "Other"] },
-      { icon: "👨‍👩‍👧‍👦", key: "recruitment-sa", label: "Recruitment", subtitle: "Labor request – Work visas – Follow-up – Family recruitment", subServices: ["Labor request", "Work visas", "Follow-up", "Family recruitment", "Other"] },
+      { icon: "👨‍👩‍👧‍👦", key: "recruitment-sa", label: "Recruitment", subtitle: "Private recruitment enquiries", subServices: ["Labor request", "Work visas", "Follow-up", "Family recruitment", "Other"] },
       { icon: "🏠", key: "family-visit-sa", label: "Family Visit", subtitle: "Visit request – Extend visit – Convert to residency", subServices: ["Visit request", "Extend visit", "Convert to residency", "Other"] },
       { icon: "⚖️", key: "legal-consulting-sa", label: "Legal Consultations", subtitle: "Lawyer request – Legal consultation – File a case", subServices: ["Lawyer request", "Legal consultation", "File a case", "Other"] },
     ],
@@ -341,68 +340,6 @@ const T = {
   },
 };
 
-const OFFICIAL_SOURCE_GROUPS = {
-  ar: [
-    {
-      label: "الموقع الرسمي لوزارة العمل المصرية",
-      url: "https://www.manpower.gov.eg/",
-    },
-    {
-      label: "وزارة الموارد البشرية والتنمية الاجتماعية (السعودية)",
-      url: "https://hrsd.gov.sa/",
-    },
-    {
-      label: "منصة مساند — الاستقدام الرسمي (السعودية)",
-      url: "https://musaned.com.sa/",
-    },
-    {
-      label: "منصة قوى — لوائح العمل والتوطين (السعودية)",
-      url: "https://qiwa.sa/",
-    },
-    {
-      label: "بوابة هيئة الخبراء — الأنظمة واللوائح (السعودية)",
-      url: "https://laws.boe.gov.sa/",
-    },
-    {
-      label: "بوابات السفارات والقنصليات المصرية الرسمية",
-      url: "https://egyptconsulates.org/",
-    },
-    {
-      label: "بوابات السفارات ووزارات الخارجية الرسمية",
-      url: "https://embassies.mofa.gov.sa/",
-    },
-  ],
-  en: [
-    {
-      label: "Official Egyptian Ministry of Labor",
-      url: "https://www.manpower.gov.eg/",
-    },
-    {
-      label: "Ministry of Human Resources (Saudi Arabia)",
-      url: "https://hrsd.gov.sa/",
-    },
-    {
-      label: "Musaned Platform — Official Recruitment (KSA)",
-      url: "https://musaned.com.sa/",
-    },
-    {
-      label: "Qiwa Platform — Labor Regulations (KSA)",
-      url: "https://qiwa.sa/",
-    },
-    {
-      label: "Saudi Bureau of Experts — Laws & Regulations",
-      url: "https://laws.boe.gov.sa/",
-    },
-    {
-      label: "Official Egyptian Embassy portals",
-      url: "https://egyptconsulates.org/",
-    },
-    {
-      label: "Official Embassy and MOFA portals",
-      url: "https://embassies.mofa.gov.sa/",
-    },
-  ],
-};
 
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -1227,8 +1164,6 @@ export default function App() {
   const [authPreviewSuccess, setAuthPreviewSuccess] = useState("");
   const [guestMode, setGuestMode] = useState(false);
   const [showRecruitmentMenu, setShowRecruitmentMenu] = useState(false);
-  const [showIstiqadamPage, setShowIstiqadamPage] = useState(false);
-  const [showMamnoPage, setShowMamnoPage] = useState(false);
   const [authPreviewUser, setAuthPreviewUser] = useState(() => shapeAuthPreviewUser(initialAuthSnapshot));
   const [authPreviewReady, setAuthPreviewReady] = useState(() => !!initialAuthSnapshot);
   const [adminSessionRole, setAdminSessionRole] = useState("user");
@@ -1660,13 +1595,6 @@ export default function App() {
     }
 
     const baseServices = localePack.otherCountryServices || [];
-    if (selectedCountry === "أمريكا" || selectedCountry === "الاتحاد الأوروبي") {
-      return baseServices.filter((service) => {
-        const label = String(service?.label || "").trim();
-        return label !== "طلب تأشيرة نظامية" && label !== "Free Visa Request";
-      });
-    }
-
     return baseServices;
   }, [lang, selectedCountry]);
 
@@ -2560,7 +2488,7 @@ export default function App() {
       // ignore storage errors (e.g., private browsing mode)
     }
   }, [favoriteOffices]);
-
+  const visibleFavorites = favoriteOffices.filter(item => !/^(sa|us|eu)-office-/.test(item.id) && (!item.country || (item.country !== "المملكة العربية السعودية" && countriesData.some(c => c.name === item.country))));
   const isOfficeFavorite = useCallback((officeId) => {
     return favoriteOffices.some((item) => item?.id === officeId);
   }, [favoriteOffices]);
@@ -5962,7 +5890,7 @@ export default function App() {
     }
   }, [dark, t]);
   const tx = lang === "ar" ? T.ar : T.en;
-  const disclaimerSources = OFFICIAL_SOURCE_GROUPS[lang] || OFFICIAL_SOURCE_GROUPS.ar;
+  const disclaimerSources = sourcesFor(lang);
   const isCompactPhone = typeof window !== "undefined" && window.innerWidth <= 430;
   const mobileGovFontScale = isCompactPhone ? 0.85 : 1;
 const mobileOfficeCardWidth = "100%";
@@ -6105,7 +6033,7 @@ const mobileOfficeCardWidth = "100%";
   const upcomingCountryCards = useMemo(() => ([]), []);
   const topCountryTiles = useMemo(
     () => [...topCountries, ...upcomingCountryCards].filter(
-      (countryItem) => !["الاتحاد الأوروبي", "أمريكا", "المغرب", "البحرين", "العراق", "ليبيا"].includes(countryItem.name)
+      (countryItem) => !["المغرب", "البحرين", "العراق", "ليبيا"].includes(countryItem.name)
     ),
     [topCountries, upcomingCountryCards]
   );
@@ -6149,82 +6077,7 @@ const mobileOfficeCardWidth = "100%";
         return String(a?.id || "").localeCompare(String(b?.id || ""), "ar");
       });
   }, [adminAddedOffices, mergedOfficeOverrides, remoteAddedOffices]);
-
-  const saudiOffices = useMemo(() => {
-    const normalized = Object.entries(saudiOfficesData || {}).flatMap(([cityName, offices]) => (
-      (offices || []).map((office, index) => ({
-        ...office,
-        id: String(office?.id || `sa-office-${cityName}-${index + 1}`),
-        country: "المملكة العربية السعودية",
-        gov: cityName,
-        district: String(office?.district || "").trim(),
-        type: String(office?.type || "").trim(),
-        phone: String(office?.phone || "").trim(),
-        website: String(office?.website || "").trim(),
-        working_hours: String(office?.working_hours || "").trim(),
-        services: Array.isArray(office?.services) ? office.services : [],
-      }))
-    ));
-
-    return normalized
-      .map((office) => {
-        const override = mergedOfficeOverrides?.[office.id] || null;
-        if (override?.__deleted) return null;
-        return override ? { ...office, ...override } : office;
-      })
-      .filter(Boolean)
-      .slice()
-      .sort((a, b) => {
-        const cityCompare = String(a?.gov || "").localeCompare(String(b?.gov || ""), "ar");
-        if (cityCompare !== 0) return cityCompare;
-        const nameCompare = String(a?.name || "").localeCompare(String(b?.name || ""), "ar");
-        if (nameCompare !== 0) return nameCompare;
-        return String(a?.id || "").localeCompare(String(b?.id || ""));
-      });
-  }, [mergedOfficeOverrides]);
-
-  const americaOffices = useMemo(() => {
-    return Object.entries(americaOfficesData || {}).flatMap(([cityName, offices]) =>
-      (offices || []).map((office, index) => ({
-        ...office,
-        id: String(office?.id || `us-office-${cityName}-${index + 1}`),
-        country: "أمريكا",
-        gov: cityName,
-        district: String(office?.district || "").trim(),
-        type: String(office?.type || "").trim(),
-        phone: String(office?.phone || "").trim(),
-        website: String(office?.website || "").trim(),
-        working_hours: String(office?.working_hours || "").trim(),
-        services: Array.isArray(office?.services) ? office.services : [],
-      }))
-    ).map((office) => {
-      const override = mergedOfficeOverrides?.[office.id] || null;
-      if (override?.__deleted) return null;
-      return override ? { ...office, ...override } : office;
-    }).filter(Boolean).sort((a, b) => String(a?.gov || "").localeCompare(String(b?.gov || ""), "ar") || String(a?.name || "").localeCompare(String(b?.name || ""), "ar"));
-  }, [mergedOfficeOverrides]);
-
-  const euOffices = useMemo(() => {
-    return Object.entries(euOfficesData || {}).flatMap(([cityName, offices]) =>
-      (offices || []).map((office, index) => ({
-        ...office,
-        id: String(office?.id || `eu-office-${cityName}-${index + 1}`),
-        country: "الاتحاد الأوروبي",
-        gov: cityName,
-        district: String(office?.district || "").trim(),
-        type: String(office?.type || "").trim(),
-        phone: String(office?.phone || "").trim(),
-        website: String(office?.website || "").trim(),
-        working_hours: String(office?.working_hours || "").trim(),
-        services: Array.isArray(office?.services) ? office.services : [],
-      }))
-    ).map((office) => {
-      const override = mergedOfficeOverrides?.[office.id] || null;
-      if (override?.__deleted) return null;
-      return override ? { ...office, ...override } : office;
-    }).filter(Boolean).sort((a, b) => String(a?.gov || "").localeCompare(String(b?.gov || ""), "ar") || String(a?.name || "").localeCompare(String(b?.name || ""), "ar"));
-  }, [mergedOfficeOverrides]);
-
+  const saudiOffices = useMemo(() => [], []);
   useEffect(() => {
     try {
       localStorage.setItem("adminAddedOfficesV1", JSON.stringify(adminAddedOffices || []));
@@ -6259,10 +6112,8 @@ const mobileOfficeCardWidth = "100%";
   const countryOffices = useMemo(() => {
     if (!selectedGov) return [];
     if (selectedCountry === "المملكة العربية السعودية") return saudiOffices.filter((o) => isSameGovernorate(o.gov, selectedGov));
-    if (selectedCountry === "أمريكا") return americaOffices.filter((o) => isSameGovernorate(o.gov, selectedGov));
-    if (selectedCountry === "الاتحاد الأوروبي") return euOffices.filter((o) => isSameGovernorate(o.gov, selectedGov));
     return effectiveOffices.filter((office) => isSameGovernorate(office.gov, selectedGov));
-  }, [effectiveOffices, isSameGovernorate, saudiOffices, americaOffices, euOffices, selectedCountry, selectedGov]);
+  }, [effectiveOffices, isSameGovernorate, saudiOffices, selectedCountry, selectedGov]);
   const availableSaudiServices = useMemo(() => {
     if (selectedCountry !== "المملكة العربية السعودية" || !selectedGov) return [];
     const servicesSet = new Set();
@@ -6286,8 +6137,6 @@ const mobileOfficeCardWidth = "100%";
   const filteredOffices = useMemo(() => {
     let list = [];
     if (selectedCountry === "المملكة العربية السعودية") list = saudiOffices;
-    else if (selectedCountry === "أمريكا") list = americaOffices;
-    else if (selectedCountry === "الاتحاد الأوروبي") list = euOffices;
     else list = effectiveOffices;
 
     if (selectedGov) list = list.filter((o) => isSameGovernorate(o.gov, selectedGov));
@@ -6323,7 +6172,7 @@ const mobileOfficeCardWidth = "100%";
       list = [...list].sort((a, b) => String(a?.name || "").localeCompare(String(b?.name || ""), "ar"));
     }
     return list;
-  }, [effectiveOffices, isSameGovernorate, saudiOffices, americaOffices, euOffices, search, selectedCountry, selectedGov, selectedServiceFilter, showFavoriteOfficesOnly, isOfficeFavorite, officeMinRatingFilter, officeRatings, officeSortBy]);
+  }, [effectiveOffices, isSameGovernorate, saudiOffices, search, selectedCountry, selectedGov, selectedServiceFilter, showFavoriteOfficesOnly, isOfficeFavorite, officeMinRatingFilter, officeRatings, officeSortBy]);
   const guestOfficeLimit = useMemo(() => {
     if (!isGuestUser || !selectedGov) return 0;
     const totalInSelectedRegion = countryOffices.length;
@@ -6963,16 +6812,6 @@ const mobileOfficeCardWidth = "100%";
       return;
     }
 
-    if (showMamnoPage) {
-      setShowMamnoPage(false);
-      return;
-    }
-
-    if (showIstiqadamPage) {
-      setShowIstiqadamPage(false);
-      return;
-    }
-
     if (showRecruitmentMenu) {
       setShowRecruitmentMenu(false);
       return;
@@ -7154,8 +6993,6 @@ const mobileOfficeCardWidth = "100%";
     setShowExitConfirm(true);
   }, [
     showExitConfirm,
-    showMamnoPage,
-    showIstiqadamPage,
     showRecruitmentMenu,
     modal,
     providerPortalGuestNotice,
@@ -8268,13 +8105,13 @@ const mobileOfficeCardWidth = "100%";
         </div>
 
         <div style={{ overflowY: "auto", display: "flex", flexDirection: "column", gap: 8, paddingInlineEnd: 2 }}>
-          {favoriteOffices.length === 0 ? (
+          {visibleFavorites.length === 0 ? (
             <div style={{ textAlign: "center", color: "rgba(255,255,255,0.6)", padding: "26px 10px", fontSize: 13, fontFamily: "'Cairo',sans-serif", lineHeight: 1.8 }}>
               {lang === "ar"
                 ? "لا توجد مكاتب محفوظة بعد. اضغط على أيقونة ❤️ على أي مكتب لإضافته إلى المفضلة."
                 : "No saved offices yet. Tap the ❤️ icon on any office to add it to your favorites."}
             </div>
-          ) : favoriteOffices.map((fav) => (
+          ) : visibleFavorites.map((fav) => (
             <div
               key={fav.id}
               style={{
@@ -8302,10 +8139,6 @@ const mobileOfficeCardWidth = "100%";
                     setFavoritesPanelOpen(false);
                     const allOffices = fav.country === "المملكة العربية السعودية"
                       ? saudiOffices
-                      : fav.country === "أمريكا"
-                        ? americaOffices
-                        : fav.country === "الاتحاد الأوروبي"
-                          ? euOffices
                           : effectiveOffices;
                     const target = allOffices.find((o) => o.id === fav.id) || fav;
                     if (fav.country) setSelectedCountry(fav.country);
@@ -11572,9 +11405,7 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
 
   return (
     <div dir={dir} className="app-root ios-interface" data-theme={dark ? "dark" : "light"} style={{ ...getThemeVariables(t), ...styles.root, background: t.bgGradient, color: t.text }}>
-      {showRecruitmentMenu && <RecruitmentMenu dark={dark} lang={lang} onClose={() => setShowRecruitmentMenu(false)} onAllowed={() => setShowIstiqadamPage(true)} onForbidden={() => setShowMamnoPage(true)} />}
-      {showIstiqadamPage && <IstiqadamPage dark={dark} onClose={() => setShowIstiqadamPage(false)} />}
-      {showMamnoPage && <MamnoPage dark={dark} onClose={() => setShowMamnoPage(false)} />}
+      {showRecruitmentMenu && <SourcePanel lang={lang} dark={dark} ids={["rules","law","musaned"]} onClose={() => setShowRecruitmentMenu(false)} />}
       <div ref={appTopAnchorRef} style={{ position: "absolute", top: 0, left: 0, width: 1, height: 1, pointerEvents: "none" }} />
       {isDesktop && <DesktopSidebar />}
 
@@ -12848,29 +12679,7 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                   {/* ── GRID (محظورة + مدفوعة) ── */}
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
 
-                    {/* مكاتب محظورة */}
-                    <div
-                      className="crystal-card"
-                      style={{
-                        borderRadius: 22,
-                        background: dark ? "linear-gradient(145deg, rgba(239,68,68,0.20), rgba(220,38,38,0.11))" : "linear-gradient(145deg, #fff1f2, #ffe4e6)",
-                        boxShadow: dark ? "0 10px 28px rgba(239,68,68,0.16)" : "0 10px 28px rgba(239,68,68,0.14)",
-                        minHeight: 126,
-                        display: "flex", flexDirection: "column", justifyContent: "space-between",
-                        padding: "13px",
-                        textAlign: lang === "ar" ? "right" : "left",
-                        fontFamily: "'Cairo',sans-serif", opacity: 0.88, boxSizing: "border-box",
-                      }}
-                    >
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexDirection: lang === "ar" ? "row-reverse" : "row" }}>
-                        <div style={{ width: 54, height: 54, borderRadius: 16, background: dark ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.72)", boxShadow: dark ? "0 4px 12px rgba(0,0,0,0.25)" : "0 4px 14px rgba(239,68,68,0.20)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 32, flexShrink: 0 }}>🚫</div>
-                        <span style={{ fontSize: 11, fontWeight: 800, color: "#ef4444", background: "rgba(239,68,68,0.15)", border: "1px solid rgba(239,68,68,0.32)", borderRadius: 999, padding: "3px 9px", alignSelf: "flex-start" }}>{lang === "ar" ? "قريبًا" : "Soon"}</span>
-                      </div>
-                      <div>
-                        <div style={{ fontSize: 16, fontWeight: 900, color: dark ? "#f87171" : "#dc2626", marginBottom: 4, lineHeight: 1.3 }}>{lang === "ar" ? "مكاتب محظورة" : "Blocked Offices"}</div>
-                        <div style={{ fontSize: 12, color: dark ? "rgba(255,255,255,0.52)" : "#64748b", lineHeight: 1.55 }}>{lang === "ar" ? "قائمة الشركات الممنوعة" : "Banned companies list"}</div>
-                      </div>
-                    </div>
+                    <SourcePanel lang={lang} dark={dark} ids={["egypt"]} />
 
                     {/* خدمات مدفوعة */}
                     <button
@@ -12893,7 +12702,7 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                       </div>
                       <div>
                         <div style={{ fontSize: 16, fontWeight: 900, color: dark ? "#93c5fd" : "#1d4ed8", marginBottom: 4, lineHeight: 1.3 }}>{lang === "ar" ? "خدمات مدفوعة" : "Paid Services"}</div>
-                        <div style={{ fontSize: 12, color: dark ? "rgba(255,255,255,0.52)" : "#64748b", lineHeight: 1.55 }}>{lang === "ar" ? "وزارة العمل والطوارئ" : "Labor ministry & emergency"}</div>
+                        <div style={{ fontSize: 12, color: dark ? "rgba(255,255,255,0.52)" : "#64748b", lineHeight: 1.55 }}>{lang === "ar" ? "طلبات مساعدة مستقلة" : "Independent assistance"}</div>
                       </div>
                     </button>
 
@@ -13119,14 +12928,6 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                   <button
                     type="button"
                     onClick={() => {
-                      if (!authPreviewUser || isGuestUser) {
-                        setModal({
-                          type: "guestLinksAlert",
-                          title: lang === "ar" ? "تسجيل الدخول مطلوب" : "Login Required",
-                          msg: lang === "ar" ? "يجب تسجيل الدخول للوصول إلى دليل الاستقدام الكامل" : "Sign in to access the full recruitment guide",
-                        });
-                        return;
-                      }
                       setShowRecruitmentMenu(true);
                     }}
                     style={{
@@ -13153,26 +12954,14 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                     }}
                   >
                     <span aria-hidden="true" style={{ fontSize: 30, lineHeight: 1 }}>👨‍👩‍👧‍👦</span>
-                    <span style={{ fontSize:18, lineHeight:1.8, maxWidth:480, overflowWrap:"anywhere" }}>{lang === "ar" ? "هل وظيفتك مسموح لها الاستقدام أم لا؟" : "Is your profession eligible for recruitment?"}</span>
+                    <span style={{ fontSize:18, lineHeight:1.8, maxWidth:480, overflowWrap:"anywhere" }}>{lang === "ar" ? "مصادر العمل والاستقدام في السعودية" : "Saudi labor and recruitment sources"}</span>
                     <span style={{ display:"inline-flex", alignItems:"center", justifyContent:"center", gap:10, padding:"8px 20px", borderRadius:8, background:t.primaryGradient, color:t.onPrimary, fontSize:14, lineHeight:1.6 }}>
                       {lang === "ar" ? "اعرف من هنا" : "Find out here"}
                       <span aria-hidden="true">{lang === "ar" ? "←" : "→"}</span>
                     </span>
                   </button>
                   <a
-                    href="https://drive.google.com/file/d/1Ed-vYy2NWPwg373eTMtuFszl5UigUY-L/view?usp=sharing"
-                    target={!authPreviewUser ? undefined : "_blank"}
-                    rel="noopener noreferrer"
-                    onClick={(event) => {
-                      if (!authPreviewUser) {
-                        event.preventDefault();
-                        setModal({
-                          type: "guestLinksAlert",
-                          title: lang === "ar" ? "تسجيل الدخول مطلوب" : "Login Required",
-                          msg: lang === "ar" ? "يجب تسجيل الدخول أو إنشاء حساب جديد للوصول إلى هذا الرابط" : "You must sign in or create an account to access this link",
-                        });
-                      }
-                    }}
+                    href={publicSources.road.url} target="_blank" rel="noopener noreferrer"
                     data-testid="traffic-book-tile"
                     style={{
                       width: "100%", boxSizing: "border-box", minHeight: 158,
@@ -13186,9 +12975,9 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                     }}
                   >
                     <span aria-hidden="true" style={{ fontSize:30, lineHeight:1 }}>📖</span>
-                    <span style={{ fontSize:18, lineHeight:1.8 }}>{lang === "ar" ? "كتاب المرور" : "Traffic Book"}</span>
+                    <span style={{ fontSize:18, lineHeight:1.8 }}>{lang === "ar" ? "القيادة في السعودية" : "Driving in Saudi Arabia"}</span>
                     <span style={{ display:"inline-flex", alignItems:"center", justifyContent:"center", gap:10, padding:"8px 20px", borderRadius:8, background:t.primaryGradient, color:t.onPrimary, fontSize:14, lineHeight:1.6 }}>
-                      {lang === "ar" ? "افتح الكتاب من هنا" : "Open the book"}
+                      {lang === "ar" ? "إرشادات الخارجية البريطانية بالإنجليزية" : "UK travel advice"}
                       <span aria-hidden="true">{lang === "ar" ? "←" : "→"}</span>
                     </span>
                   </a>
@@ -13271,6 +13060,7 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                   <h1 style={{ ...styles.heroTitle, color: t.text, textAlign: lang === "ar" ? "right" : "left", margin: "6px 0" }}>{tx.chooseGov}</h1>
                   <p style={{ ...styles.heroSub, color: t.subText, textAlign: "center" }}>{tx.heroSub}</p>
                 </div>
+                <SourcePanel lang={lang} dark={dark} ids={["egypt"]} />
 
                 {isAndroidPlatform && (
                   <div style={{ padding: "0 4px 20px" }}>
@@ -13371,7 +13161,7 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
 
             {view === "egyptForbidden" && (
               <div>
-                <a href="https://www.manpower.gov.eg/Prohibitedcompanies.html" target="_blank" rel="noreferrer"
+                <a href={publicSources.egypt.url} target="_blank" rel="noreferrer"
                   style={{ display: "block", textDecoration: "none", borderRadius: 18, border: "2px solid #e53e3e60", background: dark ? "rgba(229,62,62,0.09)" : "rgba(229,62,62,0.06)", padding: "16px 18px", margin: "6px 0 12px", position: "relative", overflow: "hidden" }}>
                   <div style={{ position: "absolute", top: 0, [lang === "ar" ? "right" : "left"]: 0, width: 5, height: "100%", background: "linear-gradient(180deg,#e53e3e,#c53030)", borderRadius: lang === "ar" ? "0 16px 16px 0" : "16px 0 0 16px" }} />
                   <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
@@ -13379,7 +13169,7 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                     <span style={{ fontSize: 16, fontWeight: 900, color: "#e53e3e", fontFamily: "'Cairo',sans-serif", flex: 1 }}>{tx.forbiddenTitle}</span>
                   </div>
                   <div style={{ fontSize: 12, color: dark ? "rgba(255,255,255,0.72)" : "#666", fontFamily: "'Cairo',sans-serif", lineHeight: 1.9, marginBottom: 12 }}>
-                    {lang === "ar" ? "يجب التأكد من مصداقية المكتب ورقم الترخيص قبل التعامل أو دفع أي مبالغ. راجع القائمة الرسمية للشركات المحظورة أولًا." : "You should verify office credibility and license number before any deal or payment. Review the official blocked offices list first."}
+                    {lang === "ar" ? "يجب التأكد من مصداقية المكتب ورقم الترخيص قبل التعامل أو دفع أي مبالغ. راجع إرشادات وزارة العمل للاستعلام عن الشركات المرخصة." : "You should verify office credibility and license number before any deal or payment. See the ministry guidance for checking licensed agencies."}
                   </div>
                   <div style={{ display: "inline-flex", alignItems: "center", gap: 6, background: "#e53e3e1a", border: "1px solid #e53e3e50", borderRadius: 20, padding: "6px 16px" }}>
                     <span style={{ fontSize: 12, fontWeight: 700, color: "#e53e3e", fontFamily: "'Cairo',sans-serif" }}>{tx.forbiddenLink}</span>
@@ -13398,37 +13188,7 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                 </React.Suspense>
 
                 {egyptServicesScreen === "list" && (
-                  <div style={{ display: "flex", gap: 10, marginTop: 12, marginBottom: 12, alignItems: "stretch" }}>
-                    <div style={{ ...styles.sectionCard, background: t.cardBg, border: `1px solid ${t.border}`, flex: 1, display: "flex", flexDirection: "column" }}>
-                      <div style={{ fontSize: 12, fontWeight: 700, color: t.gold, marginBottom: 10 }}>🏛️ {lang === "ar" ? "وزارة العمل" : "Ministry"}</div>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "6px 0", borderBottom: `1px solid ${t.border}` }}>
-                        <span style={{ color: t.subText, fontSize: 10 }}>{tx.unifiedPhone}</span>
-                        <span style={{ color: t.gold, fontSize: 11, fontWeight: 700, direction: "ltr" }}>08008880</span>
-                      </div>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "6px 0", borderBottom: `1px solid ${t.border}` }}>
-                        <span style={{ color: t.subText, fontSize: 10 }}>{tx.hotline}</span>
-                        <span style={{ color: t.gold, fontSize: 11, fontWeight: 700, direction: "ltr" }}>19468</span>
-                      </div>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "6px 0", borderBottom: `1px solid ${t.border}` }}>
-                        <span style={{ color: t.subText, fontSize: 10 }}>{tx.workHours}</span>
-                        <span style={{ color: t.text, fontSize: 10, fontWeight: 600 }}>{lang === "ar" ? "أحد - خميس  9ص - 3م" : "Sun–Thu  9AM–3PM"}</span>
-                      </div>
-                      <div style={{ marginTop: "auto", paddingTop: 10, display: "flex", flexDirection: "column", gap: 6 }}>
-                        <a href="tel:08008880" style={{ display: "block", background: `${t.gold}18`, border: `1px solid ${t.gold}40`, borderRadius: 8, padding: "7px 4px", textAlign: "center", color: t.gold, fontWeight: 700, fontSize: 11, textDecoration: "none", fontFamily: "'Cairo',sans-serif" }}>{tx.callMinistry}</a>
-                        <a href="https://manpower.gov.eg" target="_blank" rel="noreferrer" style={{ display: "block", background: "#1d4ed818", border: "1px solid #1d4ed840", borderRadius: 8, padding: "7px 4px", textAlign: "center", color: "#60a5fa", fontWeight: 700, fontSize: 11, textDecoration: "none", fontFamily: "'Cairo',sans-serif" }}>{tx.visitSite}</a>
-                      </div>
-                    </div>
-
-                    <div style={{ ...styles.sectionCard, background: t.cardBg, border: `1px solid ${t.border}`, flex: 1, display: "flex", flexDirection: "column" }}>
-                      <div style={{ fontSize: 12, fontWeight: 700, color: "#fc8181", marginBottom: 10 }}>🚨 {lang === "ar" ? "الطوارئ" : "Emergency"}</div>
-                      {egyptEmergency.map((em, i) => (
-                        <div key={i} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "6px 0", borderBottom: `1px solid ${t.border}` }}>
-                          <span style={{ color: t.subText, fontSize: 10 }}>{lang === "ar" ? em.ar : em.en}</span>
-                          <a href={`tel:${em.number}`} style={{ background: "#e53e3e18", color: "#fc8181", borderRadius: 6, padding: "3px 8px", fontSize: 12, fontWeight: 700, textDecoration: "none", border: "1px solid #e53e3e30", direction: "ltr" }}>{em.number}</a>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
+                  <SourcePanel lang={lang} dark={dark} ids={["egypt","مصر"]} />
                 )}
               </div>
             )}
@@ -13452,7 +13212,7 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
 
                 <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
 
-                  {/* ── HERO CARD: المكاتب الموثوقة ── */}
+                  {country.name !== "المملكة العربية السعودية" && (
                   <button
                     onClick={openCountryTrustedOffices}
                     className="crystal-card"
@@ -13474,43 +13234,22 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                     <div style={{ padding: "16px 16px 18px", flex: 1, position: "relative", zIndex: 1, maxWidth: lang === "ar" ? "70%" : "68%" }}>
                       <div style={{ display: "inline-flex", alignItems: "center", gap: 5, background: "rgba(34,197,94,0.20)", border: "1px solid rgba(34,197,94,0.45)", borderRadius: 999, padding: "3px 10px", marginBottom: 9 }}>
                         <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#4ade80", display: "inline-block", flexShrink: 0 }} />
-                        <span style={{ fontSize: 12.5, fontWeight: 800, color: "#4ade80", fontFamily: "'Cairo',sans-serif" }}>{lang === "ar" ? "موثوق" : "Verified"}</span>
+                        <span style={{ fontSize: 12.5, fontWeight: 800, color: "#4ade80", fontFamily: "'Cairo',sans-serif" }}>{lang === "ar" ? "دليل" : "Directory"}</span>
                       </div>
                       <div style={{ fontSize: 20, fontWeight: 900, color: "#ffffff", marginBottom: 6, lineHeight: 1.35 }}>{lang === "ar" ? "المكاتب الموثوقة" : "Trusted Offices"}</div>
-                      <div style={{ fontSize: 13, color: "rgba(255,255,255,0.68)", lineHeight: 1.65, marginBottom: 14 }}>{lang === "ar" ? `استعرض المكاتب الموثوقة داخل ${country?.name || ""}` : `Browse trusted offices inside ${countryNamesEn[country?.name] || country?.name || ""}`}</div>
+                      <div style={{ fontSize: 13, color: "rgba(255,255,255,0.68)", lineHeight: 1.65, marginBottom: 14 }}>{lang === "ar" ? `استعرض المكاتب داخل ${country?.name || ""}` : `Browse offices inside ${countryNamesEn[country?.name] || country?.name || ""}`}</div>
                       <div style={{ display: "inline-flex", alignItems: "center", gap: 7, background: "rgba(255,255,255,0.14)", border: "1px solid rgba(255,255,255,0.22)", backdropFilter: "blur(8px)", borderRadius: 999, padding: "7px 15px" }}>
                         <span style={{ fontSize: 14.5, fontWeight: 800, color: "#ffffff", fontFamily: "'Cairo',sans-serif" }}>{lang === "ar" ? "استكشف الآن" : "Explore Now"}</span>
                         <span style={{ fontSize: 15, color: "rgba(255,255,255,0.85)" }}>{lang === "ar" ? "←" : "→"}</span>
                       </div>
                     </div>
                   </button>
+                  )}
 
                   {/* ── 2×2 GRID (محظورة + مدفوعة) ── */}
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
 
-                    {/* مكاتب محظورة */}
-                    <div
-                      className="crystal-card"
-                      style={{
-                        borderRadius: 22,
-                        background: dark ? "linear-gradient(145deg, rgba(239,68,68,0.20), rgba(220,38,38,0.11))" : "linear-gradient(145deg, #fff1f2, #ffe4e6)",
-                        boxShadow: dark ? "0 10px 28px rgba(239,68,68,0.16)" : "0 10px 28px rgba(239,68,68,0.14)",
-                        minHeight: 126,
-                        display: "flex", flexDirection: "column", justifyContent: "space-between",
-                        padding: "13px",
-                        textAlign: lang === "ar" ? "right" : "left",
-                        fontFamily: "'Cairo',sans-serif", opacity: 0.88, boxSizing: "border-box",
-                      }}
-                    >
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexDirection: lang === "ar" ? "row-reverse" : "row" }}>
-                        <div style={{ width: 54, height: 54, borderRadius: 16, background: dark ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.72)", boxShadow: dark ? "0 4px 12px rgba(0,0,0,0.25)" : "0 4px 14px rgba(239,68,68,0.20)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 32, flexShrink: 0 }}>🚫</div>
-                        <span style={{ fontSize: 11, fontWeight: 800, color: "#ef4444", background: "rgba(239,68,68,0.15)", border: "1px solid rgba(239,68,68,0.32)", borderRadius: 999, padding: "3px 9px", alignSelf: "flex-start" }}>{lang === "ar" ? "قريبًا" : "Soon"}</span>
-                      </div>
-                      <div>
-                        <div style={{ fontSize: 16, fontWeight: 900, color: dark ? "#f87171" : "#dc2626", marginBottom: 4, lineHeight: 1.3 }}>{lang === "ar" ? "مكاتب محظورة" : "Blocked Offices"}</div>
-                        <div style={{ fontSize: 12, color: dark ? "rgba(255,255,255,0.52)" : "#64748b", lineHeight: 1.55 }}>{lang === "ar" ? "قائمة الشركات الممنوعة" : "Banned companies list"}</div>
-                      </div>
-                    </div>
+                    <SourcePanel lang={lang} dark={dark} ids={country.name === "المملكة العربية السعودية" ? ["rules", "musaned", country.name] : [country.name]} />
 
                     {/* خدمات مدفوعة */}
                     <button
@@ -13533,7 +13272,7 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                       </div>
                       <div>
                         <div style={{ fontSize: 16, fontWeight: 900, color: dark ? "#93c5fd" : "#1d4ed8", marginBottom: 4, lineHeight: 1.3 }}>{lang === "ar" ? "خدمات مدفوعة" : "Paid Services"}</div>
-                        <div style={{ fontSize: 12, color: dark ? "rgba(255,255,255,0.52)" : "#64748b", lineHeight: 1.55 }}>{lang === "ar" ? `الوزارة والطوارئ في ${country?.name || ""}` : `Ministry & emergency in ${countryNamesEn[country?.name] || country?.name || ""}`}</div>
+                        <div style={{ fontSize: 12, color: dark ? "rgba(255,255,255,0.52)" : "#64748b", lineHeight: 1.55 }}>{lang === "ar" ? `طلبات المساعدة في ${country?.name || ""}` : `Assistance in ${countryNamesEn[country?.name] || country?.name || ""}`}</div>
                       </div>
                     </button>
 
@@ -13627,10 +13366,6 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                     {country.cities.map(city => {
                       const cityTotalOffices = selectedCountry === "المملكة العربية السعودية"
                         ? ((saudiOfficesData?.[city] || []).length)
-                        : selectedCountry === "أمريكا"
-                          ? ((americaOfficesData?.[city] || []).length)
-                          : selectedCountry === "الاتحاد الأوروبي"
-                            ? ((euOfficesData?.[city] || []).length)
                             : effectiveOffices.filter((office) => isSameGovernorate(office.gov, city)).length;
                       const cityVisibleOffices = isGuestUser && (selectedCountry === "المملكة العربية السعودية")
                         ? Math.min(3, cityTotalOffices)
@@ -13989,7 +13724,7 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                           </div>
                           {approvedReq.services?.length > 0 && (
                             <div style={{ marginTop: 10, paddingTop: 10, borderTop: "1px solid rgba(34,197,94,0.2)" }}>
-                              <div style={{ fontSize: 11, fontWeight: 800, color: t.text, marginBottom: 6 }}>{lang === "ar" ? "الخدمات المعتمدة:" : "Approved Services:"}</div>
+                              <div style={{ fontSize: 11, fontWeight: 800, color: t.text, marginBottom: 6 }}>{lang === "ar" ? "الخدمات المتاحة:" : "Available services:"}</div>
                               <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
                                 {approvedReq.services.map((s, i) => <span key={i} style={{ fontSize: 10, fontWeight: 700, padding: "3px 9px", borderRadius: 999, background: dark ? "rgba(34,197,94,0.18)" : "#bbf7d0", color: "#16a34a", border: "1px solid rgba(34,197,94,0.3)" }}>{s}</span>)}
                               </div>
@@ -14431,30 +14166,8 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
                     </button>
                   ))}
                 </div>
-                {activeTab === "ministry" && (
-                  <div style={{ ...styles.sectionCard, background: t.cardBg, border: `1px solid ${t.border}` }}>
-                    <div style={{ color: t.gold, fontSize: 13, fontWeight: 700, marginBottom: 12 }}>🏛️ {lang === "ar" ? country.officialContacts.ministry.name : (country.officialContacts.ministry.nameEn || country.officialContacts.ministry.name)}</div>
-                    <InfoRow label={tx.unifiedPhone} value={country.officialContacts.ministry.phone} color={t.gold} />
-                    <InfoRow label={tx.workHours} value={lang === "ar" ? country.officialContacts.ministry.hours : (country.officialContacts.ministry.hoursEn || country.officialContacts.ministry.hours)} />
-                    <InfoRow label={tx.website} value={country.officialContacts.ministry.website} color="#60a5fa" />
-                    {country.officialContacts.ministry.email !== "-" && <InfoRow label={tx.email} value={country.officialContacts.ministry.email} color="#60a5fa" />}
-                    <div style={{ marginTop: 12 }}>
-                      <a href={`tel:${country.officialContacts.ministry.phone}`} style={{ display: "block", background: `${t.gold}18`, border: `1px solid ${t.gold}40`, borderRadius: 10, padding: "10px", textAlign: "center", color: t.gold, fontWeight: 700, fontSize: 13, textDecoration: "none", fontFamily: "'Cairo',sans-serif" }}>{tx.callMinistry}</a>
-                    </div>
-                  </div>
-                )}
-                {activeTab === "emergency" && (
-                  <div style={{ ...styles.sectionCard, background: t.cardBg, border: `1px solid ${t.border}` }}>
-                    <div style={{ color: "#fc8181", fontSize: 13, fontWeight: 700, marginBottom: 12 }}>🚨 {tx.emergencyIn} {country.name}</div>
-                    {country.officialContacts.emergency.map((em, i) => (
-                      <div key={i} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 0", borderBottom: `1px solid ${t.border}` }}>
-                        <span style={{ color: t.subText, fontSize: 12 }}>{em.name}</span>
-                        <a href={`tel:${em.number}`} style={{ background: "#e53e3e18", color: "#fc8181", borderRadius: 8, padding: "4px 12px", fontSize: 16, fontWeight: 700, textDecoration: "none", border: "1px solid #e53e3e30", direction: "ltr" }}>{em.number}</a>
-                      </div>
-                    ))}
-
-                  </div>
-                )}
+                {activeTab === "ministry" && <SourcePanel lang={lang} dark={dark} ids={Object.keys(publicSources)} />}
+                {activeTab === "emergency" && <SourcePanel lang={lang} dark={dark} ids={[country.name]} />}
                 {activeTab === "paid" && (
                   <React.Suspense fallback={null}>
                   <PaidFlowErrorBoundary lang={lang} resetKey={`country-tab-${selectedCountry}-${countryPaidBackRequest}`}>
@@ -15463,7 +15176,7 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
               );
             })()}
 
-        <div style={{ textAlign: "center", marginTop: 16, color: t.subText, fontSize: 14.3, fontFamily: "'Cairo',sans-serif" }}>v1.0.0.48 — TrustedOffices</div>
+        <div style={{ textAlign: "center", marginTop: 16, color: t.subText, fontSize: 14.3, fontFamily: "'Cairo',sans-serif" }}>v1.0.0.50 — TrustedOffices</div>
 
         {/* ── روابط الموقع (footer nav) ── */}
         <div style={{ marginTop: 10, marginBottom: 4, padding: "10px 12px", borderRadius: 14, border: `1px solid ${t.border}`, background: dark ? "rgba(255,255,255,0.03)" : "rgba(0,0,0,0.02)", display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "center", fontFamily: "'Cairo',sans-serif" }}>
@@ -15948,48 +15661,6 @@ placeholder={lang === "ar" ? "البريد الإلكتروني" : "Email addres
   );
 }
 
-const InfoRow = ({ label, value, color }) => (
-  <div
-    style={{
-      display: "flex",
-      flexDirection: "column",
-      alignItems: "stretch",
-      gap: 6,
-      padding: "8px 0",
-      borderBottom: "1px solid #e2e8f0",
-    }}
-  >
-    <span
-      style={{
-        color: color || "#64748b",
-        fontSize: 12,
-        flexShrink: 0,
-        textAlign: "right",
-        fontWeight: 700,
-      }}
-    >
-      {label}
-    </span>
-    <span
-      style={{
-        color: "#1f2937",
-        fontSize: 12,
-        fontWeight: 600,
-        minWidth: 0,
-        width: "100%",
-        display: "block",
-        textAlign: "left",
-        direction: "ltr",
-        unicodeBidi: "plaintext",
-        overflowWrap: "anywhere",
-        wordBreak: "break-all",
-        lineHeight: 1.6,
-      }}
-    >
-      {value}
-    </span>
-  </div>
-);
 
 
 const styles = {
